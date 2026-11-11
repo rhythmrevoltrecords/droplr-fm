@@ -900,6 +900,48 @@ export const POSTS: Post[] = [
       { label: "DIGDIS — Waterfall Release (Spotify)", url: "https://digdis.helpscoutdocs.com/article/69-waterfall-release-spotify" },
     ],
   },
+  {
+    slug: "share-graphics-from-your-artwork",
+    title: "Release Graphics For Instagram, Made From Your Cover Art",
+    summary:
+      "You don't need a blank canvas for your release post. Every release on droplr has a Share tab that turns your cover into a story and a post, with the link written on.",
+    kind: "guide",
+    tag: "Guide",
+    minutes: 3,
+    runtime: "0:59",
+    youTubeId: "PASTESHAREX",
+    publishAt: "2026-12-08T09:00:00+10:00",
+    body: [
+      { p: "You don't need a blank canvas for your release post. Your artwork already is one." },
+      { p: "On droplr, every release has a Share tab. It makes an Instagram story and a post from your cover art, with the link written on them. Here's what it makes, how to use it, and the two things it doesn't do." },
+      { h: "What the Share tab makes" },
+      { ul: [
+        "A story, 9:16 at 1080×1920, and a post, 4:5 at 1080×1350, for every graphic. Same artwork, two shapes.",
+        "Before release day, a countdown: the release date, the days to go, and \"Pre-save now\" with your link.",
+        "From release day, an out now graphic: \"Listen now\" and \"Link in bio\" with your link.",
+        "A lyric card, if you've given the release a lyric line: your strongest line, big, with the link under it.",
+        "Milestone graphics once a release passes 25 pre-saves, so you can thank the people who already said yes.",
+      ] },
+      { note: "The graphics are made from the artwork and details already on the release. Change the cover, the title or the date, and the graphics change with them. There's nothing to keep in sync by hand.", tone: "info" },
+      { h: "How to use it" },
+      { steps: [
+        { title: "Open the release, then Share", body: "It's one of the tabs along the top of every release, next to Pre-saves and Clip." },
+        { title: "Before release day, post the countdown", body: "The days-to-go number is worked out when you download it. So download it again on the day you post it, and the number on the picture is right for that day." },
+        { title: "Add a lyric line if you want the lyric card", body: "Go to the release's Settings and put your strongest line in the Lyric line box, up to 120 characters. droplr never looks a lyric up; it only uses what you type. Leave it empty and the lyric card isn't offered." },
+        { title: "On release day, post Out now", body: "The countdown disappears once the release is out, and the out now graphic takes over." },
+        { title: "Download the PNG, or share it from your phone", body: "Every graphic has a PNG download. On a phone that can share files, a Share button hands the image to your phone's share sheet, so you can pick Instagram from there instead of digging through your camera roll." },
+        { title: "Add the link sticker", body: "Put the same link on the story as a link sticker. More on why below." },
+      ] },
+      { p: "If a graphic looks stale or fails to load, the Re-render button at the top of the tab asks for a fresh one. A graphic that is slow or fails says so and offers a retry, rather than sitting there as an empty box." },
+      { h: "The honest bits" },
+      { p: "The link on the picture isn't clickable. It's written on an image, so nobody can tap it. On a story, add it as a link sticker as well. On a post, the line \"Link in bio\" is there for a reason: put the release link in your bio." },
+      { p: "And on Free, there's a small \"made with droplr.fm\" line at the bottom of each graphic. Artist Pro takes it off, on your pages and your graphics." },
+      { p: "Share graphics are on every plan, Free included. Free covers three new releases in any rolling twelve months." },
+      { h: "Next release" },
+      { p: "Before you open a design app, open the Share tab first. The countdown, the out now post and the lyric card are already there, made from the cover you uploaded, with your link on them." },
+    ],
+    sources: [],
+  },
 ];
 
 /** Posts whose video is public. Every surface goes through this: never map POSTS directly. */
