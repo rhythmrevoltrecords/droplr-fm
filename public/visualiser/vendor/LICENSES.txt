@@ -334,10 +334,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-==== Whisper models (not shipped) ====
-The lyric listening feature downloads OpenAI Whisper models (MIT, (c) 2022 OpenAI) converted to ONNX by the
-onnx-community on Hugging Face (onnx-community/whisper-base_timestamped, onnx-community/whisper-small_timestamped)
-straight to the user's browser on first use.
+==== Whisper base speech model (MIT; models/onnx-community/whisper-base_timestamped) ====
+OpenAI Whisper, https://github.com/openai/whisper. Copyright (c) 2022 OpenAI. MIT License (same terms as the
+MIT text above, with that copyright line). ONNX conversion by the onnx-community (Transformers.js), files
+unmodified except that the decoder is stored in two parts and joined on load.
 
 ==== Fonts ====
 Anton, Archivo Black, Bebas Neue, Inter, Poppins, Space Grotesk and Syne are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Copyright their respective designers. Self-hosted, unmodified, Latin subsets from Google Fonts.

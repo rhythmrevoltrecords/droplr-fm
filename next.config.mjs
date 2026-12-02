@@ -75,7 +75,7 @@ const nextConfig = {
             "font-src 'self' data:",
             "img-src 'self' data: blob:",
             "media-src 'self' blob:",
-            "connect-src 'self' blob: data: https://lrclib.net https://huggingface.co https://*.huggingface.co https://*.hf.co",
+            "connect-src 'self' blob: data:",
             "worker-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'self'",

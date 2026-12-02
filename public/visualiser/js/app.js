@@ -7,7 +7,7 @@ import { startTour, initHelp, toured } from './tour.js';
 import { load3d, ready3d, render3d, reset3d } from './styles3d.js';
 import { FX, Keyer } from './fx.js';
 import { parseLRC, plainLines, toLRC, drawLyrics, lineAt, fmtT } from './lyrics.js';
-import { voiceAudio, transcribe, stopTranscribe, cleanWords, wordsToLines, alignLyrics, findOnline } from './lyricauto.js';
+import { voiceAudio, transcribe, stopTranscribe, cleanWords, wordsToLines, alignLyrics } from './lyricauto.js';
 import { loadMilk, milkReady, milkNames, setMilkPreset, resizeMilk, renderMilk } from './milk.js';
 import { analyseStructure, cutIndex, lastCutTime, hashPick } from './structure.js';
 import qrcode from '../vendor/qrcode.mjs';
@@ -21,7 +21,7 @@ const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:
   bgDim:.55,bgBlur:.3,logoMode:'circle',size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
-  lyricsOn:true,lyricStyle:'line',lyricPos:'center',lyricSize:1,lrc:'',lyModel:'quick',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
+  lyricsOn:true,lyricStyle:'line',lyricPos:'center',lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
   haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,fadeInLen:.8,fadeOutLen:.8,fadeAudio:true,
   lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',lotX:0,lotY:0,lotTiming:'all',lotStart:0,lotLen:0,lotFade:.3,lotLoop:true,
   ovX:0,ovY:0,ovTiming:'all',ovStart:0,ovLen:0,ovFade:.3,
@@ -386,23 +386,23 @@ $('lyAdd').onclick = () => { const t = cur(); lyrics.push({t, text: 'New line', 
 // Automatic lyrics
 let lyBusy = false;
 const lyStatus = (t, p) => { $('lyStatus').textContent = t; $('lyBar').classList.toggle('hide', p == null); if(p != null) $('lyProg').style.width = (p*100).toFixed(1) + '%'; };
-function lyDone(){ lyBusy = false; $('lyStop').classList.add('hide'); $('lyListen').disabled = $('lyFind').disabled = false; }
+function lyDone(){ lyBusy = false; $('lyStop').classList.add('hide'); $('lyListen').disabled = false; }
 $('lyListen').onclick = async () => {
   if(lyBusy) return;
   if(!track){ lyStatus('Load a track first.'); return; }
   // Lines already in the list (maybe edited) or pasted lyrics get timed to the vocal; with neither, it writes them out.
   const had = lyrics.length > 0, typed = had ? lyrics.map(l => l.text).filter(Boolean) : plainLines($('lrcText').value);
-  lyBusy = true; $('lyStop').classList.remove('hide'); $('lyListen').disabled = $('lyFind').disabled = true;
+  lyBusy = true; $('lyStop').classList.remove('hide'); $('lyListen').disabled = true;
   try {
     const c = S.lyClipOnly ? clipWin() : {start: 0, len: track.buf.duration};
     lyStatus('Getting the vocal ready…', 0);
     const audio = await voiceAudio(track.buf, c.start, c.start + c.len);
-    const raw = await transcribe(audio, {model: S.lyModel, language: S.lyLang, onProgress: p => {
-      if(p.phase === 'download') lyStatus(`Downloading the listening model (once): ${(p.loaded/1048576).toFixed(0)} of ${(p.total/1048576).toFixed(0)} MB`, p.loaded/p.total);
+    const raw = await transcribe(audio, {language: S.lyLang, onProgress: p => {
+      if(p.phase === 'download') lyStatus(`Loading the listening model (first time only): ${(p.loaded/1048576).toFixed(0)} of ${(p.total/1048576).toFixed(0)} MB`, p.loaded/p.total);
       else lyStatus(p.text, null);
     }});
     const words = cleanWords(raw, c.start);
-    if(!words.length){ lyStatus("Couldn't hear any words. Try Best, or set the language."); return; }
+    if(!words.length){ lyStatus("Couldn't hear any words. Check the language, or paste your lyrics and try again."); return; }
     let lines = null, msg = '';
     if(typed.length){
       const al = alignLyrics(typed, words);
@@ -419,18 +419,7 @@ $('lyListen').onclick = async () => {
   } finally { lyDone(); }
 };
 $('lyStop').onclick = () => { stopTranscribe(); lyStatus('Stopped.'); lyDone(); };
-$('lyFind').onclick = async () => {
-  if(lyBusy) return;
-  if(!S.title || !S.artist){ lyStatus('Fill in the title and artist (in Track) first.'); return; }
-  lyBusy = true; $('lyListen').disabled = $('lyFind').disabled = true; lyStatus('Searching LRCLIB…');
-  try {
-    const r = await findOnline({title: S.title, artist: S.artist, duration: track ? track.buf.duration : 0});
-    if(!r){ lyStatus('Not found online. Unreleased and new tracks usually aren\'t there yet: use Listen and write.'); return; }
-    if(r.synced){ $('lrcText').value = r.synced; applyLyrics(r.synced); S.lyricsOn = true; syncInputs(); lyStatus(`Found timed lyrics for ${r.name}. Check the timing matches your version.`); }
-    else { lyrics = []; $('lrcText').value = r.plain; applyLyrics(r.plain); $('lySub').open = true; lyStatus(`Found the words for ${r.name}, without timing. Press Listen and write to time them to the vocal.`); }
-  } catch(err){ lyStatus("Couldn't reach LRCLIB from here. Check the connection, or use Listen and write."); }
-  finally { lyDone(); }
-};
+
 function tapPress(){
   if(!tap.on) return;
   if(tap.i < tap.lines.length){ tap.out.push({t: cur(), text: tap.lines[tap.i]}); tap.i++; lyrics = tap.out.slice(); }

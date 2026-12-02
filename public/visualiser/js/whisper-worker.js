@@ -1,14 +1,46 @@
 // Speech to text for lyrics, run on this device with Whisper (Transformers.js).
-// The audio never leaves the browser: only the model files are downloaded, once, from Hugging Face.
+// Everything loads from this site: the code, the runtime and the model files in models/.
+// The audio never leaves the browser.
 import { pipeline, env } from '../vendor/transformers.min.js';
 
+// Transformers.js treats any http(s) model location as "remote", so this site is set as the
+// remote host. Nothing is fetched from Hugging Face.
 env.allowLocalModels = false;
+env.allowRemoteModels = true;
+env.remoteHost = new URL('../models/', import.meta.url).href;
+env.remotePathTemplate = '{model}/';
 env.backends.onnx.wasm.wasmPaths = new URL('../vendor/ort/', import.meta.url).href;
 
-const MODELS = {
-  quick: 'onnx-community/whisper-base_timestamped',
-  best: 'onnx-community/whisper-small_timestamped',
+// Files over the hosts' size limits are stored in parts; join them back into one response.
+const SPLIT = {'decoder_model_merged_quantized.onnx': 2};
+const baseFetch = env.fetch || fetch;
+env.fetch = async (url, init) => {
+  const u = String(url), name = u.split('?')[0].split('/').pop(), n = SPLIT[name];
+  if(!n) return baseFetch(url, init);
+  // Size checks ask for one byte (Range: bytes=0-0); answer them from the parts' sizes without downloading.
+  const range = init && init.headers && (init.headers.get ? init.headers.get('Range') : init.headers.Range);
+  if(range){
+    const heads = await Promise.all(Array.from({length: n}, (_, i) => baseFetch(`${u}.part${i + 1}`, {method: 'HEAD'})));
+    if(heads.some(r => !r.ok)) return new Response(null, {status: 404});
+    const total = heads.reduce((a, r) => a + (+r.headers.get('content-length') || 0), 0);
+    return new Response(new Uint8Array(1), {status: 206, headers: {'content-range': `bytes 0-0/${total}`, 'content-length': '1', 'content-type': 'application/octet-stream'}});
+  }
+  const parts = await Promise.all(Array.from({length: n}, (_, i) => baseFetch(`${u}.part${i + 1}`, init)));
+  const bad = parts.find(r => !r.ok); if(bad) return bad;
+  const total = parts.reduce((a, r) => a + (+r.headers.get('content-length') || 0), 0);
+  let i = 0, reader = null;
+  const body = new ReadableStream({async pull(c){
+    for(;;){
+      if(!reader){ if(i >= parts.length){ c.close(); return; } reader = parts[i++].body.getReader(); }
+      const {done, value} = await reader.read();
+      if(done){ reader = null; continue; }
+      c.enqueue(value); return;
+    }
+  }});
+  return new Response(body, {status: 200, headers: total ? {'content-length': String(total), 'content-type': 'application/octet-stream'} : {'content-type': 'application/octet-stream'}});
 };
+
+const MODEL = 'onnx-community/whisper-base_timestamped';
 let pipe = null, pipeKey = '';
 
 async function load(model, device){
@@ -16,7 +48,7 @@ async function load(model, device){
   if(pipe && pipeKey === key) return pipe;
   if(pipe){ try{ await pipe.dispose(); }catch(e){} pipe = null; }
   const files = {};
-  pipe = await pipeline('automatic-speech-recognition', MODELS[model] || MODELS.quick, {
+  pipe = await pipeline('automatic-speech-recognition', MODEL, {
     device,
     dtype: {encoder_model: 'q8', decoder_model_merged: 'q8'},
     progress_callback: p => {

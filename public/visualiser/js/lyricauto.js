@@ -1,5 +1,5 @@
-// Automatic lyrics: look them up on LRCLIB, or listen with Whisper on this device,
-// then turn the heard words into timed lines, or time lyrics the user pasted.
+// Automatic lyrics: listen with Whisper on this device, then turn the heard words into timed
+// lines, or time lyrics the user pasted.
 
 // 16 kHz mono, band-limited to the voice range so drums and sub bass confuse the model less.
 export async function voiceAudio(buf, from = 0, to = buf.duration){
@@ -122,19 +122,3 @@ export function alignLyrics(plain, heard){
   for(const l of lines) l.t = l.words.length ? l.words[0].t : 0;
   return {lines: lines.filter(l => l.words.length), matched: hits/n};
 }
-
-// LRCLIB: a free, open lyrics database. Sends only the title, artist and length.
-export async function findOnline({title, artist, duration}){
-  const base = 'https://lrclib.net/api';
-  const q = new URLSearchParams({track_name: title, artist_name: artist});
-  if(duration) q.set('duration', Math.round(duration));
-  let r = await fetch(`${base}/get?${q}`);
-  if(r.ok){ const j = await r.json(); if(j.syncedLyrics || j.plainLyrics) return pick(j); }
-  r = await fetch(`${base}/search?${new URLSearchParams({track_name: title, artist_name: artist})}`);
-  if(!r.ok) throw new Error(`LRCLIB answered ${r.status}`);
-  const list = (await r.json()).filter(j => j.syncedLyrics || j.plainLyrics);
-  if(!list.length) return null;
-  list.sort((x, y) => (!!y.syncedLyrics - !!x.syncedLyrics) || (duration ? Math.abs(x.duration - duration) - Math.abs(y.duration - duration) : 0));
-  return pick(list[0]);
-}
-const pick = j => ({synced: j.syncedLyrics || '', plain: j.plainLyrics || '', name: `${j.artistName} – ${j.trackName}`, duration: j.duration});

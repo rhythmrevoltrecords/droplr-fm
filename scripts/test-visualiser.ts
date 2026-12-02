@@ -41,7 +41,11 @@ const cfg = readFileSync("next.config.mjs", "utf8");
 const vis = cfg.slice(cfg.indexOf('source: "/visualiser/:path*"'));
 ok(/frame-ancestors 'self'/.test(vis), "visualiser CSP: frame-ancestors self");
 ok((cfg.replace(/\/\/.*$/gm, "").match(/'unsafe-eval'/g) || []).length === 1, "unsafe-eval only in the visualiser CSP");
-ok(/connect-src[^"]*https:\/\/lrclib\.net/.test(vis) && /connect-src[^"]*\*\.hf\.co/.test(vis), "visualiser CSP allows the lyric lookups");
+ok(/"connect-src 'self' blob: data:"/.test(vis), "visualiser connects to droplr.fm only (no outside sites)");
+const toml = readFileSync("netlify.toml", "utf8");
+ok(/connect-src 'self' blob: data:;/.test(toml) && !/huggingface|lrclib/.test(toml), "netlify.toml visualiser CSP matches: droplr.fm only");
+const worker = readFileSync("public/visualiser/js/whisper-worker.js", "utf8");
+ok(/env\.remoteHost = new URL\('\.\.\/models\/'/.test(worker), "speech model loads from droplr's own /visualiser/models");
 
 console.log(`visualiser: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
