@@ -17,12 +17,13 @@ if(EMBED) document.documentElement.classList.add('embed');
 const FXLIST = [['shake','Camera shake',1],['zoom','Zoom blur',1],['dblur','Motion blur',0],['fish','Fisheye',0],['glitch','Glitch',1],['rgb','RGB split',1],['vhs','VHS',0],['trails','Trails',0],['grain','Film grain',0],['sharp','Sharpen',0],['vig','Vignette',0],['mono','Black & white',0],['flash','Drop flash',0],['rays','God rays',1],['liquify','Liquify',0],['hipass','Luma high-pass',0],['ghost','Ghost echo',0]];
 const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:.6,smooth:.8,bars:96,glow:.5,pulseAmt:.5,
   title:'Mess It Up',artist:'Ototo',showText:true,upper:true,showBar:false,textPos:'bottom',font:'Anton',
-  bgDim:.55,bgBlur:.3,logoMode:'circle',size:'1080x1920',fps:'30',clipStart:0,clipLen:0,
+  bgDim:.55,bgBlur:.3,logoMode:'circle',size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
   lyricsOn:true,lyricStyle:'line',lyricPos:'center',lyricSize:1,lrc:'',milkSeed:Math.floor(Math.random()*1e9),
   haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,
-  lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',
+  lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',lotX:0,lotY:0,lotTiming:'all',lotStart:0,lotLen:0,lotFade:.3,lotLoop:true,
+  ovX:0,ovY:0,ovTiming:'all',ovStart:0,ovLen:0,ovFade:.3,
   ctaOn:false,ctaText:'PRE-SAVE NOW',ctaLink:'droplr.fm/',ctaDate:'',ctaQR:true,ctaWhen:'always',batch:[],
   fx:Object.fromEntries(FXLIST.map(f => [f[0], 0])), fxb:Object.fromEntries(FXLIST.map(f => [f[0], !!f[2]]))};
 const LOOKS = [
@@ -83,10 +84,17 @@ async function loadAudio(file){
   status('Loaded · ' + fmt(buf.duration) + '. Press play or space.');
 }
 
+/* ---------- output size ---------- */
+// 'custom' resolves to the custom width × height, kept even (H.264 needs it) and inside 64…3840 a side, 4K area max.
+function dims(z = S.size){
+  if(z !== 'custom') return z.split('x').map(Number);
+  let w = Math.max(64, Math.min(3840, +S.customW || 1280)), h = Math.max(64, Math.min(3840, +S.customH || 720));
+  const k = Math.min(1, Math.sqrt(3840*2160/(w*h))); return [Math.round(w*k/2)*2, Math.round(h*k/2)*2];
+}
 /* ---------- media layers ---------- */
 const media = {bg: null, ov: null, logo: null}, orig = {bg: null, ov: null, logo: null};
 function cropAspects(slot){
-  const [W, H] = S.size.split('x').map(Number);
+  const [W, H] = dims();
   if(slot === 'logo') return [{label: 'Square', v: 1}, {label: 'Original'}];
   return [{label: `Output ${W}×${H}`, v: W/H}, {label: 'Original'}, {label: 'Square', v: 1}];
 }
@@ -113,7 +121,7 @@ const srcOf = m => m.v || m.im;
 async function seekVideos(t){
   for(const k of ['bg', 'ov']){
     const m = media[k]; if(!m || !m.v || !m.v.duration) continue;
-    const tt = t % m.v.duration; if(Math.abs(m.v.currentTime - tt) < .001) continue;
+    const tt = (k === 'ov' ? layerTime('ov', t) : t) % m.v.duration; if(Math.abs(m.v.currentTime - tt) < .001) continue;
     await new Promise(r => { const done = () => { m.v.removeEventListener('seeked', done); r(); }; m.v.addEventListener('seeked', done); m.v.currentTime = tt; setTimeout(done, 800); });
   }
 }
@@ -145,11 +153,22 @@ function background(x, W, H, u){
     x.fillStyle = g; x.fillRect(0, 0, W, H);
   }
 }
-function overlay(x, W, H){
+// When a timed layer shows: 0 = hidden, 1 = fully visible, fading at either end. Times are track time.
+function layerAlpha(p, t){
+  if(S[p + 'Timing'] !== 'range') return 1;
+  const a = +S[p + 'Start'] || 0, len = +S[p + 'Len'] || 0, end = len > 0 ? a + len : Infinity, f = Math.max(.001, +S[p + 'Fade'] || 0);
+  if(t < a || t > end) return 0;
+  return Math.min(1, (t - a)/f, end === Infinity ? 1 : (end - t)/f);
+}
+// Time inside a timed layer: 0 at the moment it appears, so its clip or animation starts from the top.
+const layerTime = (p, t) => S[p + 'Timing'] === 'range' ? Math.max(0, t - (+S[p + 'Start'] || 0)) : t;
+function overlay(x, W, H, t){
   const m = media.ov; if(!m || S.ovOpacity <= 0) return;
+  const a = layerAlpha('ov', t); if(a <= 0) return;
+  if(m.v && !EX && playing && m.v.duration){ const want = layerTime('ov', t) % m.v.duration; if(Math.abs(m.v.currentTime - want) > .35) m.v.currentTime = want; }
   const kc = keyer.ok ? keyer.run(srcOf(m), m.w, m.h, hex(S.ovKeyC), S.ovThr, S.ovSoft, S.ovKey) : srcOf(m);
   const s = Math.max(W/m.w, H/m.h)*S.ovScale;
-  x.save(); x.globalAlpha = S.ovOpacity; x.drawImage(kc, (W - m.w*s)/2, (H - m.h*s)/2, m.w*s, m.h*s); x.restore();
+  x.save(); x.globalAlpha = S.ovOpacity*a; x.drawImage(kc, (W - m.w*s)/2 + S.ovX*W, (H - m.h*s)/2 + S.ovY*H, m.w*s, m.h*s); x.restore();
 }
 const EASE = {
   out: p => 1 - Math.pow(1 - p, 3),
@@ -195,13 +214,16 @@ function text(x, W, H, u, t){
 }
 function lottieLayer(x, W, H, u, t){
   if(!lot || S.lotOpacity <= 0) return;
-  const c = lottieFrame(lot, t, S.lotSpeed), full = S.lotPos === 'full';
+  const a = layerAlpha('lot', t); if(a <= 0) return;
+  let lt = layerTime('lot', t);
+  if(!S.lotLoop){ const once = lot.frames/lot.fr/Math.max(.01, S.lotSpeed); if(lt >= once) lt = once - .001; }
+  const c = lottieFrame(lot, lt, S.lotSpeed), full = S.lotPos === 'full';
   let s = full ? Math.max(W/lot.w, H/lot.h) : u*S.lotScale/Math.max(lot.w, lot.h);
   if(S.lotBeat) s *= 1 + pulse*.12*S.pulseAmt;
   const w = lot.w*s, h = lot.h*s, m = u*.04;
   const X = full || S.lotPos === 'center' ? (W - w)/2 : S.lotPos.endsWith('left') ? m : W - w - m;
   const Y = full || S.lotPos === 'center' ? (H - h)/2 : S.lotPos.startsWith('top') ? m : H - h - m;
-  x.save(); x.globalAlpha = S.lotOpacity; x.drawImage(c, X, Y, w, h); x.restore();
+  x.save(); x.globalAlpha = S.lotOpacity*a; x.drawImage(c, X + S.lotX*W, Y + S.lotY*H, w, h); x.restore();
 }
 function fades(x, W, H, t){
   if(!track || (!S.fadeIn && !S.fadeOut)) return;
@@ -265,7 +287,7 @@ function renderAll(t, dt, exporting){
     const mc = renderMilk(an, dt);
     if(mc){ x.save(); x.globalAlpha = S.milkOpacity; x.globalCompositeOperation = S.milkMix; x.drawImage(mc, 0, 0, W, H); x.restore(); }
   }
-  if(S.ovLayer === 'below') overlay(x, W, H);
+  if(S.ovLayer === 'below') overlay(x, W, H, t);
   if(S.lotLayer === 'below') lottieLayer(x, W, H, u, t);
   dust(x, W, H, u, cy, F);
   if(S.style !== 'none'){
@@ -274,7 +296,7 @@ function renderAll(t, dt, exporting){
     else DRAW2D[S.style](x, W, H, u, cy, F);
     x.restore();
   }
-  if(S.ovLayer === 'above') overlay(x, W, H);
+  if(S.ovLayer === 'above') overlay(x, W, H, t);
   if(S.lotLayer === 'above') lottieLayer(x, W, H, u, t);
   text(x, W, H, u, t);
   timeLabel(x, W, H, u, t, F);
@@ -289,7 +311,7 @@ function renderAll(t, dt, exporting){
 function setSize(W, H){
   comp.width = W; comp.height = H; out.width = W; out.height = H; if(fx.ok) fx.resize(W, H); resizeMilk(W, H); fitPreview();
 }
-function previewSize(){ const [W, H] = S.size.split('x').map(Number), sc = Math.min(2, 900/Math.max(W, H)); return [Math.round(W*sc/2)*2, Math.round(H*sc/2)*2]; }
+function previewSize(){ const [W, H] = dims(), sc = Math.min(2, 900/Math.max(W, H)); return [Math.round(W*sc/2)*2, Math.round(H*sc/2)*2]; }
 function fitPreview(){
   const r = $('mon').getBoundingClientRect(), aw = r.width - 32, ah = r.height - 32; if(aw <= 0 || ah <= 0) return;
   const k = Math.min(aw/comp.width, ah/comp.height); out.style.width = Math.floor(comp.width*k) + 'px'; out.style.height = Math.floor(comp.height*k) + 'px';
@@ -366,7 +388,7 @@ async function exportVideo(){
   if(!track){ status('Load a track first.'); return; }
   if(!window.VideoEncoder){ status("This window can't encode video. Open the app in the Claude desktop app or Chrome."); return; }
   try { MB = MB || await import('../vendor/mediabunny.min.mjs'); } catch(e){ status("Couldn't load the video encoder."); return; }
-  const sizes = [...new Set([S.size, ...S.batch].map(z => capSize(...z.split('x').map(Number)).join('x')))], fps = +S.fps;
+  const sizes = [...new Set([S.size, ...S.batch].map(z => capSize(...dims(z)).join('x')))], fps = +S.fps;
   try { await wmImg.decode(); } catch(e){}
   const start = Math.max(0, Math.min(dur() - 1, +S.clipStart || 0)), len = S.clipLen > 0 ? Math.min(S.clipLen, dur() - start) : dur() - start;
   try { await document.fonts.load(`${FW[S.font] || 700} 80px "${S.font}"`); } catch(e){}
@@ -453,8 +475,8 @@ function planUI(){
   if(ENT.studio) el.textContent = 'Your studio copy: no limits.';
   else if(ENT.unlimited) el.textContent = `Unlocked with your droplr ${ENT.plan} plan: up to 4K, no mark.`;
   else el.innerHTML = `Free: exports up to 720p with a small \u201cPowered by droplr.fm\u201d mark. <a${top} href="${ENT.signedIn ? '/admin/settings/billing' : (onDroplr ? '/signup' : 'https://droplr.fm/signup')}">${ENT.signedIn ? 'Upgrade your droplr plan' : 'Get droplr'}</a> to remove it and unlock 1080p and 4K${ENT.signedIn ? '' : `, or <a${top} href="${onDroplr ? '/login' : 'https://droplr.fm/login'}">sign in</a>`}.`;
-  const [W, H] = S.size.split('x').map(Number), [w2, h2] = capSize(W, H);
-  $('sizeNote').textContent = w2 !== W ? `Exports at ${w2} \u00d7 ${h2} on Free.` : '';
+  const [W, H] = dims(), [w2, h2] = capSize(W, H);
+  $('sizeNote').textContent = w2 !== W ? `Exports at ${w2} \u00d7 ${h2} on Free.` : S.size === 'custom' && (W !== +S.customW || H !== +S.customH) ? `Exports at ${W} \u00d7 ${H} (even numbers, 4K max).` : '';
 }
 async function loadEntitlement(){
   if(window.claude && /claude/.test(location.hostname + document.referrer)){ Object.assign(ENT, {unlimited: true, studio: true}); }
@@ -547,11 +569,15 @@ function syncInputs(){
   document.querySelectorAll('[data-fx]').forEach(el => { const k = el.dataset.fx; el.value = S.fx[k]; el.parentElement.querySelector('output').textContent = S.fx[k] ? (+S.fx[k]).toFixed(2) : 'off'; });
   document.querySelectorAll('[data-fxb]').forEach(el => { el.checked = !!S.fxb[el.dataset.fxb]; });
   document.querySelectorAll('#styles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.style));
+  document.querySelectorAll('[data-timing]').forEach(g => { const p = g.dataset.timing, r = S[p + 'Timing'] === 'range';
+    g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S[p + 'Timing']));
+    document.querySelectorAll(`[data-range="${p}"]`).forEach(el => el.classList.toggle('hide', !r)); });
   { const shuf = S.milkCycle && S.milkCycle !== '0'; if(shuf) S.milkEvery = S.milkCycle;
     document.querySelectorAll('#milkMode button').forEach(b => { const on = (b.dataset.m === 'shuffle') === !!shuf; b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on); });
     $('milkEvery').value = S.milkEvery; $('milkEveryRow').classList.toggle('hide', !shuf); $('milkReseedRow').classList.toggle('hide', !shuf);
     $('milkModeNote').textContent = shuf ? 'Starts on the preset you pick, then shuffles to random presets for the rest of the video. Exports follow the same sequence as the preview.' : 'The preset you pick plays for the whole video.'; }
   document.querySelectorAll('#lens button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === +S.clipLen));
+  $('customSize').classList.toggle('hide', S.size !== 'custom' && !S.batch.includes('custom'));
   document.querySelectorAll('[data-batch]').forEach(el => { el.checked = S.batch.includes(el.dataset.batch); el.disabled = el.dataset.batch === S.size; });
   const all = LOOKS.concat(looks);
   document.querySelectorAll('#looks button').forEach(b => { const L = all[b.dataset.i]; b.setAttribute('aria-pressed', L.c1 === S.c1 && L.c2 === S.c2 && L.bg === S.bg); });
@@ -565,7 +591,7 @@ $('fxBody').insertAdjacentHTML('beforeend', FXLIST.map(([k, n]) => `<div class="
 document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => {
   const k = el.dataset.k;
   S[k] = el.type === 'checkbox' ? el.checked : (el.type === 'range' || el.type === 'number') ? +el.value : el.value;
-  if(k === 'size'){ const [pw, ph] = previewSize(); setSize(pw, ph); planUI(); }
+  if(k === 'size' || k === 'customW' || k === 'customH'){ const [pw, ph] = previewSize(); setSize(pw, ph); planUI(); }
   if(k === 'font') document.fonts.load(`${FW[S.font] || 700} 40px "${S.font}"`).catch(() => {});
   if(k === 'milkOn' && S.milkOn) startMilk();
   if(k === 'title3d' && S.title3d) loadTitle3d().then(ok => { if(!ok) status("3D titles need WebGL, which isn't available here."); });
@@ -592,6 +618,13 @@ pick('lgBtn', 'lgIn', f => loadMedia(f, 'logo', 'lgName'));
 pick('ovBtn', 'ovIn', f => loadMedia(f, 'ov', 'ovName'));
 pick('lrcBtn', 'lrcIn', async f => { const t = await f.text(); $('lrcText').value = t; applyLyrics(t); });
 const clr = (slot, nameEl) => () => { const m = media[slot]; if(m && m.v){ m.v.pause(); m.v.removeAttribute('src'); } media[slot] = null; orig[slot] = null; $(nameEl).textContent = 'None'; };
+document.querySelectorAll('[data-here]').forEach(b => b.addEventListener('click', () => {
+  const [p, what] = b.dataset.here.split(':'), now = +(track ? cur() : 0).toFixed(2);
+  if(what === 'start'){ S[p + 'Start'] = now; if(+S[p + 'Len'] > 0 && now >= +S[p + 'Start'] + +S[p + 'Len']) S[p + 'Len'] = 0; }
+  else { const st = +S[p + 'Start'] || 0; S[p + 'Len'] = Math.max(0, +(now - st).toFixed(2)); }
+  S[p + 'Timing'] = 'range'; syncInputs(); persist();
+}));
+document.querySelectorAll('[data-timing]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S[g.dataset.timing + 'Timing'] = b.dataset.v; syncInputs(); persist(); }));
 $('lotBtn').onclick = () => $('lotIn').click();
 $('lotIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return;
   try { lot = await loadLottie(await f.text()); $('lotName').textContent = f.name; status(`Lottie loaded · ${lot.w}×${lot.h}, ${(lot.frames/lot.fr).toFixed(1)} s loop.`); }
@@ -637,7 +670,7 @@ document.addEventListener('drop', async e => {
 $('tpls').addEventListener('click', e => { const b = e.target.closest('button'); if(b) applyTemplate(+b.dataset.t); });
 $('tplSave').onclick = saveTemplate;
 $('drops').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S.clipStart = +b.dataset.at; syncInputs(); persist(); seek(S.clipStart); });
-document.querySelectorAll('[data-batch]').forEach(el => el.addEventListener('change', () => { const z = el.dataset.batch; S.batch = S.batch.filter(x => x !== z); if(el.checked) S.batch.push(z); persist(); }));
+document.querySelectorAll('[data-batch]').forEach(el => el.addEventListener('change', () => { const z = el.dataset.batch; S.batch = S.batch.filter(x => x !== z); if(el.checked) S.batch.push(z); syncInputs(); persist(); }));
 $('milkMode').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S.milkCycle = b.dataset.m === 'shuffle' ? (S.milkEvery || 'b8') : '0'; manual = null; milkLoaded = null; syncInputs(); persist(); });
 $('milkEvery').addEventListener('change', e => { S.milkEvery = e.target.value; S.milkCycle = S.milkEvery; manual = null; syncInputs(); persist(); });
 $('milkReseed').onclick = () => { S.milkSeed = Math.floor(Math.random()*1e9); manual = null; persist(); status('New preset sequence.'); };

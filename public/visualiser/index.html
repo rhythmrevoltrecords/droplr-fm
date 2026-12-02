@@ -8,7 +8,7 @@
 <meta property="og:title" content="Revolt Visualiser · by droplr.fm">
 <meta property="og:description" content="Free music visualiser maker: MilkDrop, 3D, effects, lyrics and MP4 export in your browser.">
 <meta name="theme-color" content="#08070c">
-
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
@@ -277,6 +277,16 @@ dialog a{color:var(--acc);text-underline-offset:3px}
         <label class="row"><span>Softness</span><input type="range" data-k="ovSoft" min="0" max="1" step=".01"><output></output></label>
         <label class="row"><span>Size</span><input type="range" data-k="ovScale" min=".2" max="1.5" step=".05"><output></output></label>
         <label class="row"><span>Opacity</span><input type="range" data-k="ovOpacity" min="0" max="1" step=".05"><output></output></label>
+        <label class="row"><span>Left / right</span><input type="range" data-k="ovX" min="-.5" max=".5" step=".01"><output></output></label>
+        <label class="row"><span>Up / down</span><input type="range" data-k="ovY" min="-.5" max=".5" step=".01"><output></output></label>
+        <div class="row two"><span>Shows</span><div class="chips" data-timing="ov"><button class="chip" data-v="all">Whole video</button><button class="chip" data-v="range">Set times</button></div></div>
+        <div data-range="ov">
+          <div class="row two"><span>Starts at (s)</span><div class="line" style="margin:0;flex-wrap:nowrap"><input type="number" data-k="ovStart" min="0" step=".1" aria-label="Overlay start time in seconds"><button class="btn" data-here="ov:start">Start here</button></div></div>
+          <div class="row two"><span>Length (s)</span><div class="line" style="margin:0;flex-wrap:nowrap"><input type="number" data-k="ovLen" min="0" step=".1" aria-label="Overlay length in seconds"><button class="btn" data-here="ov:end">End here</button></div></div>
+          <p class="note" style="margin:-2px 0 6px">Track time. Length 0 keeps it on until the end. Scrub to a spot and press Start here or End here.</p>
+          <label class="row"><span>Fade</span><input type="range" data-k="ovFade" min="0" max="2" step=".1"><output></output></label>
+        </div>
+
         <div class="row two"><span>Layer</span><select data-k="ovLayer"><option value="below">Below the visual</option><option value="above">Above the visual</option></select></div>
       </div>
     </details>
@@ -290,7 +300,18 @@ dialog a{color:var(--acc);text-underline-offset:3px}
         <label class="row"><span>Size</span><input type="range" data-k="lotScale" min=".1" max="1.5" step=".05"><output></output></label>
         <label class="row"><span>Opacity</span><input type="range" data-k="lotOpacity" min="0" max="1" step=".05"><output></output></label>
         <label class="row"><span>Speed</span><input type="range" data-k="lotSpeed" min=".25" max="3" step=".05"><output></output></label>
+        <label class="row"><span>Left / right</span><input type="range" data-k="lotX" min="-.5" max=".5" step=".01"><output></output></label>
+        <label class="row"><span>Up / down</span><input type="range" data-k="lotY" min="-.5" max=".5" step=".01"><output></output></label>
         <label class="chk"><input type="checkbox" data-k="lotBeat">Pulse on the beat</label>
+        <label class="chk"><input type="checkbox" data-k="lotLoop">Loop the animation (off: plays once, then holds the last frame)</label>
+        <div class="row two"><span>Shows</span><div class="chips" data-timing="lot"><button class="chip" data-v="all">Whole video</button><button class="chip" data-v="range">Set times</button></div></div>
+        <div data-range="lot">
+          <div class="row two"><span>Starts at (s)</span><div class="line" style="margin:0;flex-wrap:nowrap"><input type="number" data-k="lotStart" min="0" step=".1" aria-label="Lottie start time in seconds"><button class="btn" data-here="lot:start">Start here</button></div></div>
+          <div class="row two"><span>Length (s)</span><div class="line" style="margin:0;flex-wrap:nowrap"><input type="number" data-k="lotLen" min="0" step=".1" aria-label="Lottie length in seconds"><button class="btn" data-here="lot:end">End here</button></div></div>
+          <p class="note" style="margin:-2px 0 6px">Track time. Length 0 keeps it on until the end. Scrub to a spot and press Start here or End here.</p>
+          <label class="row"><span>Fade</span><input type="range" data-k="lotFade" min="0" max="2" step=".1"><output></output></label>
+        </div>
+
         <div class="row two"><span>Layer</span><select data-k="lotLayer"><option value="above">Above the visual</option><option value="below">Below the visual</option></select></div>
       </div>
     </details>
@@ -359,7 +380,11 @@ dialog a{color:var(--acc);text-underline-offset:3px}
             <option value="256x768">256 × 768 · LED strip (tall)</option>
             <option value="256x384">256 × 384 · LED panel</option>
           </optgroup>
+          <optgroup label="Your own">
+            <option value="custom">Custom size…</option>
+          </optgroup>
         </select></div>
+        <div id="customSize" class="row two hide"><span>Custom (px)</span><div class="line" style="margin:0;flex-wrap:nowrap;align-items:center;gap:6px"><input type="number" data-k="customW" min="64" max="3840" step="2" aria-label="Custom width in pixels"><span>×</span><input type="number" data-k="customH" min="64" max="3840" step="2" aria-label="Custom height in pixels"></div></div>
         <div class="row two"><span>Frame rate</span><select data-k="fps"><option value="30">30 fps</option><option value="60">60 fps</option></select></div>
         <div class="row two"><span>Start at (s)</span><input type="number" data-k="clipStart" min="0" step=".01"></div>
         <div class="chips" id="drops" style="margin:4px 0 8px"></div>
@@ -372,6 +397,7 @@ dialog a{color:var(--acc);text-underline-offset:3px}
           <label class="chk"><input type="checkbox" data-batch="1920x1080">16:9 YouTube</label>
           <label class="chk"><input type="checkbox" data-batch="256x768">LED strip</label>
           <label class="chk"><input type="checkbox" data-batch="256x384">LED panel</label>
+          <label class="chk"><input type="checkbox" data-batch="custom">Custom</label>
         </div>
         <p class="note" id="sizeNote"></p>
         <button class="btn pri wide" id="exp" style="margin-top:8px">Export MP4</button>

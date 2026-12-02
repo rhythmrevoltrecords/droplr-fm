@@ -10,7 +10,7 @@ const STEPS = [
   {sel: 'input[data-k=sharp]', open: 'Motion', title: 'Sensitivity and sharpness', body: 'Sensitivity is how big everything moves. Sharpness ignores steady bass so only the hits push out. Turn it up if shapes look like solid blobs on a loud master.'},
   {sel: 'input[data-k=milkOn]', open: 'MilkDrop', title: 'MilkDrop backgrounds', body: 'About 400 classic audio-reactive backgrounds. Hold one for the whole video, or Shuffle so it changes on each drop or every few bars.'},
   {sel: '#bgBtn', open: 'Background', title: 'Your artwork and logo', body: 'Add a background image or video, and your logo for the centre. A crop window opens so you can frame them.'},
-  {sel: '#lotBtn', open: 'Lottie overlay', title: 'Animated stickers', body: 'Lottie files are small vector animations: a NEW RELEASE badge, sparkles, a pre-save arrow. Get free ones at lottiefiles.com (download as Lottie JSON) and drop one on top. They stay sharp at any size.'},
+  {sel: '#lotBtn', open: 'Lottie overlay', title: 'Animated stickers', body: 'Lottie files are small vector animations: a NEW RELEASE badge, sparkles, a pre-save arrow. Get free ones at lottiefiles.com (download as Lottie JSON) and drop one on top. They stay sharp at any size. Set times lets you choose exactly when it appears and for how long.'},
   {sel: 'input[data-k=title3d]', open: 'Text', title: 'Title, artist and intros', body: 'Show the title and artist, make the title 3D, and animate it in with a rise, pop or typewriter. Fade in and out from black for a clean start and finish.'},
   {sel: '#lrcText', open: 'Lyrics', title: 'Lyric videos', body: 'Paste an LRC file, or paste plain lyrics and tap-sync them: press Start, then tap T as each line begins. Karaoke style lights up each word.'},
   {sel: 'input[data-k=ctaOn]', open: 'Call to action', title: 'Send people to your release', body: 'A PRE-SAVE NOW badge with your droplr link, a date line and a QR code. Show it the whole time or just in the last 5 seconds.'},
@@ -45,6 +45,13 @@ const HELP = {
   lyricStyle: 'Line shows the current line with the next one under it. Karaoke lights up each word as it’s sung.',
   ctaWhen: 'The last 5 seconds keeps the start clean and lands the ask right at the end.',
   fps: '30 fps suits social media. 60 fps is smoother for YouTube but takes twice as long to render.',
+  customW: 'Width × height of your custom export in pixels. Use it for venue screens and any size not in the list. Kept to even numbers, 4K max.',
+  ovX: 'Moves the overlay left or right. 0 is centred.',
+  ovY: 'Moves the overlay up or down. 0 is centred.',
+  lotX: 'Nudges the animation left or right from the position you picked.',
+  lotY: 'Nudges the animation up or down from the position you picked.',
+  ovFade: 'How long the overlay takes to fade in and out at its start and end times.',
+  lotFade: 'How long the animation takes to fade in and out at its start and end times.',
   clipStart: 'Where the clip starts in the track. The Drop buttons set it a bar before each drop.',
 };
 
