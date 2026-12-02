@@ -145,7 +145,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section {...s("visualiser")}>
-        <p>The Revolt Visualiser at droplr.fm/visualiser runs in your browser. The audio, images, video and lyrics you load into it are never uploaded to us, and we keep no projects or exports. If you&apos;re signed in, it reads only your plan&apos;s name, to remove the watermark on paid plans. The <Link href="/legal/visualiser">Visualiser Terms &amp; Privacy</Link> page has the detail.</p>
+        <p>The Revolt Visualiser at droplr.fm/visualiser runs in your browser. The audio, images, video and lyrics you load into it are never uploaded to us, and we keep no projects or exports. If you&apos;re signed in, it reads only your plan&apos;s name, to remove the watermark on paid plans. Its optional lyric tools contact Hugging Face (to download a speech model that runs on your device) and LRCLIB (sending only a song&apos;s title, artist and length), and only when you use them. The <Link href="/legal/visualiser">Visualiser Terms &amp; Privacy</Link> page has the detail.</p>
       </Section>
 
       <Section {...s("share")}>

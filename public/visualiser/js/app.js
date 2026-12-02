@@ -6,7 +6,8 @@ import { cropImage } from './crop.js';
 import { startTour, initHelp, toured } from './tour.js';
 import { load3d, ready3d, render3d, reset3d } from './styles3d.js';
 import { FX, Keyer } from './fx.js';
-import { parseLRC, plainLines, toLRC, drawLyrics, lineAt } from './lyrics.js';
+import { parseLRC, plainLines, toLRC, drawLyrics, lineAt, fmtT } from './lyrics.js';
+import { voiceAudio, transcribe, stopTranscribe, cleanWords, wordsToLines, alignLyrics, findOnline } from './lyricauto.js';
 import { loadMilk, milkReady, milkNames, setMilkPreset, resizeMilk, renderMilk } from './milk.js';
 import { analyseStructure, cutIndex, lastCutTime, hashPick } from './structure.js';
 import qrcode from '../vendor/qrcode.mjs';
@@ -20,8 +21,8 @@ const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:
   bgDim:.55,bgBlur:.3,logoMode:'circle',size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
-  lyricsOn:true,lyricStyle:'line',lyricPos:'center',lyricSize:1,lrc:'',milkSeed:Math.floor(Math.random()*1e9),
-  haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,
+  lyricsOn:true,lyricStyle:'line',lyricPos:'center',lyricSize:1,lrc:'',lyModel:'quick',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
+  haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,fadeInLen:.8,fadeOutLen:.8,fadeAudio:true,
   lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',lotX:0,lotY:0,lotTiming:'all',lotStart:0,lotLen:0,lotFade:.3,lotLoop:true,
   ovX:0,ovY:0,ovTiming:'all',ovStart:0,ovLen:0,ovFade:.3,
   ctaOn:false,ctaText:'PRE-SAVE NOW',ctaLink:'droplr.fm/',ctaDate:'',ctaQR:true,ctaWhen:'always',batch:[],
@@ -52,6 +53,10 @@ const FW = {'Anton':400,'Archivo Black':400,'Bebas Neue':400,'Poppins':700,'Spac
 const store = {get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }};
 const saved0 = store.get('rv2-state', {});
 const S = Object.assign({}, DEF, saved0, {fx: Object.assign({}, DEF.fx, saved0.fx), fxb: Object.assign({}, DEF.fxb, saved0.fxb)});
+// Sizes that were removed from the list (old LED presets) carry on as a custom size.
+const SIZES = ['1080x1920', '1080x1350', '1080x1080', '1920x1080', '3840x2160'];
+if(S.size !== 'custom' && !SIZES.includes(S.size)){ const [w, h] = String(S.size).split('x').map(Number); if(w && h){ S.customW = w; S.customH = h; } S.size = 'custom'; }
+S.batch = (S.batch || []).filter(z => z === 'custom' || SIZES.includes(z));
 let looks = store.get('rv-looks', []);
 const persist = () => store.set('rv2-state', S);
 const status = s => { $('status').textContent = s; };
@@ -225,12 +230,17 @@ function lottieLayer(x, W, H, u, t){
   const Y = full || S.lotPos === 'center' ? (H - h)/2 : S.lotPos.startsWith('top') ? m : H - h - m;
   x.save(); x.globalAlpha = S.lotOpacity*a; x.drawImage(c, X + S.lotX*W, Y + S.lotY*H, w, h); x.restore();
 }
+// 0 = clear, 1 = fully black, from the fade-in/out settings and their lengths.
+function fadeAmt(t, c){
+  if(t < c.start || t > c.start + c.len) return 0;
+  let a = 0;
+  if(S.fadeIn) a = Math.max(a, 1 - (t - c.start)/Math.max(.05, +S.fadeInLen || .8));
+  if(S.fadeOut) a = Math.max(a, 1 - (c.start + c.len - t)/Math.max(.05, +S.fadeOutLen || .8));
+  return Math.min(1, Math.max(0, a));
+}
 function fades(x, W, H, t){
   if(!track || (!S.fadeIn && !S.fadeOut)) return;
-  const c = clipWin(); let a = 0;
-  if(S.fadeIn) a = Math.max(a, 1 - (t - c.start)/.8);
-  if(S.fadeOut) a = Math.max(a, 1 - (c.start + c.len - t)/.8);
-  if(t < c.start || t > c.start + c.len) a = 0;
+  const a = fadeAmt(t, clipWin());
   if(a > 0){ x.fillStyle = `rgba(0,0,0,${Math.min(1, a)})`; x.fillRect(0, 0, W, H); }
 }
 function fxParams(){
@@ -324,6 +334,7 @@ function frame(now){
   const t = track ? cur() : now/1000;
   renderAll(t, dt, false);
   if(track){ $('time').textContent = fmt(t) + ' / ' + fmt(dur()); if(!scrubbing) $('scrub').value = Math.round(t/dur()*1000); }
+  if(!EX && lyrics.length){ const li = lineAt(lyrics, t); if(li !== lyOn){ const ed = $('lyEdit'), old = ed.querySelector('.lyrow.on'); if(old) old.classList.remove('on'); const row = ed.querySelector(`[data-i="${li}"]`); if(row){ row.classList.add('on'); if(playing && !ed.contains(document.activeElement)){ const r = row.offsetTop - ed.offsetTop; if(r < ed.scrollTop || r > ed.scrollTop + ed.clientHeight - 40) ed.scrollTop = r - 40; } } lyOn = li; } }
   if(tap.on && tap.i < tap.lines.length) $('tapBtn').textContent = `Tap: ${tap.lines[tap.i].slice(0, 40)}`;
 }
 
@@ -334,7 +345,92 @@ function applyLyrics(text){
   S.lrc = text; persist();
   lyrics = parseLRC(text);
   $('lyCount').textContent = lyrics.length ? `${lyrics.length} timed lines` : (plainLines(text).length ? 'not synced yet' : 'none');
+  renderLyEdit();
 }
+// Save edited lines back to the LRC text (with word times) and redraw the line list.
+function commitLyrics(){
+  lyrics.sort((a, b) => a.t - b.t);
+  const lrc = toLRC(lyrics); $('lrcText').value = lrc; S.lrc = lrc; persist();
+  $('lyCount').textContent = lyrics.length ? `${lyrics.length} timed lines` : 'none';
+  renderLyEdit();
+}
+const escA = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+let lyOn = -1;
+function renderLyEdit(){
+  lyOn = -1;
+  $('lyEdit').innerHTML = lyrics.map((l, i) => `<div class="lyrow" data-i="${i}"><button class="t" data-a="go" title="Jump here" aria-label="Line ${i + 1} at ${fmtT(l.t)}: jump here">${fmtT(l.t)}</button><input type="text" value="${escA(l.text)}" aria-label="Line ${i + 1} text"><span class="ops"><button data-a="here" title="Start this line at the playhead" aria-label="Start line ${i + 1} at the playhead">⤓</button><button data-a="dn" title="0.1 s earlier" aria-label="Line ${i + 1} earlier">−</button><button data-a="up" title="0.1 s later" aria-label="Line ${i + 1} later">+</button><button data-a="del" title="Delete line" aria-label="Delete line ${i + 1}">×</button></span></div>`).join('');
+}
+function shiftLine(l, t){ const d = t - l.t; l.t = Math.max(0, t); if(l.words) l.words.forEach(w => w.t = Math.max(0, w.t + d)); }
+$('lyEdit').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const i = +b.closest('.lyrow').dataset.i, l = lyrics[i]; if(!l) return;
+  const a = b.dataset.a;
+  if(a === 'go'){ seek(l.t); return; }
+  if(a === 'here') shiftLine(l, cur());
+  if(a === 'dn') shiftLine(l, l.t - .1);
+  if(a === 'up') shiftLine(l, l.t + .1);
+  if(a === 'del') lyrics.splice(i, 1);
+  commitLyrics();
+});
+$('lyEdit').addEventListener('change', e => {
+  const inp = e.target.closest('input'); if(!inp) return;
+  const l = lyrics[+inp.closest('.lyrow').dataset.i]; if(!l) return;
+  const text = inp.value.replace(/\s+/g, ' ').trim(), ws = text.split(' ').filter(Boolean);
+  // keep the word timing when the word count still matches (a spelling fix), otherwise spread it again
+  l.words = l.words && l.words.length === ws.length ? l.words.map((w, k) => ({t: w.t, w: ws[k]})) : null;
+  l.text = text; commitLyrics();
+});
+$('lyClear').onclick = () => { if(!lyrics.length || !confirm('Clear every timed line? Copy them as LRC first if you want to keep them.')) return; lyrics = []; commitLyrics(); lyStatus('Cleared. Listen and write will now write the words fresh.'); };
+$('lyAdd').onclick = () => { const t = cur(); lyrics.push({t, text: 'New line', words: null}); commitLyrics(); const i = lyrics.findIndex(l => l.t === t && l.text === 'New line'); const inp = $('lyEdit').querySelector(`[data-i="${i}"] input`); if(inp){ inp.focus(); inp.select(); } };
+
+// Automatic lyrics
+let lyBusy = false;
+const lyStatus = (t, p) => { $('lyStatus').textContent = t; $('lyBar').classList.toggle('hide', p == null); if(p != null) $('lyProg').style.width = (p*100).toFixed(1) + '%'; };
+function lyDone(){ lyBusy = false; $('lyStop').classList.add('hide'); $('lyListen').disabled = $('lyFind').disabled = false; }
+$('lyListen').onclick = async () => {
+  if(lyBusy) return;
+  if(!track){ lyStatus('Load a track first.'); return; }
+  // Lines already in the list (maybe edited) or pasted lyrics get timed to the vocal; with neither, it writes them out.
+  const had = lyrics.length > 0, typed = had ? lyrics.map(l => l.text).filter(Boolean) : plainLines($('lrcText').value);
+  lyBusy = true; $('lyStop').classList.remove('hide'); $('lyListen').disabled = $('lyFind').disabled = true;
+  try {
+    const c = S.lyClipOnly ? clipWin() : {start: 0, len: track.buf.duration};
+    lyStatus('Getting the vocal ready…', 0);
+    const audio = await voiceAudio(track.buf, c.start, c.start + c.len);
+    const raw = await transcribe(audio, {model: S.lyModel, language: S.lyLang, onProgress: p => {
+      if(p.phase === 'download') lyStatus(`Downloading the listening model (once): ${(p.loaded/1048576).toFixed(0)} of ${(p.total/1048576).toFixed(0)} MB`, p.loaded/p.total);
+      else lyStatus(p.text, null);
+    }});
+    const words = cleanWords(raw, c.start);
+    if(!words.length){ lyStatus("Couldn't hear any words. Try Best, or set the language."); return; }
+    let lines = null, msg = '';
+    if(typed.length){
+      const al = alignLyrics(typed, words);
+      if(al){ lines = al.lines; msg = `Timed your ${lines.length} lines to the vocal (${Math.round(al.matched*100)}% of words matched). Check the lines below.`; }
+      else if(had){ lyStatus("What it heard didn't match your lines, so they're unchanged. Clear the lines first to have it write them fresh."); return; }
+      else msg = "Your lyrics didn't line up with what it heard, so here's what it heard instead. ";
+    }
+    if(!lines){ lines = wordsToLines(words); msg += `Wrote ${lines.length} lines from the vocal. Check each one below: sung words are often misheard.`; }
+    if(S.lyClipOnly && lyrics.length){ const end = c.start + c.len; lyrics = lyrics.filter(l => l.t < c.start || l.t >= end).concat(lines); }
+    else lyrics = lines;
+    S.lyricsOn = true; syncInputs(); commitLyrics(); lyStatus(msg);
+  } catch(err){
+    lyStatus(/terminated|stopped/i.test(err.message) ? 'Stopped.' : `Listening didn't work here: ${err.message}`);
+  } finally { lyDone(); }
+};
+$('lyStop').onclick = () => { stopTranscribe(); lyStatus('Stopped.'); lyDone(); };
+$('lyFind').onclick = async () => {
+  if(lyBusy) return;
+  if(!S.title || !S.artist){ lyStatus('Fill in the title and artist (in Track) first.'); return; }
+  lyBusy = true; $('lyListen').disabled = $('lyFind').disabled = true; lyStatus('Searching LRCLIB…');
+  try {
+    const r = await findOnline({title: S.title, artist: S.artist, duration: track ? track.buf.duration : 0});
+    if(!r){ lyStatus('Not found online. Unreleased and new tracks usually aren\'t there yet: use Listen and write.'); return; }
+    if(r.synced){ $('lrcText').value = r.synced; applyLyrics(r.synced); S.lyricsOn = true; syncInputs(); lyStatus(`Found timed lyrics for ${r.name}. Check the timing matches your version.`); }
+    else { lyrics = []; $('lrcText').value = r.plain; applyLyrics(r.plain); $('lySub').open = true; lyStatus(`Found the words for ${r.name}, without timing. Press Listen and write to time them to the vocal.`); }
+  } catch(err){ lyStatus("Couldn't reach LRCLIB from here. Check the connection, or use Listen and write."); }
+  finally { lyDone(); }
+};
 function tapPress(){
   if(!tap.on) return;
   if(tap.i < tap.lines.length){ tap.out.push({t: cur(), text: tap.lines[tap.i]}); tap.i++; lyrics = tap.out.slice(); }
@@ -362,7 +458,10 @@ async function exportOne(W, H, fps, start, len, label){
     let as = null; if(acodec){ as = new MB.AudioBufferSource({codec: acodec, quality: MB.QUALITY_HIGH}); output.addAudioTrack(as); }
     await output.start();
     let sent = 0;
-    const feed = async upTo => { while(as && sent < Math.min(len, upTo) - 1e-6){ const c = Math.min(1, len - sent); await as.add(sliceBuffer(track.buf, start + sent, c)); sent += c; } };
+    const feed = async upTo => { while(as && sent < Math.min(len, upTo) - 1e-6){ const c = Math.min(1, len - sent); const b = sliceBuffer(track.buf, start + sent, c);
+      if(S.fadeAudio && (S.fadeIn || S.fadeOut)){ const sr = b.sampleRate, win = {start, len};
+        for(let ch = 0; ch < b.numberOfChannels; ch++){ const d = b.getChannelData(ch); for(let i = 0; i < d.length; i++) d[i] *= 1 - fadeAmt(start + sent + i/sr, win); } }
+      await as.add(b); sent += c; } };
     for(let f = 0; f < frames; f++){
       if(EX.cancel) break;
       const tl = f/fps, t = start + tl; clip = {start, len};
@@ -532,7 +631,7 @@ const TEMPLATES = [
   {name: 'Halo centre', s: {size: '1920x1080', fps: '30', style: 'halo', haloColors: 'rainbow', haloLayers: 7, bgMirror: 'h', bgDrift: true, bgDim: .35, bgBlur: .1, dust: .55, glow: .25, showText: true, textPos: 'bottom', introLogo: 'pop', introText: 'rise', fadeIn: true, fadeOut: true, clipLen: 0, milkOn: false, ctaOn: false, batch: [], fx: {shake: .35, rgb: .2, vig: .35, flash: .35}}},
   {name: 'Release reel', s: {size: '1080x1920', fps: '30', style: 'halo', haloColors: 'brand', haloLayers: 6, dust: .4, introLogo: 'pop', introText: 'rise', fadeOut: true, c1: '#ff4d2e', c2: '#ffb347', bg: '#08080b', showText: true, textPos: 'bottom', clipLen: 15, milkOn: true, milkCycle: 'drops', milkOpacity: .55, milkMix: 'screen', ctaOn: false, batch: ['1080x1350', '1080x1080'], fx: {rgb: .25, grain: .15, vig: .45, flash: .6, shake: .2}}},
   {name: 'Presave', s: {size: '1080x1920', fps: '30', style: 'particles', showText: true, textPos: 'bottom', clipLen: 15, milkOn: false, ctaOn: true, ctaWhen: 'always', ctaQR: true, batch: [], fx: {vig: .4, grain: .1, flash: .5}}},
-  {name: 'LED screen loop', s: {size: '256x768', fps: '30', style: 'tunnel', c1: '#e4242a', c2: '#ffffff', bg: '#000000', showText: false, lyricsOn: false, showBar: false, ctaOn: false, clipLen: 30, milkOn: false, batch: ['256x384'], fx: {vig: .3, flash: .4}}},
+  {name: 'LED screen loop', s: {size: 'custom', fps: '30', style: 'tunnel', c1: '#e4242a', c2: '#ffffff', bg: '#000000', showText: false, lyricsOn: false, showBar: false, ctaOn: false, clipLen: 30, milkOn: false, batch: [], fx: {vig: .3, flash: .4}}},
   {name: 'YouTube full track', s: {size: '1920x1080', fps: '30', style: 'hills', showText: true, textPos: 'bottom', showBar: true, clipLen: 0, clipStart: 0, milkOn: true, milkCycle: 'b16', milkOpacity: .8, milkMix: 'source-over', ctaOn: false, batch: [], fx: {vig: .35, grain: .08}}},
   {name: 'Minimal line', s: {size: '1920x1080', fps: '30', style: 'line', showText: true, textPos: 'top', showTime: true, milkOn: false, ctaOn: false, clipLen: 0, batch: [], fx: {vig: .4, grain: .08, rays: .3}}},
   {name: 'Album card', s: {size: '1080x1920', fps: '30', style: 'card', showText: false, milkOn: true, milkCycle: 'b16', milkOpacity: .7, milkMix: 'source-over', bgBlur: .6, dust: .3, ctaOn: false, clipLen: 15, batch: ['1080x1350'], fx: {vig: .3}}},
@@ -542,8 +641,10 @@ const KEEP = ['title', 'artist', 'lrc', 'milkSeed', 'clipStart', 'ctaLink', 'cta
 async function applyTemplate(i){
   const T = TEMPLATES.concat(userTpl)[i]; if(!T) return;
   const fxAll = Object.fromEntries(FXLIST.map(f => [f[0], 0]));
-  for(const k of ['dust','bgMirror','bgDrift','showTime','title3d','introText','introLogo','fadeIn','fadeOut','haloColors','haloLayers','showBar','lyricsOn','ctaOn','milkOn','glow','bgDim','bgBlur']) S[k] = DEF[k];
+  for(const k of ['dust','bgMirror','bgDrift','showTime','title3d','introText','introLogo','fadeIn','fadeOut','fadeInLen','fadeOutLen','haloColors','haloLayers','showBar','lyricsOn','ctaOn','milkOn','glow','bgDim','bgBlur']) S[k] = DEF[k];
   for(const [k, v] of Object.entries(T.s)){ if(KEEP.includes(k)) continue; if(k === 'fx') S.fx = Object.assign(fxAll, v); else if(k === 'fxb') S.fxb = Object.assign({}, S.fxb, v); else S[k] = v; }
+  if(S.size !== 'custom' && !SIZES.includes(S.size)){ const [w, hh] = String(S.size).split('x').map(Number); if(w && hh){ S.customW = w; S.customH = hh; } S.size = 'custom'; }
+  S.batch = (S.batch || []).filter(z => z === 'custom' || SIZES.includes(z));
   { const [pw, ph] = previewSize(); setSize(pw, ph); }
   reset2d(); if(fx.ok) fx.clearTrails(); milkLoaded = null; manual = null;
   if(IS3D(S.style) && !ready3d()) await load3d();
@@ -569,6 +670,7 @@ function syncInputs(){
   document.querySelectorAll('[data-fx]').forEach(el => { const k = el.dataset.fx; el.value = S.fx[k]; el.parentElement.querySelector('output').textContent = S.fx[k] ? (+S.fx[k]).toFixed(2) : 'off'; });
   document.querySelectorAll('[data-fxb]').forEach(el => { el.checked = !!S.fxb[el.dataset.fxb]; });
   document.querySelectorAll('#styles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.style));
+  document.querySelectorAll('[data-show]').forEach(el => el.classList.toggle('hide', !el.dataset.show.split('|').some(k => S[k])));
   document.querySelectorAll('[data-timing]').forEach(g => { const p = g.dataset.timing, r = S[p + 'Timing'] === 'range';
     g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S[p + 'Timing']));
     document.querySelectorAll(`[data-range="${p}"]`).forEach(el => el.classList.toggle('hide', !r)); });

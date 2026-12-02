@@ -14,7 +14,10 @@ export function parseLRC(text){
 }
 export const plainLines = text => String(text).split(/\r?\n/).map(s => s.trim()).filter(s => s && !/^\[[^\]]*\]$/.test(s)).map(s => s.replace(/\[[^\]]*\]/g, '').trim());
 const stamp = t => { t = Math.max(0, t); const m = Math.floor(t/60), s = t - m*60; return `[${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}]`; };
-export const toLRC = lines => lines.map(l => stamp(l.t) + l.text).join('\n');
+const wstamp = t => stamp(t).replace('[', '<').replace(']', '>');
+// Word times are kept as enhanced LRC (<mm:ss.xx> word) so karaoke timing survives a save and reload.
+export const toLRC = lines => lines.map(l => stamp(l.t) + (l.words && l.words.length ? l.words.map(w => `${wstamp(w.t)} ${w.w}`).join(' ') : l.text)).join('\n');
+export const fmtT = t => { t = Math.max(0, t); const m = Math.floor(t/60), s = t - m*60; return `${m}:${s.toFixed(2).padStart(5, '0')}`; };
 export function lineAt(lines, t){ let i = -1; for(let k = 0; k < lines.length; k++){ if(lines[k].t <= t) i = k; else break; } return i; }
 
 function wrap(x, text, max){

@@ -128,6 +128,19 @@ dialog li{margin:7px 0;font-size:13px;color:var(--dim)}
 dialog li b{color:var(--ink)}
 dialog a{color:var(--acc);text-underline-offset:3px}
 .tapbig{height:64px;font-size:18px}
+.lyedit{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow:auto;margin:2px 0 8px}
+.lyedit:empty{display:none}
+.lyrow{display:grid;grid-template-columns:62px 1fr auto;gap:6px;align-items:center;padding:3px;border-radius:8px;border:1px solid transparent}
+.lyrow.on{background:var(--acc-soft);border-color:var(--acc-line)}
+.lyrow .t{height:30px;padding:0 6px;border-radius:7px;background:var(--well);border:1px solid var(--line-2);font:12px ui-monospace,Menlo,monospace;color:var(--dim);cursor:pointer}
+.lyrow .t:hover{color:var(--ink);border-color:var(--acc-line)}
+.lyrow input[type=text]{height:30px;font-size:13px;padding:0 8px}
+.lyrow .ops{display:flex;gap:2px}
+.lyrow .ops button{width:26px;height:30px;border-radius:7px;background:transparent;border:1px solid transparent;color:var(--faint);cursor:pointer;font-size:13px;line-height:1}
+.lyrow .ops button:hover{color:var(--ink);border-color:var(--line-2);background:var(--raised)}
+details.sub{border:1px solid var(--line);border-radius:var(--r);padding:0 10px;margin:8px 0}
+details.sub>summary{font-size:13px;color:var(--dim);padding:9px 0;cursor:pointer}
+details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
 .tourrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
 .tring{position:fixed;z-index:60;border-radius:12px;box-shadow:0 0 0 2px var(--acc),0 0 0 9999px rgba(4,3,8,.62);pointer-events:none;transition:top .25s var(--ease),left .25s var(--ease),width .25s var(--ease),height .25s var(--ease)}
 .tcard{position:fixed;z-index:61;background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:16px 16px 14px;box-shadow:0 24px 60px -16px rgba(0,0,0,.9);transition:top .25s var(--ease),left .25s var(--ease)}
@@ -327,7 +340,10 @@ dialog a{color:var(--acc);text-underline-offset:3px}
         <div class="row two"><span>Logo intro</span><select data-k="introLogo"><option value="none">None</option><option value="pop">Pop</option><option value="spin">Spin in</option><option value="elastic">Elastic</option><option value="fade">Fade in</option></select></div>
         <label class="row"><span>Intro length</span><input type="range" data-k="introDur" min=".3" max="4" step=".1"><output></output></label>
         <label class="chk"><input type="checkbox" data-k="fadeIn">Fade in from black</label>
+        <label class="row" data-show="fadeIn"><span>Fade in length (s)</span><input type="range" data-k="fadeInLen" min=".2" max="10" step=".1"><output></output></label>
         <label class="chk"><input type="checkbox" data-k="fadeOut">Fade out to black</label>
+        <label class="row" data-show="fadeOut"><span>Fade out length (s)</span><input type="range" data-k="fadeOutLen" min=".2" max="10" step=".1"><output></output></label>
+        <label class="chk" data-show="fadeIn|fadeOut"><input type="checkbox" data-k="fadeAudio">Fade the sound too (in the export)</label>
         <div class="line"><button class="btn" id="previewIntro">Preview intro</button></div>
         <div class="row two"><span>Font</span><select data-k="font"><option>Anton</option><option>Archivo Black</option><option>Bebas Neue</option><option>Poppins</option><option>Space Grotesk</option><option>Syne</option></select></div>
       </div>
@@ -336,12 +352,25 @@ dialog a{color:var(--acc);text-underline-offset:3px}
       <summary>Lyrics <small id="lyCount">none</small></summary>
       <div class="body">
         <label class="chk"><input type="checkbox" data-k="lyricsOn">Show lyrics</label>
+        <p class="note">Get the words automatically, then fix any line below; click a time to jump there. If lines are already here, Listen and write re-times them and keeps your words.</p>
+        <div class="line"><button class="btn pri" id="lyListen">Listen and write</button><button class="btn" id="lyFind">Find online</button><button class="btn hide" id="lyStop">Stop</button></div>
+        <div class="row two"><span>Listening</span><select data-k="lyModel" aria-label="Listening model"><option value="quick">Quick (80 MB, once)</option><option value="best">Best (250 MB, once)</option></select></div>
+        <div class="row two"><span>Language</span><select data-k="lyLang" aria-label="Sung language"><option value="en">English</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="fr">French</option><option value="de">German</option><option value="it">Italian</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option></select></div>
+        <label class="chk"><input type="checkbox" data-k="lyClipOnly">Only the part I'm exporting (faster)</label>
+        <p class="note" id="lyStatus" aria-live="polite"></p>
+        <div class="bar hide" id="lyBar" style="margin:0 0 10px"><i id="lyProg"></i></div>
+        <div id="lyEdit" class="lyedit" aria-label="Timed lyric lines"></div>
+        <div class="line"><button class="btn" id="lyAdd">Add a line at the playhead</button><button class="btn" id="lyClear">Clear lines</button></div>
+        <details class="sub" id="lySub">
+          <summary>Your own lyrics, LRC and tap sync</summary>
+          <p class="note">Paste your lyrics here, one line per row, then press Listen and write: the app times your words to the vocal instead of writing its own.</p>
         <div class="line"><button class="btn" id="lrcBtn">Load .lrc</button><button class="btn" id="lrcApply">Apply text</button><button class="btn" id="lrcCopy">Copy as LRC</button></div>
         <input type="file" id="lrcIn" accept=".lrc,.txt,text/plain" class="hide">
         <textarea id="lrcText" spellcheck="false" placeholder="Paste an LRC file, or plain lyrics one line per row and tap-sync them below."></textarea>
         <p class="note">Tap sync: paste plain lines, press Start, then press Tap (or the T key) as each line begins.</p>
         <div class="line"><button class="btn" id="tapStart">Start tap sync</button><button class="btn hide" id="tapStop">Stop</button></div>
         <button class="btn pri wide tapbig hide" id="tapBtn">Tap</button>
+        </details>
         <div class="row two"><span>Style</span><select data-k="lyricStyle"><option value="line">Line with next line</option><option value="karaoke">Karaoke highlight</option><option value="single">Single line</option></select></div>
         <div class="row two"><span>Position</span><select data-k="lyricPos"><option value="center">Centre</option><option value="lower">Lower third</option><option value="top">Top</option></select></div>
         <label class="row"><span>Size</span><input type="range" data-k="lyricSize" min=".5" max="2" step=".05"><output></output></label>
@@ -376,12 +405,8 @@ dialog a{color:var(--acc);text-underline-offset:3px}
             <option value="1920x1080">1920 × 1080 · YouTube</option>
             <option value="3840x2160">3840 × 2160 · YouTube 4K</option>
           </optgroup>
-          <optgroup label="LED screens">
-            <option value="256x768">256 × 768 · LED strip (tall)</option>
-            <option value="256x384">256 × 384 · LED panel</option>
-          </optgroup>
           <optgroup label="Your own">
-            <option value="custom">Custom size…</option>
+            <option value="custom">Custom size… (venue and LED screens)</option>
           </optgroup>
         </select></div>
         <div id="customSize" class="row two hide"><span>Custom (px)</span><div class="line" style="margin:0;flex-wrap:nowrap;align-items:center;gap:6px"><input type="number" data-k="customW" min="64" max="3840" step="2" aria-label="Custom width in pixels"><span>×</span><input type="number" data-k="customH" min="64" max="3840" step="2" aria-label="Custom height in pixels"></div></div>
@@ -395,8 +420,6 @@ dialog a{color:var(--acc);text-underline-offset:3px}
           <label class="chk"><input type="checkbox" data-batch="1080x1350">4:5 Feed</label>
           <label class="chk"><input type="checkbox" data-batch="1080x1080">1:1 Square</label>
           <label class="chk"><input type="checkbox" data-batch="1920x1080">16:9 YouTube</label>
-          <label class="chk"><input type="checkbox" data-batch="256x768">LED strip</label>
-          <label class="chk"><input type="checkbox" data-batch="256x384">LED panel</label>
           <label class="chk"><input type="checkbox" data-batch="custom">Custom</label>
         </div>
         <p class="note" id="sizeNote"></p>
@@ -427,7 +450,7 @@ dialog a{color:var(--acc);text-underline-offset:3px}
 <dialog id="credits">
   <h2>About Revolt Visualiser</h2>
   <p class="note">A free tool from <a href="https://droplr.fm" target="_blank" rel="noopener">droplr.fm</a>, the pre-save, smart link and release platform for independent artists and labels.</p>
-  <p class="note">Make audio-reactive videos for releases, socials and venue screens, right in your browser. Your music, images and lyrics never leave your computer: everything renders on your device, and nothing you load is uploaded or saved by droplr.fm. Keep your own copies of your exports.</p>
+  <p class="note">Make audio-reactive videos for releases, socials and venue screens, right in your browser. Your music, images and lyrics never leave your computer: everything renders on your device, and nothing you load is uploaded or saved by droplr.fm. Listen and write runs on your device too; the first time, it downloads the speech model from Hugging Face. Find online sends only the title, artist and track length to LRCLIB. Keep your own copies of your exports.</p>
   <p class="note"><a href="https://droplr.fm/legal/visualiser" target="_blank" rel="noopener">Visualiser terms and privacy</a> · <a href="https://droplr.fm/legal/privacy" target="_blank" rel="noopener">droplr.fm privacy policy</a></p>
   <p class="note"><b style="color:var(--ink)">Coming soon:</b> desktop apps for Mac and Windows, with faster exports, saving straight to your folders and HAP export for Resolume.</p>
   <h2 style="font-size:16px;margin-top:16px">Credits</h2>
@@ -437,9 +460,12 @@ dialog a{color:var(--acc);text-underline-offset:3px}
     <li><b>three.js</b>, MIT, © 2010–2026 three.js authors. <a href="https://github.com/mrdoob/three.js">github.com/mrdoob/three.js</a></li>
     <li><b>lottie-web</b>, MIT, © 2015 Bodymovin (Airbnb). <a href="https://github.com/airbnb/lottie-web">github.com/airbnb/lottie-web</a></li>
     <li><b>qrcode-generator</b>, MIT, © 2009 Kazuhiko Arase. <a href="https://github.com/kazuhikoarase/qrcode-generator">github.com/kazuhikoarase/qrcode-generator</a></li>
+    <li><b>Transformers.js</b>, Apache-2.0, © Hugging Face, and <b>ONNX Runtime Web</b>, MIT, © Microsoft: run the lyric listening on your device. <a href="https://github.com/huggingface/transformers.js">github.com/huggingface/transformers.js</a></li>
+    <li><b>Whisper</b> speech models, MIT, © OpenAI, converted by the onnx-community. Downloaded from Hugging Face the first time you use Listen and write.</li>
+    <li><b>LRCLIB</b>, the free, open lyrics database behind Find online. <a href="https://lrclib.net">lrclib.net</a></li>
     <li><b>Mediabunny</b>, MPL-2.0, © Vanilagy and contributors. Unmodified; source at <a href="https://github.com/Vanilagy/mediabunny">github.com/Vanilagy/mediabunny</a></li>
   </ul>
-  <p class="note">Visual styles, shader effects (including god rays, liquify, luma high-pass and ghost echo), beat and drop detection, lyric sync, cropping and everything else were written for this app. Full licence texts ship in vendor/LICENSES.txt.</p>
+  <p class="note">Visual styles, shader effects (including god rays, liquify, luma high-pass and ghost echo), beat and drop detection, lyric sync and timing, cropping and everything else were written for this app. Full licence texts ship in vendor/LICENSES.txt.</p>
   <button class="btn" id="credClose">Close</button>
 </dialog>
 <script type="module" src="js/app.js"></script>
