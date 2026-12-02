@@ -6,11 +6,12 @@ import { cropImage } from './crop.js';
 import { startTour, initHelp, toured } from './tour.js';
 import { load3d, ready3d, render3d, reset3d } from './styles3d.js';
 import { FX, Keyer } from './fx.js';
-import { parseLRC, plainLines, toLRC, drawLyrics, lineAt, fmtT } from './lyrics.js';
+import { parseLRC, plainLines, toLRC, drawLyrics, lineAt, fmtT, WSTAMP } from './lyrics.js';
 import { voiceAudio, transcribe, stopTranscribe, cleanWords, wordsToLines, alignLyrics } from './lyricauto.js';
 import { loadMilk, milkReady, milkNames, setMilkPreset, resizeMilk, renderMilk } from './milk.js';
 import { analyseStructure, cutIndex, lastCutTime, hashPick } from './structure.js';
 import qrcode from '../vendor/qrcode.mjs';
+import { fw, fontOptions } from './fonts.js';
 
 const $ = id => document.getElementById(id);
 const EMBED = new URLSearchParams(location.search).has('embed');
@@ -21,7 +22,7 @@ const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:
   bgDim:.55,bgBlur:.3,logoMode:'circle',size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
-  lyricsOn:true,lyricStyle:'line',lyricPos:'center',lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
+  lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
   haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,fadeInLen:.8,fadeOutLen:.8,fadeAudio:true,
   lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',lotX:0,lotY:0,lotTiming:'all',lotStart:0,lotLen:0,lotFade:.3,lotLoop:true,
   ovX:0,ovY:0,ovTiming:'all',ovStart:0,ovLen:0,ovFade:.3,
@@ -48,11 +49,14 @@ const STYLES = [
   ['coin','Coin','<ellipse cx="14" cy="10" rx="6" ry="8"/><path d="M14 2c2 0 3 4 3 8s-1 8-3 8"/>', 1],
   ['none','None','<path d="M6 4l16 12M22 4L6 16"/>']];
 const IS3D = s => s === 'sphere' || s === 'terrain' || s === 'coin';
-const FW = {'Anton':400,'Archivo Black':400,'Bebas Neue':400,'Poppins':700,'Space Grotesk':700,'Syne':800};
+// Font pickers are filled from js/fonts.js before the settings are applied to them.
+document.querySelector('select[data-k=font]').innerHTML = fontOptions();
+document.querySelector('select[data-k=lyricFont]').innerHTML = fontOptions('<option value="">Same as the title font</option>');
 
 const store = {get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }};
 const saved0 = store.get('rv2-state', {});
 const S = Object.assign({}, DEF, saved0, {fx: Object.assign({}, DEF.fx, saved0.fx), fxb: Object.assign({}, DEF.fxb, saved0.fxb)});
+if(S.lyricPos){ if(S.lyricY == null || S.lyricY === .5) S.lyricY = {lower: .72, top: .2}[S.lyricPos] || .5; delete S.lyricPos; }
 // Sizes that were removed from the list (old LED presets) carry on as a custom size.
 const SIZES = ['1080x1920', '1080x1350', '1080x1080', '1920x1080', '3840x2160'];
 if(S.size !== 'custom' && !SIZES.includes(S.size)){ const [w, h] = String(S.size).split('x').map(Number); if(w && h){ S.customW = w; S.customH = h; } S.size = 'custom'; }
@@ -206,7 +210,7 @@ function text(x, W, H, u, t){
   const I = textIntro(t, u); if(I.a === 0) return;
   let T = S.upper ? S.title.toUpperCase() : S.title, A = S.upper ? S.artist.toUpperCase() : S.artist;
   if(I.chars != null){ T = T.slice(0, Math.round(T.length*Math.min(1, I.chars*1.4))); A = I.chars < .7 ? '' : A.slice(0, Math.round(A.length*(I.chars - .7)/.3)); }
-  const wgt = FW[S.font] || 700, max = W*.86;
+  const wgt = fw(S.font), max = W*.86;
   let fs = u*.075; const y = (S.textPos === 'top' ? H*.09 + fs : S.textPos === 'center' ? H*.5 : H*.86) + (I.y || 0);
   x.save(); x.globalAlpha = I.a == null ? 1 : I.a;
   if(I.s){ x.translate(W/2, y - fs*.3); x.scale(I.s, I.s); x.translate(-W/2, -(y - fs*.3)); }
@@ -335,12 +339,12 @@ function frame(now){
   renderAll(t, dt, false);
   if(track){ $('time').textContent = fmt(t) + ' / ' + fmt(dur()); if(!scrubbing) $('scrub').value = Math.round(t/dur()*1000); }
   if(!EX && lyrics.length){ const li = lineAt(lyrics, t); if(li !== lyOn){ const ed = $('lyEdit'), old = ed.querySelector('.lyrow.on'); if(old) old.classList.remove('on'); const row = ed.querySelector(`[data-i="${li}"]`); if(row){ row.classList.add('on'); if(playing && !ed.contains(document.activeElement)){ const r = row.offsetTop - ed.offsetTop; if(r < ed.scrollTop || r > ed.scrollTop + ed.clientHeight - 40) ed.scrollTop = r - 40; } } lyOn = li; } }
-  if(tap.on && tap.i < tap.lines.length) $('tapBtn').textContent = `Tap: ${tap.lines[tap.i].slice(0, 40)}`;
+  if(tap.on && tap.i < tap.lines.length){ const s = (tap.down ? 'Showing: ' : 'Hold for: ') + tap.lines[tap.i].slice(0, 40); if($('tapBtn').textContent !== s) $('tapBtn').textContent = s; }
 }
 
 /* ---------- lyrics ---------- */
 let lyrics = [];
-const tap = {on: false, i: 0, lines: [], out: []};
+const tap = {on: false, i: 0, lines: [], out: [], down: false};
 function applyLyrics(text){
   S.lrc = text; persist();
   lyrics = parseLRC(text);
@@ -358,15 +362,17 @@ const escA = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repla
 let lyOn = -1;
 function renderLyEdit(){
   lyOn = -1;
-  $('lyEdit').innerHTML = lyrics.map((l, i) => `<div class="lyrow" data-i="${i}"><button class="t" data-a="go" title="Jump here" aria-label="Line ${i + 1} at ${fmtT(l.t)}: jump here">${fmtT(l.t)}</button><input type="text" value="${escA(l.text)}" aria-label="Line ${i + 1} text"><span class="ops"><button data-a="here" title="Start this line at the playhead" aria-label="Start line ${i + 1} at the playhead">⤓</button><button data-a="dn" title="0.1 s earlier" aria-label="Line ${i + 1} earlier">−</button><button data-a="up" title="0.1 s later" aria-label="Line ${i + 1} later">+</button><button data-a="del" title="Delete line" aria-label="Delete line ${i + 1}">×</button></span></div>`).join('');
+  $('lyEdit').innerHTML = lyrics.map((l, i) => `<div class="lyrow" data-i="${i}"><span class="tt"><button class="t" data-a="go" title="Jump here" aria-label="Line ${i + 1} at ${fmtT(l.t)}: jump here">${fmtT(l.t)}</button>${l.end != null ? `<button class="te" data-a="endclr" title="Ends at ${fmtT(l.end)}. Click to keep it up until the next line instead" aria-label="Line ${i + 1} ends at ${fmtT(l.end)}: clear the end">→ ${fmtT(l.end)}</button>` : `<span class="te none" title="Stays up until the next line">→ next</span>`}</span><input type="text" value="${escA(l.text)}" aria-label="Line ${i + 1} text"><span class="ops"><button data-a="here" title="Start this line at the playhead" aria-label="Start line ${i + 1} at the playhead">⤓</button><button data-a="end" title="End this line at the playhead" aria-label="End line ${i + 1} at the playhead">⤒</button><button data-a="dn" title="0.1 s earlier" aria-label="Line ${i + 1} earlier">−</button><button data-a="up" title="0.1 s later" aria-label="Line ${i + 1} later">+</button><button data-a="del" title="Delete line" aria-label="Delete line ${i + 1}">×</button></span></div>`).join('');
 }
-function shiftLine(l, t){ const d = t - l.t; l.t = Math.max(0, t); if(l.words) l.words.forEach(w => w.t = Math.max(0, w.t + d)); }
+function shiftLine(l, t){ const d = t - l.t; l.t = Math.max(0, t); if(l.end != null) l.end = Math.max(l.t + .1, l.end + d); if(l.words) l.words.forEach(w => w.t = Math.max(0, w.t + d)); }
 $('lyEdit').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   const i = +b.closest('.lyrow').dataset.i, l = lyrics[i]; if(!l) return;
   const a = b.dataset.a;
   if(a === 'go'){ seek(l.t); return; }
   if(a === 'here') shiftLine(l, cur());
+  if(a === 'end'){ const now = cur(); if(now <= l.t + .05){ status('Move the playhead past the start of that line first.'); return; } l.end = now; }
+  if(a === 'endclr') delete l.end;
   if(a === 'dn') shiftLine(l, l.t - .1);
   if(a === 'up') shiftLine(l, l.t + .1);
   if(a === 'del') lyrics.splice(i, 1);
@@ -381,6 +387,7 @@ $('lyEdit').addEventListener('change', e => {
   l.text = text; commitLyrics();
 });
 $('lyClear').onclick = () => { if(!lyrics.length || !confirm('Clear every timed line? Copy them as LRC first if you want to keep them.')) return; lyrics = []; commitLyrics(); lyStatus('Cleared. Listen and write will now write the words fresh.'); };
+$('lyCentre').onclick = () => { S.lyricY = .5; syncInputs(); persist(); };
 $('lyAdd').onclick = () => { const t = cur(); lyrics.push({t, text: 'New line', words: null}); commitLyrics(); const i = lyrics.findIndex(l => l.t === t && l.text === 'New line'); const inp = $('lyEdit').querySelector(`[data-i="${i}"] input`); if(inp){ inp.focus(); inp.select(); } };
 
 // Automatic lyrics
@@ -420,14 +427,28 @@ $('lyListen').onclick = async () => {
 };
 $('lyStop').onclick = () => { stopTranscribe(); lyStatus('Stopped.'); lyDone(); };
 
-function tapPress(){
-  if(!tap.on) return;
-  if(tap.i < tap.lines.length){ tap.out.push({t: cur(), text: tap.lines[tap.i]}); tap.i++; lyrics = tap.out.slice(); }
+// Hold sync: press and hold (Space, or the Hold button) when a line starts, let go when it should
+// leave the screen. The press is the line's start, the release its end.
+function holdDown(){
+  if(!tap.on || tap.down || tap.i >= tap.lines.length) return;
+  tap.down = true; $('tapBtn').classList.add('down');
+  tap.out.push({t: cur(), text: tap.lines[tap.i], words: null}); lyrics = tap.out.slice();
+}
+function holdUp(){
+  if(!tap.on || !tap.down) return;
+  tap.down = false; $('tapBtn').classList.remove('down');
+  const l = tap.out[tap.out.length - 1]; l.end = Math.max(l.t + .1, cur()); tap.i++; lyrics = tap.out.slice();
   if(tap.i >= tap.lines.length) stopTap();
 }
 function stopTap(){
+  if(tap.down) holdUp();
   tap.on = false; $('tapBtn').classList.add('hide'); $('tapStop').classList.add('hide'); $('tapStart').classList.remove('hide');
-  if(tap.out.length){ const lrc = toLRC(tap.out); $('lrcText').value = lrc; applyLyrics(lrc); status(`Synced ${tap.out.length} lines.`); }
+  if(tap.out.length){
+    const left = tap.lines.slice(tap.i), lrc = toLRC(tap.out);
+    // Stopped early: keep the unsynced lines as plain text under the timed ones so nothing is lost.
+    $('lrcText').value = left.length ? lrc + '\n' + left.join('\n') : lrc; applyLyrics(lrc); S.lrc = $('lrcText').value; persist();
+    status(left.length ? `Synced ${tap.out.length} of ${tap.lines.length} lines. The other ${left.length} are kept as plain text in the box below.` : `Synced ${tap.out.length} lines.`);
+  }
 }
 
 /* ---------- export (WebCodecs via Mediabunny) ---------- */
@@ -480,7 +501,7 @@ async function exportVideo(){
   const sizes = [...new Set([S.size, ...S.batch].map(z => capSize(...dims(z)).join('x')))], fps = +S.fps;
   try { await wmImg.decode(); } catch(e){}
   const start = Math.max(0, Math.min(dur() - 1, +S.clipStart || 0)), len = S.clipLen > 0 ? Math.min(S.clipLen, dur() - start) : dur() - start;
-  try { await document.fonts.load(`${FW[S.font] || 700} 80px "${S.font}"`); } catch(e){}
+  try { await Promise.all([S.font, S.lyricFont || S.font].map(f => document.fonts.load(`${fw(f)} 80px "${f}"`))); } catch(e){}
   pause(); EX = {cancel: false}; $('exp').textContent = 'Cancel export'; $('exp').classList.add('cancel'); $('exp').classList.remove('pri'); $('result').style.display = 'none';
   const done = [];
   try {
@@ -593,7 +614,7 @@ function cta(x, W, H, u, t){
     const c = EX ? clip : {start: +S.clipStart || 0, len: S.clipLen > 0 ? S.clipLen : dur() - (+S.clipStart || 0)};
     const fromEnd = (c.start + c.len) - t; if(!track || fromEnd > 5) return; alpha = Math.min(1, (5 - fromEnd)/.4);
   }
-  const wgt = FW[S.font] || 700, fs = u*.05, label = S.ctaText.toUpperCase(), y = S.textPos === 'top' ? H*.8 : H*.08;
+  const wgt = fw(S.font), fs = u*.05, label = S.ctaText.toUpperCase(), y = S.textPos === 'top' ? H*.8 : H*.08;
   x.save(); x.globalAlpha = alpha; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.font = `${wgt} ${fs}px "${S.font}", sans-serif`;
   const hasQR = S.ctaQR && S.ctaLink.replace(/^https?:\/\//, '').length > 10, maxw = hasQR ? W*.52 : W*.8;
@@ -625,7 +646,7 @@ const TEMPLATES = [
   {name: 'YouTube full track', s: {size: '1920x1080', fps: '30', style: 'hills', showText: true, textPos: 'bottom', showBar: true, clipLen: 0, clipStart: 0, milkOn: true, milkCycle: 'b16', milkOpacity: .8, milkMix: 'source-over', ctaOn: false, batch: [], fx: {vig: .35, grain: .08}}},
   {name: 'Minimal line', s: {size: '1920x1080', fps: '30', style: 'line', showText: true, textPos: 'top', showTime: true, milkOn: false, ctaOn: false, clipLen: 0, batch: [], fx: {vig: .4, grain: .08, rays: .3}}},
   {name: 'Album card', s: {size: '1080x1920', fps: '30', style: 'card', showText: false, milkOn: true, milkCycle: 'b16', milkOpacity: .7, milkMix: 'source-over', bgBlur: .6, dust: .3, ctaOn: false, clipLen: 15, batch: ['1080x1350'], fx: {vig: .3}}},
-  {name: 'Lyric video', s: {size: '1080x1920', fps: '30', style: 'wave', showText: true, textPos: 'top', lyricsOn: true, lyricStyle: 'karaoke', lyricPos: 'center', clipLen: 0, milkOn: true, milkCycle: 'b8', milkOpacity: .5, milkMix: 'screen', ctaOn: false, batch: [], fx: {vig: .5, grain: .1}}}];
+  {name: 'Lyric video', s: {size: '1080x1920', fps: '30', style: 'wave', showText: true, textPos: 'top', lyricsOn: true, lyricStyle: 'karaoke', lyricY: .5, clipLen: 0, milkOn: true, milkCycle: 'b8', milkOpacity: .5, milkMix: 'screen', ctaOn: false, batch: [], fx: {vig: .5, grain: .1}}}];
 let userTpl = store.get('rv-templates', []);
 const KEEP = ['title', 'artist', 'lrc', 'milkSeed', 'clipStart', 'ctaLink', 'ctaDate'];
 async function applyTemplate(i){
@@ -684,7 +705,7 @@ document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input',
   const k = el.dataset.k;
   S[k] = el.type === 'checkbox' ? el.checked : (el.type === 'range' || el.type === 'number') ? +el.value : el.value;
   if(k === 'size' || k === 'customW' || k === 'customH'){ const [pw, ph] = previewSize(); setSize(pw, ph); planUI(); }
-  if(k === 'font') document.fonts.load(`${FW[S.font] || 700} 40px "${S.font}"`).catch(() => {});
+  if(k === 'font' || k === 'lyricFont'){ const f = S[k] || S.font; document.fonts.load(`${fw(f)} 40px "${f}"`).catch(() => {}); }
   if(k === 'milkOn' && S.milkOn) startMilk();
   if(k === 'title3d' && S.title3d) loadTitle3d().then(ok => { if(!ok) status("3D titles need WebGL, which isn't available here."); });
   syncInputs(); persist();
@@ -705,6 +726,8 @@ $('scrub').addEventListener('input', () => { scrubbing = true; if(track) $('time
 $('scrub').addEventListener('change', () => { scrubbing = false; if(track) seek($('scrub').value/1000*dur()); });
 // iPhone and iPad: the Files picker greys out anything whose type it can't map from `accept`
 // (.lrc, .json, and some audio). There, let any file be picked and check it after choosing.
+// Old links and bookmarks end in /index.html; show the folder address instead (same page, no reload).
+if(!EMBED && /\/index\.html$/.test(location.pathname)) try { history.replaceState(history.state, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash); } catch(e){}
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if(IOS) for(const id of ['aIn', 'lotIn', 'lrcIn']) $(id).removeAttribute('accept');
 const pick = (btn, input, fn) => { $(btn).onclick = () => $(input).click(); $(input).onchange = e => { const f = e.target.files[0]; if(f) fn(f); e.target.value = ''; }; };
@@ -733,13 +756,18 @@ $('lrcApply').onclick = () => applyLyrics($('lrcText').value);
 $('lrcCopy').onclick = () => { const t = lyrics.length ? toLRC(lyrics) : $('lrcText').value; navigator.clipboard.writeText(t).then(() => status('LRC copied.'), () => status("Couldn't copy.")); };
 $('tapStart').onclick = () => {
   if(!track){ status('Load a track first.'); return; }
-  const lines = plainLines($('lrcText').value); if(!lines.length){ status('Paste the lyrics first, one line per row.'); return; }
+  // Re-sync the lines already in the list, or the pasted lyrics if there are none yet.
+  const loose = $('lrcText').value.split(/\r?\n/).filter(s => s.trim() && !/^\s*\[/.test(s)).map(s => s.replace(WSTAMP, '').trim());
+  const lines = lyrics.length ? lyrics.map(l => l.text).filter(Boolean).concat(loose) : plainLines($('lrcText').value);
+  if(!lines.length){ status('Paste the lyrics first, one line per row.'); return; }
   Object.assign(tap, {on: true, i: 0, lines, out: []}); lyrics = [];
   $('tapBtn').classList.remove('hide'); $('tapStop').classList.remove('hide'); $('tapStart').classList.add('hide');
-  seek(0); play(); status('Tap as each line starts.');
+  seek(0); play(); status('Hold Space (or the Hold button) while each line is sung. Let go when it should disappear.');
 };
 $('tapStop').onclick = () => { pause(); stopTap(); };
-$('tapBtn').onclick = tapPress;
+$('tapBtn').addEventListener('pointerdown', e => { e.preventDefault(); $('tapBtn').setPointerCapture(e.pointerId); holdDown(); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => $('tapBtn').addEventListener(ev, () => holdUp()));
+$('tapBtn').addEventListener('contextmenu', e => e.preventDefault());
 $('exp').onclick = exportVideo; $('saveMov').onclick = saveMov;
 $('resList').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.save) saveDl(+b.dataset.save);
@@ -747,10 +775,12 @@ $('resList').addEventListener('click', e => { const b = e.target.closest('button
 $('creditsBtn').onclick = () => $('credits').showModal(); $('credClose').onclick = () => $('credits').close();
 document.addEventListener('keydown', e => {
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.code === 'Space' && tap.on){ e.preventDefault(); if(!e.repeat) holdDown(); return; }
   if(e.code === 'Space' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); $('play').click(); }
-  if(e.code === 'KeyT' && tap.on){ e.preventDefault(); tapPress(); }
   if(S.milkOn && milkReady() && (e.code === 'BracketRight' || e.code === 'BracketLeft')) nextMilk(e.code === 'BracketRight' ? 1 : -1);
 });
+document.addEventListener('keyup', e => { if(e.code === 'Space' && tap.on){ e.preventDefault(); holdUp(); } });
+window.addEventListener('blur', () => holdUp());
 const mon = $('mon');
 ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); mon.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if(ev === 'drop' || !e.relatedTarget) mon.classList.remove('over'); }));
@@ -846,7 +876,7 @@ drawLooks(); drawTemplates(-1); showStructure();
 if(IS3D(S.style)) load3d();
 if(S.title3d) loadTitle3d();
 if(S.milkOn) startMilk();
-document.fonts.load(`${FW[S.font] || 700} 40px "${S.font}"`).catch(() => {});
+document.fonts.load(`${fw(S.font)} 40px "${S.font}"`).catch(() => {});
 if(!fx.ok) $('fxBody').insertAdjacentHTML('afterbegin', '<p class="note">Effects need WebGL2, which isn\'t available here.</p>');
 requestAnimationFrame(frame);
 window.__rv = {S, renderAll, exportVideo, syncInputs, applyTemplate: n => applyTemplate(n), get exports(){ return exports_; }, get st(){ return st; }, get milk(){ return milkLoaded; }, persist};

@@ -22,7 +22,7 @@ export default function VisualiserTermsPage() {
   return (
     <LegalShell slug="visualiser" toc={toc} contact="privacy">
       <Section {...s("covers")}>
-        <p>These terms cover the Revolt Visualiser at <Link href="/visualiser/">droplr.fm/visualiser</Link>, in the Visualiser tab of a droplr.fm account, and in any copy of it we publish, such as the desktop app when it&apos;s released. You can use it without an account. By using it you agree to these terms and to the <Link href="/legal/acceptable-use">Acceptable Use Policy</Link>.</p>
+        <p>These terms cover the Revolt Visualiser at <a href="/visualiser/">droplr.fm/visualiser</a>, in the Visualiser tab of a droplr.fm account, and in any copy of it we publish, such as the desktop app when it&apos;s released. You can use it without an account. By using it you agree to these terms and to the <Link href="/legal/acceptable-use">Acceptable Use Policy</Link>.</p>
         <p>If you have a droplr.fm account, the <Link href="/legal/terms">Terms of Service</Link> and <Link href="/legal/privacy">Privacy Policy</Link> also apply to you. This page adds what is specific to the visualiser.</p>
       </Section>
 

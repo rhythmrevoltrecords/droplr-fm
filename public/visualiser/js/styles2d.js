@@ -1,3 +1,4 @@
+import { fw } from './fonts.js';
 // 2D audio-reactive styles. Every size is relative to u = min(W,H) so previews and exports match.
 export const mix = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, a[2] + (b[2] - a[2])*t].map(Math.round);
 export const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -129,7 +130,7 @@ export const DRAW2D = {
     else { const g = x.createLinearGradient(ax, ay, ax + art, ay + art); g.addColorStop(0, rgba(F.C1, 1)); g.addColorStop(1, rgba(F.C2, 1)); x.fillStyle = g; x.fillRect(ax, ay, art, art); }
     x.restore();
     const tx = land ? ax + art + pad : ax, tw = land ? cw - art - pad*3 : cw - pad*2, ty = land ? ay + u*.06 : ay + art + u*.06;
-    const wgt = {'Anton': 400, 'Archivo Black': 400, 'Bebas Neue': 400, 'Syne': 800}[S.font] || 700;
+    const wgt = fw(S.font);
     x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff';
     x.font = `${wgt} ${u*.055}px "${S.font}", sans-serif`; x.fillText(S.upper ? S.title.toUpperCase() : S.title, tx, ty, tw);
     x.fillStyle = 'rgba(255,255,255,.7)'; x.font = `600 ${u*.032}px "Space Grotesk", sans-serif`; x.fillText(S.artist, tx, ty + u*.05, tw);

@@ -10,10 +10,11 @@ const nextConfig = {
     return [
       { source: "/terms", destination: "/legal/terms", permanent: true },
       { source: "/privacy", destination: "/legal/privacy", permanent: true },
-      // The visualiser is a static app in public/visualiser. Without this, /visualiser falls through to
-      // the [slug] artist page, and its relative asset paths need the /visualiser/ folder in the URL.
-      { source: "/visualiser", destination: "/visualiser/index.html", permanent: false },
-      { source: "/visualizer", destination: "/visualiser/index.html", permanent: false },
+      // The visualiser is a static app in public/visualiser, served at /visualiser/ (the trailing
+      // slash matters: its asset paths are relative). On Netlify the CDN answers /visualiser and
+      // /visualiser/ itself before Next runs (301 to the slash, then the folder's index.html), so
+      // there is deliberately no /visualiser rule here: with trailingSlash off it would loop.
+      { source: "/visualizer", destination: "/visualiser/", permanent: false },
     ];
   },
   async headers() {

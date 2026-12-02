@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="vendor/fonts-more.css">
 <style>
 /* Revolt Visualiser · a droplr.fm tool. Operate surface: restrained, droplr palette, green = action/selection/focus only. */
 :root{color-scheme:dark;
@@ -130,10 +131,16 @@ dialog a{color:var(--acc);text-underline-offset:3px}
 .tapbig{height:64px;font-size:18px}
 .lyedit{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow:auto;margin:2px 0 8px}
 .lyedit:empty{display:none}
-.lyrow{display:grid;grid-template-columns:62px 1fr auto;gap:6px;align-items:center;padding:3px;border-radius:8px;border:1px solid transparent}
+.lyrow{display:grid;grid-template-columns:70px 1fr auto;gap:6px;align-items:center;padding:3px;border-radius:8px;border:1px solid transparent}
 .lyrow.on{background:var(--acc-soft);border-color:var(--acc-line)}
 .lyrow .t{height:30px;padding:0 6px;border-radius:7px;background:var(--well);border:1px solid var(--line-2);font:12px ui-monospace,Menlo,monospace;color:var(--dim);cursor:pointer}
 .lyrow .t:hover{color:var(--ink);border-color:var(--acc-line)}
+.lyrow .tt{display:flex;flex-direction:column;gap:2px}
+.lyrow .te{height:18px;padding:0 4px;border-radius:5px;background:transparent;border:1px solid transparent;font:10px ui-monospace,Menlo,monospace;color:var(--acc);cursor:pointer;text-align:left}
+.lyrow .te:hover{border-color:var(--line-2)}
+.lyrow .te.none{color:var(--faint);cursor:default;display:block;line-height:18px}
+.tapbig{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tapbig.down{background:var(--acc);color:#04120a;transform:scale(.98)}
 .lyrow input[type=text]{height:30px;font-size:13px;padding:0 8px}
 .lyrow .ops{display:flex;gap:2px}
 .lyrow .ops button{width:26px;height:30px;border-radius:7px;background:transparent;border:1px solid transparent;color:var(--faint);cursor:pointer;font-size:13px;line-height:1}
@@ -345,7 +352,7 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         <label class="row" data-show="fadeOut"><span>Fade out length (s)</span><input type="range" data-k="fadeOutLen" min=".2" max="10" step=".1"><output></output></label>
         <label class="chk" data-show="fadeIn|fadeOut"><input type="checkbox" data-k="fadeAudio">Fade the sound too (in the export)</label>
         <div class="line"><button class="btn" id="previewIntro">Preview intro</button></div>
-        <div class="row two"><span>Font</span><select data-k="font"><option>Anton</option><option>Archivo Black</option><option>Bebas Neue</option><option>Poppins</option><option>Space Grotesk</option><option>Syne</option></select></div>
+        <div class="row two"><span>Font</span><select data-k="font" aria-label="Title font"></select></div>
       </div>
     </details>
     <details>
@@ -366,12 +373,14 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         <div class="line"><button class="btn" id="lrcBtn">Load .lrc</button><button class="btn" id="lrcApply">Apply text</button><button class="btn" id="lrcCopy">Copy as LRC</button></div>
         <input type="file" id="lrcIn" accept=".lrc,.txt,text/plain" class="hide">
         <textarea id="lrcText" spellcheck="false" placeholder="Paste an LRC file, or plain lyrics one line per row and tap-sync them below."></textarea>
-        <p class="note">Tap sync: paste plain lines, press Start, then press Tap (or the T key) as each line begins.</p>
-        <div class="line"><button class="btn" id="tapStart">Start tap sync</button><button class="btn hide" id="tapStop">Stop</button></div>
-        <button class="btn pri wide tapbig hide" id="tapBtn">Tap</button>
+        <p class="note">Hold sync: paste plain lines (or use the lines above), press Start, then <b>hold Space</b> while each line is sung and let go when it should disappear. On a phone, hold the Hold button.</p>
+        <div class="line"><button class="btn" id="tapStart">Start hold sync</button><button class="btn hide" id="tapStop">Stop</button></div>
+        <button class="btn pri wide tapbig hide" id="tapBtn">Hold</button>
         </details>
         <div class="row two"><span>Style</span><select data-k="lyricStyle"><option value="line">Line with next line</option><option value="karaoke">Karaoke highlight</option><option value="single">Single line</option></select></div>
-        <div class="row two"><span>Position</span><select data-k="lyricPos"><option value="center">Centre</option><option value="lower">Lower third</option><option value="top">Top</option></select></div>
+        <div class="row two"><span>Lyric font</span><select data-k="lyricFont" aria-label="Lyric font"></select></div>
+        <label class="row"><span>Up / down</span><input type="range" data-k="lyricY" min="0" max="1" step=".01" aria-label="Lyrics position, top to bottom"><output></output></label>
+        <div class="line" style="margin-top:-4px"><button class="btn" id="lyCentre">Centre in the video</button></div>
         <label class="row"><span>Size</span><input type="range" data-k="lyricSize" min=".5" max="2" step=".05"><output></output></label>
       </div>
     </details>
@@ -453,7 +462,7 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
   <p class="note"><a href="https://droplr.fm/legal/visualiser" target="_blank" rel="noopener">Visualiser terms and privacy</a> · <a href="https://droplr.fm/legal/privacy" target="_blank" rel="noopener">droplr.fm privacy policy</a></p>
   <p class="note"><b style="color:var(--ink)">Coming soon:</b> desktop apps for Mac and Windows, with faster exports, saving straight to your folders and HAP export for Resolume.</p>
   <h2 style="font-size:16px;margin-top:16px">Credits</h2>
-  <p class="note">Built on these open-source projects, shipped unmodified inside the app. Fonts are served from this site under the SIL Open Font License.</p>
+  <p class="note">Built on these open-source projects, shipped unmodified inside the app. Fonts (50 families, from Google Fonts via Fontsource) are served from this site under the SIL Open Font License or, for Permanent Marker, Rock Salt and Syncopate, the Apache License 2.0.</p>
   <ul>
     <li><b>Butterchurn</b> and <b>butterchurn-presets</b>, MIT, © 2013–2018 Jordan Berg. MilkDrop presets by their original authors. <a href="https://github.com/jberg/butterchurn">github.com/jberg/butterchurn</a></li>
     <li><b>three.js</b>, MIT, © 2010–2026 three.js authors. <a href="https://github.com/mrdoob/three.js">github.com/mrdoob/three.js</a></li>

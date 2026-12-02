@@ -49,7 +49,11 @@ const worker = readFileSync("public/visualiser/js/whisper-worker.js", "utf8");
 ok(/env\.remoteHost = new URL\('\.\.\/models\/'/.test(worker), "speech model loads from droplr's own /visualiser/models");
 
 // /visualiser must reach the static app, not the [slug] artist page, and no artist may claim the name.
-ok(/source: "\/visualiser", destination: "\/visualiser\/index\.html"/.test(cfg), "/visualiser redirects to the app");
+ok(!/destination: "[^"]*visualiser\/index\.html"/.test(cfg), "no redirect shows /index.html in the address bar");
+ok(!/source: "\/visualiser",/.test(cfg), "no Next rule for /visualiser (Netlify serves it; with trailingSlash off it would loop)");
+for (const f of ["src/components/marketing/site-chrome.tsx", "src/app/sitemap.xml/route.ts", "src/lib/llms.ts", "src/app/legal/visualiser/page.tsx"])
+  ok(!readFileSync(f, "utf8").includes("visualiser/index.html"), `${f} links to /visualiser/, not index.html`);
+ok(!/<Link[^>]*href="\/visualiser/.test(readFileSync("src/app/legal/visualiser/page.tsx", "utf8")), "the app is linked with <a>, not next/link (client routing would hit [slug])");
 ok(RESERVED_SLUGS.has("visualiser") && RESERVED_SLUGS.has("visualizer"), "visualiser is a reserved slug");
 
 console.log(`visualiser: ${pass} passed, ${fail} failed`);
