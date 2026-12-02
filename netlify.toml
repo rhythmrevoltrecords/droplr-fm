@@ -19,3 +19,11 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# The visualiser's static files are served by Netlify's CDN directly, so its relaxed policy is set
+# here as well as in next.config.mjs (see the comment there for why it differs from every other page).
+[[headers]]
+  for = "/visualiser/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"

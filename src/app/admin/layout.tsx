@@ -53,10 +53,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/fans", label: "Fans" },
         { href: "/admin/news", label: "Fan emails" },
         { href: "/admin/bio", label: "Bio links", tour: "nav-bio" },
+        { href: "/admin/visualiser", label: "Visualiser", tour: "nav-visualiser" },
         // An artist account has one profile (its own); a label manages a roster.
         { href: "/admin/artists", label: artist ? "Profile" : "Roster", tour: "nav-profile" },
         { href: "/admin/learn", label: "Knowledge", tour: "nav-knowledge" },
-        { href: "/admin/templates", label: "Templates", tour: "nav-templates" },
+        // Wide since the Visualiser tab arrived: a tenth always-visible item wraps the bar at 1440px.
+        // Still one click away in the settings jump list (scripts/test-nav.ts checks it).
+        { href: "/admin/templates", label: "Templates", tour: "nav-templates", wide: true },
         { href: "/admin/settings", label: "Settings" },
         // The platform console has no other way in: nothing else in the app links to /platform, so
         // reaching it meant typing the URL — impossible in the installed app, which has no address

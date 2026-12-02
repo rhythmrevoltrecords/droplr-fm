@@ -111,8 +111,15 @@ export function tourSteps(kind: "artist" | "label" | "artistLogin"): TourStep[] 
       body: "Eleven guides on putting out your own music. Start with Getting paid in Australia: copyright is automatic, the money isn't, and most artists miss at least one registration.",
     },
     {
+      href: "/admin/visualiser",
+      target: "nav-visualiser",
+      title: "Videos for every release",
+      body: "The Visualiser turns a track into an audio-reactive video for Reels, YouTube or an LED screen. It runs in your browser, so your audio never leaves your computer.",
+    },
+    {
+      // No nav target: Templates is a wide item, hidden from the desktop bar below 2xl, so the
+      // step opens the page itself rather than pointing at a link a laptop doesn't show.
       href: "/admin/templates",
-      target: "nav-templates",
       title: "Templates you can print",
       body: "Splits sheet, release metadata, a six-week checklist and a press one-pager. Print them, or copy the text into Docs.",
     },

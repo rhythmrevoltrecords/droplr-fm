@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT, LEGAL, LEGAL_DOCS, operatorLine, type LegalSlug } from "@/lib/legal";
+import { CONTACT, LEGAL, LEGAL_DOC_UPDATED, LEGAL_DOCS, operatorLine, type LegalSlug } from "@/lib/legal";
 import { cn } from "@/lib/utils";
 import { MarketingShell } from "./site-chrome";
 
@@ -28,7 +28,7 @@ export function LegalShell({ slug, toc, children, contact = "hello" }: { slug: L
         </aside>
 
         <article className="min-w-0 max-w-3xl">
-          <p className="text-sm text-muted-foreground">Last updated {LEGAL.updated}</p>
+          <p className="text-sm text-muted-foreground">Last updated {LEGAL_DOC_UPDATED[slug] ?? LEGAL.updated}</p>
           <h1 className="mt-2 text-balance text-3xl font-bold tracking-tight sm:text-4xl">{doc.title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">A service provided by {operatorLine}. {LEGAL.address}.</p>
 

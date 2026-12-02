@@ -15,6 +15,7 @@ const toc = [
   { id: "use", title: "How we use it" },
   { id: "bases", title: "Legal bases (EU and UK)" },
   { id: "embeds", title: "Videos embedded from YouTube" },
+  { id: "visualiser", title: "The visualiser" },
   { id: "share", title: "Who we share it with" },
   { id: "overseas", title: "Where it's stored and overseas disclosure" },
   { id: "security", title: "Security and data breaches" },
@@ -141,6 +142,10 @@ export default function PrivacyPage() {
           <li><strong>Remix contest entries on a public release page.</strong> Where an entrant&apos;s track is hosted somewhere that allows a player, we embed it so people can listen without leaving the page. <strong>This one loads as you scroll to it rather than waiting for a click</strong>, so for a YouTube-hosted entry your browser contacts Google, and for a SoundCloud-hosted one SoundCloud, as soon as that part of the page is reached. We are telling you this plainly because it is the one place a <em>fan</em> — not an account holder — meets a third-party player on droplr.fm without pressing anything first. We use the same <code>youtube-nocookie.com</code> address there.</li>
         </ul>
         <p>What Google does with what it receives is governed by its own privacy policy, not ours, and we have no access to it. If you would rather no YouTube request happened at all, a content blocker or your browser&apos;s third-party content settings will stop the embed loading, and the rest of the page works without it.</p>
+      </Section>
+
+      <Section {...s("visualiser")}>
+        <p>The Revolt Visualiser at droplr.fm/visualiser runs in your browser. The audio, images, video and lyrics you load into it are never uploaded to us, and we keep no projects or exports. If you&apos;re signed in, it reads only your plan&apos;s name, to remove the watermark on paid plans. The <Link href="/legal/visualiser">Visualiser Terms &amp; Privacy</Link> page has the detail.</p>
       </Section>
 
       <Section {...s("share")}>

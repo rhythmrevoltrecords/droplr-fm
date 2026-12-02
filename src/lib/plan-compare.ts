@@ -60,6 +60,7 @@ export function compareGroups(plans: PlanKey[]): CompareGroup[] {
       rows: [
         row("Bio link page, looks included", () => true),
         row("Release clips for Reels and TikTok", () => true),
+        row("Visualiser exports", (k) => (L[k].visualiser ? "Up to 4K, no mark" : "720p with a droplr mark"), "Music visualisers, lyric videos and LED loops at droplr.fm/visualiser."),
         row("Promo plan and share graphics", () => true),
         row("Your own look on release pages", (k) => L[k].pageLooks),
         row("Custom domain", (k) => L[k].customDomain, domainNote()),
