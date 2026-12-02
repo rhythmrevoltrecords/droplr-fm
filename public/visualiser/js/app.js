@@ -6,7 +6,7 @@ import { cropImage } from './crop.js';
 import { startTour, initHelp, toured } from './tour.js';
 import { load3d, ready3d, render3d, reset3d } from './styles3d.js';
 import { FX, Keyer } from './fx.js';
-import { parseLRC, plainLines, toLRC, drawLyrics, lineAt, fmtT } from './lyrics.js';
+import { parseLRC, plainLines, toLRC, drawLyrics, lineAt, fmtT, WSTAMP } from './lyrics.js';
 import { voiceAudio, transcribe, stopTranscribe, cleanWords, wordsToLines, alignLyrics } from './lyricauto.js';
 import { loadMilk, milkReady, milkNames, setMilkPreset, resizeMilk, renderMilk } from './milk.js';
 import { analyseStructure, cutIndex, lastCutTime, hashPick } from './structure.js';
@@ -757,7 +757,7 @@ $('lrcCopy').onclick = () => { const t = lyrics.length ? toLRC(lyrics) : $('lrcT
 $('tapStart').onclick = () => {
   if(!track){ status('Load a track first.'); return; }
   // Re-sync the lines already in the list, or the pasted lyrics if there are none yet.
-  const loose = $('lrcText').value.split(/\r?\n/).filter(s => s.trim() && !/^\s*\[/.test(s)).map(s => s.replace(/<[^>]*>/g, '').trim());
+  const loose = $('lrcText').value.split(/\r?\n/).filter(s => s.trim() && !/^\s*\[/.test(s)).map(s => s.replace(WSTAMP, '').trim());
   const lines = lyrics.length ? lyrics.map(l => l.text).filter(Boolean).concat(loose) : plainLines($('lrcText').value);
   if(!lines.length){ status('Paste the lyrics first, one line per row.'); return; }
   Object.assign(tap, {on: true, i: 0, lines, out: []}); lyrics = [];

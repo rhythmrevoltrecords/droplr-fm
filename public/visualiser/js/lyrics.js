@@ -1,5 +1,9 @@
 // Timed lyrics: LRC parse/write, tap-to-sync, and drawing.
 import { fw } from './fonts.js';
+// Enhanced-LRC word stamps, e.g. <01:02.34>. Only these are removed from lyric text: anything else
+// in angle brackets is the user's own words and is kept (text only ever reaches the canvas or
+// escaped attributes, never innerHTML).
+export const WSTAMP = /<\d+:\d+(?:[.:]\d+)?>/g;
 export function parseLRC(text){
   const out = []; let offset = 0;
   for(const raw of String(text).split(/\r?\n/)){
@@ -8,7 +12,7 @@ export function parseLRC(text){
     if(!stamps.length) continue;
     const body = raw.replace(/\[[^\]]*\]/g, '');
     const wt = [...body.matchAll(/<(\d+):(\d+(?:\.\d+)?)>\s*([^<]*)/g)].map(w => ({t: +w[1]*60 + parseFloat(w[2]) - offset, w: w[3].trim()})).filter(w => w.w);
-    const words = body.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    const words = body.replace(WSTAMP, '').replace(/\s+/g, ' ').trim();
     for(const s of stamps) out.push({t: +s[1]*60 + parseFloat(s[2].replace(':', '.')) - offset, text: words, words: wt.length ? wt : null});
   }
   out.sort((a, b) => a.t - b.t);
@@ -22,7 +26,7 @@ export function parseLRC(text){
   }
   return lines;
 }
-export const plainLines = text => String(text).split(/\r?\n/).map(s => s.replace(/\[[^\]]*\]|<[^>]*>/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+export const plainLines = text => String(text).split(/\r?\n/).map(s => s.replace(/\[[^\]]*\]/g, '').replace(WSTAMP, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
 const stamp = t => { t = Math.max(0, t); const m = Math.floor(t/60), s = t - m*60; return `[${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}]`; };
 const wstamp = t => stamp(t).replace('[', '<').replace(']', '>');
 // Word times are kept as enhanced LRC (<mm:ss.xx> word) so karaoke timing survives a save and reload.
