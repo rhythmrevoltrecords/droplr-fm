@@ -29,7 +29,7 @@ export function llmsTxt(i: LlmsInput): string {
     out.push("");
   }
   out.push(`Full comparison: ${i.site}/pricing`, "");
-  out.push("## Free tools", "", `- [Release plan](${i.site}/tools/release-plan): every promo step for a release, dated from the day you pick, as a calendar file.`, "");
+  out.push("## Free tools", "", `- [Release plan](${i.site}/tools/release-plan): every promo step for a release, dated from the day you pick, as a calendar file.`, `- [Revolt Visualiser](${i.site}/visualiser/index.html): audio-reactive videos and lyric videos made in the browser; the track never leaves your device. Free exports are 720p with a small droplr.fm mark.`, "");
   if (i.guides.length) {
     out.push("## Guides", "");
     for (const g of i.guides) out.push(`- [${line(g.title)}](${i.site}/learn/${g.slug}): ${line(g.summary)}`);
