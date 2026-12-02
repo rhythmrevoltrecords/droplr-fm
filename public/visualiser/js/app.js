@@ -438,6 +438,7 @@ async function exportOne(W, H, fps, start, len, label){
   const vcodec = await MB.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {width: W, height: H});
   const acodec = await MB.getFirstEncodableAudioCodec(['aac', 'opus'], {numberOfChannels: track.buf.numberOfChannels, sampleRate: track.sr});
   if(!vcodec) throw new Error(`no video encoder for ${W}×${H}`);
+  if(!acodec) throw new Error("this browser can't encode the sound into a video. On iPhone or iPad, update to iOS 26 or later, or export from a computer");
   setSize(W, H); an.reset(); bandAvg.clear(); reset2d(); reset3d(); if(fx.ok) fx.clearTrails(); pulse = 0; milkLoaded = null; manual = null;
   const t0 = performance.now();
   const output = new MB.Output({format: new MB.Mp4OutputFormat({fastStart: 'in-memory'}), target: new MB.BufferTarget()});
@@ -702,6 +703,10 @@ $('saveLook').onclick = () => { looks.push({name: 'Look ' + (looks.length + 1), 
 $('play').onclick = () => { if(tap.on) return; if(!track){ $('aIn').click(); return; } playing ? pause() : play(); };
 $('scrub').addEventListener('input', () => { scrubbing = true; if(track) $('time').textContent = fmt($('scrub').value/1000*dur()) + ' / ' + fmt(dur()); });
 $('scrub').addEventListener('change', () => { scrubbing = false; if(track) seek($('scrub').value/1000*dur()); });
+// iPhone and iPad: the Files picker greys out anything whose type it can't map from `accept`
+// (.lrc, .json, and some audio). There, let any file be picked and check it after choosing.
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if(IOS) for(const id of ['aIn', 'lotIn', 'lrcIn']) $(id).removeAttribute('accept');
 const pick = (btn, input, fn) => { $(btn).onclick = () => $(input).click(); $(input).onchange = e => { const f = e.target.files[0]; if(f) fn(f); e.target.value = ''; }; };
 pick('aBtn', 'aIn', loadAudio);
 pick('bgBtn', 'bgIn', f => loadMedia(f, 'bg', 'bgName'));
