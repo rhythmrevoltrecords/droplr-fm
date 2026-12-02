@@ -10,6 +10,10 @@ const nextConfig = {
     return [
       { source: "/terms", destination: "/legal/terms", permanent: true },
       { source: "/privacy", destination: "/legal/privacy", permanent: true },
+      // The visualiser is a static app in public/visualiser. Without this, /visualiser falls through to
+      // the [slug] artist page, and its relative asset paths need the /visualiser/ folder in the URL.
+      { source: "/visualiser", destination: "/visualiser/index.html", permanent: false },
+      { source: "/visualizer", destination: "/visualiser/index.html", permanent: false },
     ];
   },
   async headers() {

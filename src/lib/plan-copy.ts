@@ -61,7 +61,7 @@ export const yearlyPriceUsd = (k: PlanKey) => usdFromAud(PLAN_LIMITS[k].yearly);
 // Artist Pro and Label inherit it through "Everything in …".
 const VIS_LINE = "Revolt Visualiser: exports up to 4K, no mark";
 
-/** Feature bullets per plan, shared by /pricing, the homepage and Settings → Billing. */
+/** Feature bullets per plan, shared by /pricing and Settings → Billing. (The homepage cards build their own short bullets in app/page.tsx.) */
 export function planFeatures(k: PlanKey): string[] {
   // Bio pages are ungated, so the bullet belongs in `common` - and separately in the `pro` case,
   // which lists its own bullets instead of spreading this one.

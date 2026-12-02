@@ -36,6 +36,8 @@ export async function GET() {
     { loc: url("/blog"), lastmod: newest(livePosts(now).map((p) => p.publishAt)), changefreq: "weekly", priority: 0.9 },
     // A free tool: the page that answers "how do I plan a release", for people who have never heard of droplr.
     { loc: url("/tools/release-plan"), changefreq: "monthly", priority: 0.9 },
+    // The visualiser: a static app, usable without an account.
+    { loc: url("/visualiser/index.html"), changefreq: "monthly", priority: 0.8 },
     { loc: url("/roadmap"), changefreq: "monthly", priority: 0.6 },
     { loc: url("/signup"), changefreq: "monthly", priority: 0.7 },
     // The guides are the funnel. lastmod is the date each guide's facts were last checked

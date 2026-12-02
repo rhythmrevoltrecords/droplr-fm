@@ -84,6 +84,7 @@ export function SiteFooter() {
         <div className={col}>
           <p className={head}>Resources</p>
           <Link href="/tools/release-plan" className={link}>Free release plan</Link>
+          <a href="/visualiser/index.html" className={link}>Free visualiser</a>
           <Link href="/learn" className={link}>Knowledge</Link>
           <Link href="/docs/custom-domain" className={link}>Custom domains</Link>
           <Link href="/docs/spotify-byo" className={link}>Spotify BYO app</Link>
