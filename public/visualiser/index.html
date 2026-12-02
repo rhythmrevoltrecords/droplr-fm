@@ -130,10 +130,16 @@ dialog a{color:var(--acc);text-underline-offset:3px}
 .tapbig{height:64px;font-size:18px}
 .lyedit{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow:auto;margin:2px 0 8px}
 .lyedit:empty{display:none}
-.lyrow{display:grid;grid-template-columns:62px 1fr auto;gap:6px;align-items:center;padding:3px;border-radius:8px;border:1px solid transparent}
+.lyrow{display:grid;grid-template-columns:70px 1fr auto;gap:6px;align-items:center;padding:3px;border-radius:8px;border:1px solid transparent}
 .lyrow.on{background:var(--acc-soft);border-color:var(--acc-line)}
 .lyrow .t{height:30px;padding:0 6px;border-radius:7px;background:var(--well);border:1px solid var(--line-2);font:12px ui-monospace,Menlo,monospace;color:var(--dim);cursor:pointer}
 .lyrow .t:hover{color:var(--ink);border-color:var(--acc-line)}
+.lyrow .tt{display:flex;flex-direction:column;gap:2px}
+.lyrow .te{height:18px;padding:0 4px;border-radius:5px;background:transparent;border:1px solid transparent;font:10px ui-monospace,Menlo,monospace;color:var(--acc);cursor:pointer;text-align:left}
+.lyrow .te:hover{border-color:var(--line-2)}
+.lyrow .te.none{color:var(--faint);cursor:default;display:block;line-height:18px}
+.tapbig{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tapbig.down{background:var(--acc);color:#04120a;transform:scale(.98)}
 .lyrow input[type=text]{height:30px;font-size:13px;padding:0 8px}
 .lyrow .ops{display:flex;gap:2px}
 .lyrow .ops button{width:26px;height:30px;border-radius:7px;background:transparent;border:1px solid transparent;color:var(--faint);cursor:pointer;font-size:13px;line-height:1}
@@ -366,9 +372,9 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         <div class="line"><button class="btn" id="lrcBtn">Load .lrc</button><button class="btn" id="lrcApply">Apply text</button><button class="btn" id="lrcCopy">Copy as LRC</button></div>
         <input type="file" id="lrcIn" accept=".lrc,.txt,text/plain" class="hide">
         <textarea id="lrcText" spellcheck="false" placeholder="Paste an LRC file, or plain lyrics one line per row and tap-sync them below."></textarea>
-        <p class="note">Tap sync: paste plain lines, press Start, then press Tap (or the T key) as each line begins.</p>
-        <div class="line"><button class="btn" id="tapStart">Start tap sync</button><button class="btn hide" id="tapStop">Stop</button></div>
-        <button class="btn pri wide tapbig hide" id="tapBtn">Tap</button>
+        <p class="note">Hold sync: paste plain lines (or use the lines above), press Start, then <b>hold Space</b> while each line is sung and let go when it should disappear. On a phone, hold the Hold button.</p>
+        <div class="line"><button class="btn" id="tapStart">Start hold sync</button><button class="btn hide" id="tapStop">Stop</button></div>
+        <button class="btn pri wide tapbig hide" id="tapBtn">Hold</button>
         </details>
         <div class="row two"><span>Style</span><select data-k="lyricStyle"><option value="line">Line with next line</option><option value="karaoke">Karaoke highlight</option><option value="single">Single line</option></select></div>
         <div class="row two"><span>Position</span><select data-k="lyricPos"><option value="center">Centre</option><option value="lower">Lower third</option><option value="top">Top</option></select></div>

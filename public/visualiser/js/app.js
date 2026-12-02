@@ -335,12 +335,12 @@ function frame(now){
   renderAll(t, dt, false);
   if(track){ $('time').textContent = fmt(t) + ' / ' + fmt(dur()); if(!scrubbing) $('scrub').value = Math.round(t/dur()*1000); }
   if(!EX && lyrics.length){ const li = lineAt(lyrics, t); if(li !== lyOn){ const ed = $('lyEdit'), old = ed.querySelector('.lyrow.on'); if(old) old.classList.remove('on'); const row = ed.querySelector(`[data-i="${li}"]`); if(row){ row.classList.add('on'); if(playing && !ed.contains(document.activeElement)){ const r = row.offsetTop - ed.offsetTop; if(r < ed.scrollTop || r > ed.scrollTop + ed.clientHeight - 40) ed.scrollTop = r - 40; } } lyOn = li; } }
-  if(tap.on && tap.i < tap.lines.length) $('tapBtn').textContent = `Tap: ${tap.lines[tap.i].slice(0, 40)}`;
+  if(tap.on && tap.i < tap.lines.length){ const s = (tap.down ? 'Showing: ' : 'Hold for: ') + tap.lines[tap.i].slice(0, 40); if($('tapBtn').textContent !== s) $('tapBtn').textContent = s; }
 }
 
 /* ---------- lyrics ---------- */
 let lyrics = [];
-const tap = {on: false, i: 0, lines: [], out: []};
+const tap = {on: false, i: 0, lines: [], out: [], down: false};
 function applyLyrics(text){
   S.lrc = text; persist();
   lyrics = parseLRC(text);
@@ -358,15 +358,17 @@ const escA = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repla
 let lyOn = -1;
 function renderLyEdit(){
   lyOn = -1;
-  $('lyEdit').innerHTML = lyrics.map((l, i) => `<div class="lyrow" data-i="${i}"><button class="t" data-a="go" title="Jump here" aria-label="Line ${i + 1} at ${fmtT(l.t)}: jump here">${fmtT(l.t)}</button><input type="text" value="${escA(l.text)}" aria-label="Line ${i + 1} text"><span class="ops"><button data-a="here" title="Start this line at the playhead" aria-label="Start line ${i + 1} at the playhead">⤓</button><button data-a="dn" title="0.1 s earlier" aria-label="Line ${i + 1} earlier">−</button><button data-a="up" title="0.1 s later" aria-label="Line ${i + 1} later">+</button><button data-a="del" title="Delete line" aria-label="Delete line ${i + 1}">×</button></span></div>`).join('');
+  $('lyEdit').innerHTML = lyrics.map((l, i) => `<div class="lyrow" data-i="${i}"><span class="tt"><button class="t" data-a="go" title="Jump here" aria-label="Line ${i + 1} at ${fmtT(l.t)}: jump here">${fmtT(l.t)}</button>${l.end != null ? `<button class="te" data-a="endclr" title="Ends at ${fmtT(l.end)}. Click to keep it up until the next line instead" aria-label="Line ${i + 1} ends at ${fmtT(l.end)}: clear the end">→ ${fmtT(l.end)}</button>` : `<span class="te none" title="Stays up until the next line">→ next</span>`}</span><input type="text" value="${escA(l.text)}" aria-label="Line ${i + 1} text"><span class="ops"><button data-a="here" title="Start this line at the playhead" aria-label="Start line ${i + 1} at the playhead">⤓</button><button data-a="end" title="End this line at the playhead" aria-label="End line ${i + 1} at the playhead">⤒</button><button data-a="dn" title="0.1 s earlier" aria-label="Line ${i + 1} earlier">−</button><button data-a="up" title="0.1 s later" aria-label="Line ${i + 1} later">+</button><button data-a="del" title="Delete line" aria-label="Delete line ${i + 1}">×</button></span></div>`).join('');
 }
-function shiftLine(l, t){ const d = t - l.t; l.t = Math.max(0, t); if(l.words) l.words.forEach(w => w.t = Math.max(0, w.t + d)); }
+function shiftLine(l, t){ const d = t - l.t; l.t = Math.max(0, t); if(l.end != null) l.end = Math.max(l.t + .1, l.end + d); if(l.words) l.words.forEach(w => w.t = Math.max(0, w.t + d)); }
 $('lyEdit').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   const i = +b.closest('.lyrow').dataset.i, l = lyrics[i]; if(!l) return;
   const a = b.dataset.a;
   if(a === 'go'){ seek(l.t); return; }
   if(a === 'here') shiftLine(l, cur());
+  if(a === 'end'){ const now = cur(); if(now <= l.t + .05){ status('Move the playhead past the start of that line first.'); return; } l.end = now; }
+  if(a === 'endclr') delete l.end;
   if(a === 'dn') shiftLine(l, l.t - .1);
   if(a === 'up') shiftLine(l, l.t + .1);
   if(a === 'del') lyrics.splice(i, 1);
@@ -420,14 +422,28 @@ $('lyListen').onclick = async () => {
 };
 $('lyStop').onclick = () => { stopTranscribe(); lyStatus('Stopped.'); lyDone(); };
 
-function tapPress(){
-  if(!tap.on) return;
-  if(tap.i < tap.lines.length){ tap.out.push({t: cur(), text: tap.lines[tap.i]}); tap.i++; lyrics = tap.out.slice(); }
+// Hold sync: press and hold (Space, or the Hold button) when a line starts, let go when it should
+// leave the screen. The press is the line's start, the release its end.
+function holdDown(){
+  if(!tap.on || tap.down || tap.i >= tap.lines.length) return;
+  tap.down = true; $('tapBtn').classList.add('down');
+  tap.out.push({t: cur(), text: tap.lines[tap.i], words: null}); lyrics = tap.out.slice();
+}
+function holdUp(){
+  if(!tap.on || !tap.down) return;
+  tap.down = false; $('tapBtn').classList.remove('down');
+  const l = tap.out[tap.out.length - 1]; l.end = Math.max(l.t + .1, cur()); tap.i++; lyrics = tap.out.slice();
   if(tap.i >= tap.lines.length) stopTap();
 }
 function stopTap(){
+  if(tap.down) holdUp();
   tap.on = false; $('tapBtn').classList.add('hide'); $('tapStop').classList.add('hide'); $('tapStart').classList.remove('hide');
-  if(tap.out.length){ const lrc = toLRC(tap.out); $('lrcText').value = lrc; applyLyrics(lrc); status(`Synced ${tap.out.length} lines.`); }
+  if(tap.out.length){
+    const left = tap.lines.slice(tap.i), lrc = toLRC(tap.out);
+    // Stopped early: keep the unsynced lines as plain text under the timed ones so nothing is lost.
+    $('lrcText').value = left.length ? lrc + '\n' + left.join('\n') : lrc; applyLyrics(lrc); S.lrc = $('lrcText').value; persist();
+    status(left.length ? `Synced ${tap.out.length} of ${tap.lines.length} lines. The other ${left.length} are kept as plain text in the box below.` : `Synced ${tap.out.length} lines.`);
+  }
 }
 
 /* ---------- export (WebCodecs via Mediabunny) ---------- */
@@ -735,13 +751,18 @@ $('lrcApply').onclick = () => applyLyrics($('lrcText').value);
 $('lrcCopy').onclick = () => { const t = lyrics.length ? toLRC(lyrics) : $('lrcText').value; navigator.clipboard.writeText(t).then(() => status('LRC copied.'), () => status("Couldn't copy.")); };
 $('tapStart').onclick = () => {
   if(!track){ status('Load a track first.'); return; }
-  const lines = plainLines($('lrcText').value); if(!lines.length){ status('Paste the lyrics first, one line per row.'); return; }
+  // Re-sync the lines already in the list, or the pasted lyrics if there are none yet.
+  const loose = $('lrcText').value.split(/\r?\n/).filter(s => s.trim() && !/^\s*\[/.test(s)).map(s => s.replace(/<[^>]*>/g, '').trim());
+  const lines = lyrics.length ? lyrics.map(l => l.text).filter(Boolean).concat(loose) : plainLines($('lrcText').value);
+  if(!lines.length){ status('Paste the lyrics first, one line per row.'); return; }
   Object.assign(tap, {on: true, i: 0, lines, out: []}); lyrics = [];
   $('tapBtn').classList.remove('hide'); $('tapStop').classList.remove('hide'); $('tapStart').classList.add('hide');
-  seek(0); play(); status('Tap as each line starts.');
+  seek(0); play(); status('Hold Space (or the Hold button) while each line is sung. Let go when it should disappear.');
 };
 $('tapStop').onclick = () => { pause(); stopTap(); };
-$('tapBtn').onclick = tapPress;
+$('tapBtn').addEventListener('pointerdown', e => { e.preventDefault(); $('tapBtn').setPointerCapture(e.pointerId); holdDown(); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => $('tapBtn').addEventListener(ev, () => holdUp()));
+$('tapBtn').addEventListener('contextmenu', e => e.preventDefault());
 $('exp').onclick = exportVideo; $('saveMov').onclick = saveMov;
 $('resList').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.save) saveDl(+b.dataset.save);
@@ -749,10 +770,12 @@ $('resList').addEventListener('click', e => { const b = e.target.closest('button
 $('creditsBtn').onclick = () => $('credits').showModal(); $('credClose').onclick = () => $('credits').close();
 document.addEventListener('keydown', e => {
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.code === 'Space' && tap.on){ e.preventDefault(); if(!e.repeat) holdDown(); return; }
   if(e.code === 'Space' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); $('play').click(); }
-  if(e.code === 'KeyT' && tap.on){ e.preventDefault(); tapPress(); }
   if(S.milkOn && milkReady() && (e.code === 'BracketRight' || e.code === 'BracketLeft')) nextMilk(e.code === 'BracketRight' ? 1 : -1);
 });
+document.addEventListener('keyup', e => { if(e.code === 'Space' && tap.on){ e.preventDefault(); holdUp(); } });
+window.addEventListener('blur', () => holdUp());
 const mon = $('mon');
 ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); mon.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if(ev === 'drop' || !e.relatedTarget) mon.classList.remove('over'); }));
