@@ -57,6 +57,10 @@ export function emailsLine(k: PlanKey) {
 export const yearlyPrice = (k: PlanKey) => (PLAN_LIMITS[k].yearly === null ? null : `A$${PLAN_LIMITS[k].yearly}`);
 export const yearlyPriceUsd = (k: PlanKey) => usdFromAud(PLAN_LIMITS[k].yearly);
 
+// Every paid plan unlocks the visualiser fully (the founder's call), so Artist and Pro both list it;
+// Artist Pro and Label inherit it through "Everything in …".
+const VIS_LINE = "Revolt Visualiser: exports up to 4K, no mark";
+
 /** Feature bullets per plan, shared by /pricing, the homepage and Settings → Billing. */
 export function planFeatures(k: PlanKey): string[] {
   // Bio pages are ungated, so the bullet belongs in `common` - and separately in the `pro` case,
@@ -69,14 +73,14 @@ export function planFeatures(k: PlanKey): string[] {
       // is what actually resolves, and it's the one printed on every Free release page.
       // The artist count goes first: Free is one artist for labels too, and a label reading the
       // card has to see that before it reads anything else.
-      return [artistsLine(k), releasesLine(k), downloadsLine(k), clicksLine(k), emailsLine(k), ...common, insightsLine(k), "Fan list (view only)", "droplr.fm/yourname links"];
+      return [artistsLine(k), releasesLine(k), downloadsLine(k), clicksLine(k), emailsLine(k), ...common, insightsLine(k), "Fan list (view only)", "droplr.fm/yourname links", "Revolt Visualiser: 720p exports with a small droplr.fm mark"];
     case "artist":
-      return [releasesLine(k), downloadsLine(k), clicksLine(k), emailsLine(k), ...common, insightsLine(k), "Fan list with news opt-ins + CSV export", "News emails to opted-in fans (tours, merch, anything)", "Remix contests with a public vote", "Your own page look: theme, font, colours, background", "Type clips: your words, cut on the beat", "Meta, TikTok and GA4 pixels", "QR codes for flyers and merch", "Sync fans to your Mailchimp audience"];
+      return [releasesLine(k), downloadsLine(k), clicksLine(k), emailsLine(k), ...common, insightsLine(k), "Fan list with news opt-ins + CSV export", "News emails to opted-in fans (tours, merch, anything)", "Remix contests with a public vote", "Your own page look: theme, font, colours, background", "Type clips: your words, cut on the beat", "Meta, TikTok and GA4 pixels", "QR codes for flyers and merch", "Sync fans to your Mailchimp audience", VIS_LINE];
     case "artist_pro":
       return ["Everything in Artist", releasesLine(k), clicksLine(k), insightsLine(k), "Custom domain (music.yourname.com)", "No droplr.fm branding on pages and graphics", "Spotify library pre-save for your VIPs (your own Spotify app)"];
     case "pro":
       // Artist Pro and Label inherit via "Everything in …"; Pro lists its own, so contests go here too.
-      return [releasesLine(k), downloadsLine(k), clicksLine(k), artistsLine(k), emailsLine(k), "Artist logins + roster profiles", "Release plans with tasks for the label or the artist, emailed on the day", "Bio link page with its own visitor stats, fan email box and self-updating release", "Release clips for Reels and TikTok", "Custom domain, connected for you", "Spotify library pre-save for your VIPs (your own Spotify app)", "News emails to opted-in fans (tours, merch, anything)", "Remix contests with a public vote", "Your own page look: theme, font, colours, background", "Type clips: your words, cut on the beat", "Pixels, CSV export, QR codes", "Sync fans to your Mailchimp audience", "Remove droplr.fm branding", insightsLine(k)];
+      return [releasesLine(k), downloadsLine(k), clicksLine(k), artistsLine(k), emailsLine(k), "Artist logins + roster profiles", "Release plans with tasks for the label or the artist, emailed on the day", "Bio link page with its own visitor stats, fan email box and self-updating release", "Release clips for Reels and TikTok", "Custom domain, connected for you", "Spotify library pre-save for your VIPs (your own Spotify app)", "News emails to opted-in fans (tours, merch, anything)", "Remix contests with a public vote", "Your own page look: theme, font, colours, background", "Type clips: your words, cut on the beat", "Pixels, CSV export, QR codes", "Sync fans to your Mailchimp audience", VIS_LINE, "Remove droplr.fm branding", insightsLine(k)];
     case "label":
       return ["Everything in Pro", clicksLine(k), artistsLine(k), "Team roles (admins)", "Analytics across the whole roster"];
     case "enterprise":

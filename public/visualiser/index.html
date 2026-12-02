@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revolt Visualiser</title>
+<meta name="description" content="Make audio-reactive music visualisers, lyric videos and promo clips in your browser. MilkDrop presets, 3D styles, shader effects, beat-synced cuts and MP4 export for Reels, TikTok, YouTube and venue LED screens.">
+<meta property="og:title" content="Revolt Visualiser · by droplr.fm">
+<meta property="og:description" content="Free music visualiser maker: MilkDrop, 3D, effects, lyrics and MP4 export in your browser.">
+<meta name="theme-color" content="#08070c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link rel="stylesheet" href="vendor/fonts.css">
+<style>
+/* Revolt Visualiser · a droplr.fm tool. Operate surface: restrained, droplr palette, green = action/selection/focus only. */
+:root{color-scheme:dark;
+  --bg:#08070c;--panel:#0d0c13;--raised:#14121b;--well:#0a090f;--line:#1f1e27;--line-2:#2a2933;
+  --ink:#fafafa;--dim:#a1a1aa;--faint:#8b8b94;
+  --acc:#1ed760;--acc-ink:#03140a;--acc-soft:rgba(30,215,96,.12);--acc-line:rgba(30,215,96,.55);
+  --warn:#fa2d48;--r:10px;--pill:999px;
+  --ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;overflow:hidden}
+::selection{background:var(--acc);color:var(--acc-ink)}
+input,textarea{caret-color:var(--acc)}
+*{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px;border:3px solid var(--panel)}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.app{display:grid;grid-template-rows:56px auto minmax(0,1fr);height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:0 16px 0 20px;border-bottom:1px solid var(--line);background:var(--bg);app-region:drag;-webkit-app-region:drag}
+header.mac{padding-left:86px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;app-region:no-drag;-webkit-app-region:no-drag;border-radius:6px}
+.brand img{height:22px;width:auto;display:block}
+.brand .div{width:1px;height:20px;background:var(--line-2)}
+header h1{font-size:15px;font-weight:700;margin:0;letter-spacing:-.01em}
+header .sp{flex:1}
+header button,header a{app-region:no-drag;-webkit-app-region:no-drag}
+.soon{font-size:12px;color:var(--dim);border:1px solid var(--line-2);border-radius:var(--pill);padding:5px 11px;white-space:nowrap}
+.soon b{color:var(--ink);font-weight:600}
+.soon i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px}
+.notice{background:var(--raised);border-bottom:1px solid var(--line);color:var(--dim);font-size:13px;padding:9px 20px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 384px;min-height:0}
+.stage{display:flex;flex-direction:column;min-height:0;padding:20px;gap:14px}
+.mon{flex:1;min-height:0;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 40%,#100f17 0,#09080d 70%);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden}
+.mon canvas{display:block;border-radius:4px;box-shadow:0 24px 60px -12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04)}
+.drop{position:absolute;inset:10px;display:none;place-items:center;background:rgba(8,7,12,.88);border:1.5px dashed var(--acc-line);border-radius:10px;font-size:16px;font-weight:600}
+.mon.over .drop{display:grid}
+.badge{position:absolute;left:14px;top:12px;font-size:12px;color:var(--dim);background:rgba(8,7,12,.75);border:1px solid var(--line);padding:4px 10px;border-radius:var(--pill)}
+.tp{display:flex;align-items:center;gap:14px;padding:0 2px}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .15s var(--ease),filter .15s}
+.play:hover{filter:brightness(1.08)}.play:active{transform:scale(.95)}
+.play svg{width:18px;height:18px;fill:var(--acc-ink)}
+#scrub{flex:1}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap;font-size:13px}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding-bottom:48px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:15px 20px;font-size:13.5px;font-weight:600;display:flex;align-items:baseline;gap:8px;user-select:none;transition:background .15s}
+summary:hover{background:rgba(255,255,255,.02)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;align-self:center;width:7px;height:7px;border-right:1.5px solid var(--faint);border-bottom:1.5px solid var(--faint);transform:rotate(45deg) translateY(-2px);transition:transform .2s var(--ease)}
+details[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+summary small{font-weight:400;color:var(--faint);font-size:12px}
+.body{padding:2px 20px 18px}
+.row{display:grid;grid-template-columns:100px minmax(0,1fr) 38px;align-items:center;gap:12px;margin:4px 0}
+.row>span{color:var(--dim);font-size:13px}
+.row output{font-size:12px;color:var(--faint);text-align:right;font-variant-numeric:tabular-nums}
+.row.two{grid-template-columns:100px minmax(0,1fr)}
+.fxrow{display:grid;grid-template-columns:100px minmax(0,1fr) 54px;align-items:center;gap:12px;margin:2px 0}
+.fxrow>span{color:var(--dim);font-size:13px}
+.fxrow label{font-size:11.5px;color:var(--faint);display:flex;align-items:center;gap:5px;cursor:pointer}
+.fxrow label input{accent-color:var(--acc)}
+input[type=range]{accent-color:var(--acc);width:100%;height:28px;cursor:pointer}
+input[type=text],input[type=number],input[type=search],select,textarea{width:100%;height:36px;background:var(--well);border:1px solid var(--line-2);border-radius:var(--r);padding:0 11px;font-size:14px;transition:border-color .15s}
+input[type=text]:hover,input[type=number]:hover,input[type=search]:hover,select:hover,textarea:hover{border-color:#3a3944}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px;cursor:pointer}
+textarea{height:130px;padding:9px 11px;font:12px/1.55 ui-monospace,Menlo,monospace;resize:vertical}
+input[type=color]{width:44px;height:36px;padding:3px;background:var(--well);border:1px solid var(--line-2);border-radius:var(--r);cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{height:36px;padding:0 15px;border-radius:var(--pill);border:1px solid var(--line-2);background:var(--raised);cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:#1c1a25;border-color:#3a3944}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.btn.pri:hover{filter:brightness(1.07);background:var(--acc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.wide{width:100%;height:46px;font-size:15px}
+#exp.cancel{background:transparent;border-color:var(--warn);color:#ff8a98}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:32px;padding:0 13px;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:7px;color:var(--dim);transition:color .15s,border-color .15s,background .15s}
+.chip:hover{color:var(--ink);border-color:#3a3944}
+.chip[aria-pressed=true]{border-color:var(--acc-line);background:var(--acc-soft);color:var(--ink)}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.styles button{height:60px;border-radius:12px;border:1px solid var(--line);background:var(--well);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11.5px;color:var(--dim);position:relative;transition:color .15s,border-color .15s,background .15s}
+.styles button:hover{color:var(--ink);border-color:var(--line-2)}
+.styles button svg{width:26px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.styles button[aria-pressed=true]{border-color:var(--acc-line);color:var(--ink);background:var(--acc-soft)}
+.styles button b{position:absolute;top:5px;right:6px;font-size:9px;font-weight:600;color:var(--faint);letter-spacing:.02em}
+.colors{display:flex;gap:10px;align-items:flex-end;margin-top:14px}
+.colors label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--faint)}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.file{font-size:12px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.chk{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px;cursor:pointer;color:var(--ink)}
+.chk input{width:17px;height:17px;accent-color:var(--acc);margin:0}
+.plist{height:210px;overflow-y:auto;background:var(--well);border:1px solid var(--line-2);border-radius:var(--r);margin:8px 0;padding:4px}
+.plist button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 9px;border-radius:7px;font-size:12.5px;color:var(--dim);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist button:hover{background:var(--raised);color:var(--ink)}
+.plist button[aria-current=true]{background:var(--acc-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc-line)}
+.bar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .2s linear}
+.status{font-size:13px;color:var(--dim);margin-top:10px;min-height:20px}
+.result{margin-top:14px;display:none}
+.result video{width:100%;max-height:260px;background:#000;border-radius:var(--r);border:1px solid var(--line)}
+.resrow{display:flex;align-items:center;gap:8px;margin:6px 0}.resrow span{flex:1;font-size:13px;font-variant-numeric:tabular-nums}
+.batch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.batch .chk{margin:5px 0;font-size:12.5px;color:var(--dim)}
+.note{font-size:12px;color:var(--faint);margin:6px 0;line-height:1.5}
+.hide{display:none!important}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line-2);border-radius:16px;max-width:560px;width:calc(100% - 32px);padding:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
+dialog::backdrop{background:rgba(4,3,8,.72);backdrop-filter:blur(4px)}
+dialog h2{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+dialog ul{padding-left:18px;margin:10px 0}
+dialog li{margin:7px 0;font-size:13px;color:var(--dim)}
+dialog li b{color:var(--ink)}
+dialog a{color:var(--acc);text-underline-offset:3px}
+.tapbig{height:64px;font-size:18px}
+.lyedit{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow:auto;margin:2px 0 8px}
+.lyedit:empty{display:none}
+.lyrow{display:grid;grid-template-columns:62px 1fr auto;gap:6px;align-items:center;padding:3px;border-radius:8px;border:1px solid transparent}
+.lyrow.on{background:var(--acc-soft);border-color:var(--acc-line)}
+.lyrow .t{height:30px;padding:0 6px;border-radius:7px;background:var(--well);border:1px solid var(--line-2);font:12px ui-monospace,Menlo,monospace;color:var(--dim);cursor:pointer}
+.lyrow .t:hover{color:var(--ink);border-color:var(--acc-line)}
+.lyrow input[type=text]{height:30px;font-size:13px;padding:0 8px}
+.lyrow .ops{display:flex;gap:2px}
+.lyrow .ops button{width:26px;height:30px;border-radius:7px;background:transparent;border:1px solid transparent;color:var(--faint);cursor:pointer;font-size:13px;line-height:1}
+.lyrow .ops button:hover{color:var(--ink);border-color:var(--line-2);background:var(--raised)}
+details.sub{border:1px solid var(--line);border-radius:var(--r);padding:0 10px;margin:8px 0}
+details.sub>summary{font-size:13px;color:var(--dim);padding:9px 0;cursor:pointer}
+details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
+.tourrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
+.tring{position:fixed;z-index:60;border-radius:12px;box-shadow:0 0 0 2px var(--acc),0 0 0 9999px rgba(4,3,8,.62);pointer-events:none;transition:top .25s var(--ease),left .25s var(--ease),width .25s var(--ease),height .25s var(--ease)}
+.tcard{position:fixed;z-index:61;background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:16px 16px 14px;box-shadow:0 24px 60px -16px rgba(0,0,0,.9);transition:top .25s var(--ease),left .25s var(--ease)}
+.tcard h3{margin:6px 0 6px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.tcard p{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--dim)}
+.tcount{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tbtns{display:flex;gap:6px;align-items:center}
+.hbtn{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:4px;vertical-align:-5px;border:0;background:none;color:var(--faint);cursor:pointer;border-radius:50%;padding:0}
+.hbtn:hover{color:var(--ink)}.hbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+.hpop{position:fixed;z-index:62;background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--ink);box-shadow:0 16px 40px -12px rgba(0,0,0,.85)}
+@media (prefers-reduced-motion:reduce){.tring,.tcard{transition:none}}
+.note a{color:var(--acc);text-underline-offset:3px}
+.embed header{display:none}.embed .app{grid-template-rows:auto minmax(0,1fr)}.embed .mon{border-radius:10px}
+@media (max-width:900px){body{overflow:auto}.app{height:auto}.main{grid-template-columns:1fr}.stage{height:72vh}aside{border-left:0}}
+@media (max-width:700px){.soon,.brand .div,header h1{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header id="hdr">
+  <a class="brand" href="https://droplr.fm" target="_blank" rel="noopener" aria-label="droplr.fm"><img src="icons/droplr-wordmark.png" alt="droplr.fm" width="72" height="22"><span class="div" aria-hidden="true"></span></a>
+  <h1>Revolt Visualiser</h1>
+  <span class="soon"><i aria-hidden="true"></i><b>Coming soon</b> as a desktop app for Mac and PC</span>
+  <div class="sp"></div>
+  <button class="btn" id="tourBtn">Walkthrough</button>
+  <button class="btn" id="creditsBtn">About</button>
+  <button class="btn hide" id="install">Install as Mac app</button>
+</header>
+<div class="notice hide" id="notice" role="status"></div>
+<div class="main">
+  <div class="stage">
+    <div class="mon" id="mon">
+      <span class="badge" id="badge">Demo signal · load a track to go live</span>
+      <div class="drop">Drop audio, an image, a video or an .lrc file</div>
+    </div>
+    <div class="tp">
+      <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="pico" d="M7 4l14 8-14 8z"/></svg></button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position">
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+  </div>
+  <aside>
+    <div class="tourrow"><span>New here?</span><button class="btn" id="tourBtn2">Take the 1-minute tour</button></div>
+    <details open>
+      <summary>Templates</summary>
+      <div class="body">
+        <div class="chips" id="tpls"></div>
+        <div class="line" style="margin-top:10px"><input type="text" id="tplName" placeholder="Name this setup" aria-label="Template name" style="flex:1"><button class="btn" id="tplSave">Save as template</button></div>
+        <p class="note">A template sets the style, look, effects, MilkDrop, text, call to action and export sizes. Your track, title and lyrics stay put.</p>
+      </div>
+    </details>
+    <details open>
+      <summary>Track</summary>
+      <div class="body">
+        <div class="line"><button class="btn" id="aBtn">Load audio</button><span class="file" id="aName">WAV, MP3, AIFF, FLAC or M4A</span></div>
+        <input type="file" id="aIn" accept="audio/*,.flac,.aiff,.aif" class="hide">
+        <div class="row two"><span>Title</span><input type="text" data-k="title"></div>
+        <div class="row two"><span>Artist</span><input type="text" data-k="artist"></div>
+        <p class="note" id="stInfo"></p>
+      </div>
+    </details>
+    <details open>
+      <summary>Style</summary>
+      <div class="body">
+        <p class="note" style="margin-top:0">The main shape that moves with your track. Tap the ? icons for what each setting does.</p>
+        <div class="styles" id="styles"></div>
+        <p class="note" id="s3note"></p>
+        <div class="row two"><span>Halo colours</span><select data-k="haloColors"><option value="rainbow">Rainbow</option><option value="brand">Your colours</option><option value="mono">White</option></select></div>
+        <label class="row"><span>Halo layers</span><input type="range" data-k="haloLayers" min="2" max="10" step="1"><output></output></label>
+        <label class="row"><span>Dust</span><input type="range" data-k="dust" min="0" max="1" step=".05"><output></output></label>
+        <label class="chk"><input type="checkbox" data-k="showTime">Show time counter</label>
+      </div>
+    </details>
+    <details open>
+      <summary>Look</summary>
+      <div class="body">
+        <div class="chips" id="looks"></div>
+        <div class="colors">
+          <label>Main<input type="color" data-k="c1"></label>
+          <label>Second<input type="color" data-k="c2"></label>
+          <label>Background<input type="color" data-k="bg"></label>
+          <span style="flex:1"></span>
+          <button class="btn" id="saveLook">Save look</button>
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary>Motion</summary>
+      <div class="body">
+        <p class="note" style="margin-top:0">How the visual reacts to the music.</p>
+        <label class="row"><span>Sensitivity</span><input type="range" data-k="sens" min=".4" max="2.5" step=".05"><output></output></label>
+        <label class="row"><span>Sharpness</span><input type="range" data-k="sharp" min="0" max="1" step=".05"><output></output></label>
+        <p class="note" style="margin:-2px 0 6px">Higher sharpness ignores steady bass and shows only the hits, so shapes stay spiky instead of filling in.</p>
+        <label class="row"><span>Smoothing</span><input type="range" data-k="smooth" min="0" max=".95" step=".05"><output></output></label>
+        <label class="row"><span>Detail</span><input type="range" data-k="bars" min="24" max="160" step="8"><output></output></label>
+        <label class="row"><span>Glow</span><input type="range" data-k="glow" min="0" max="1" step=".05"><output></output></label>
+        <label class="row"><span>Beat pulse</span><input type="range" data-k="pulseAmt" min="0" max="1" step=".05"><output></output></label>
+      </div>
+    </details>
+    <details>
+      <summary>MilkDrop <small id="milkCount">Butterchurn presets</small></summary>
+      <div class="body">
+        <label class="chk"><input type="checkbox" data-k="milkOn">Use a MilkDrop preset as the background</label>
+        <p class="note" id="milkNote">Loads about 450 presets the first time you switch it on.</p>
+        <div id="milkUI" class="hide">
+          <div class="chips" id="milkMode" role="radiogroup" aria-label="Preset mode" style="margin:4px 0 6px">
+            <button class="chip" data-m="hold" role="radio">Hold one preset</button>
+            <button class="chip" data-m="shuffle" role="radio">Shuffle through presets</button>
+          </div>
+          <p class="note" id="milkModeNote"></p>
+          <div class="row two" id="milkEveryRow"><span>Change on</span><select id="milkEvery"><option value="drops">Each drop</option><option value="b4">Every 4 bars</option><option value="b8">Every 8 bars</option><option value="b16">Every 16 bars</option><option value="8">Every 8 seconds</option><option value="15">Every 15 seconds</option><option value="30">Every 30 seconds</option></select></div>
+          <div class="line" id="milkReseedRow"><button class="btn" id="milkReseed">Reshuffle</button></div>
+          <input type="search" id="milkSearch" placeholder="Search presets" aria-label="Search presets">
+          <div class="plist" id="milkList" role="listbox"></div>
+          <div class="line"><button class="btn" id="milkPrev">Previous</button><button class="btn" id="milkNext">Next</button><button class="btn" id="milkRand">Random</button></div>
+
+          <label class="row"><span>Blend time</span><input type="range" data-k="milkBlendT" min="0" max="8" step=".5"><output></output></label>
+          <label class="row"><span>Opacity</span><input type="range" data-k="milkOpacity" min=".1" max="1" step=".05"><output></output></label>
+          <div class="row two"><span>Mix</span><select data-k="milkMix"><option value="source-over">Normal</option><option value="screen">Screen</option><option value="lighter">Add</option><option value="multiply">Multiply</option></select></div>
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary>Background</summary>
+      <div class="body">
+        <div class="line"><button class="btn" id="bgBtn">Image or video</button><button class="btn" id="bgCrop">Crop</button><button class="btn" id="bgClr">Clear</button><span class="file" id="bgName">None</span></div>
+        <input type="file" id="bgIn" accept="image/*,video/*" class="hide">
+        <label class="row"><span>Dim</span><input type="range" data-k="bgDim" min="0" max=".9" step=".05"><output></output></label>
+        <label class="row"><span>Blur</span><input type="range" data-k="bgBlur" min="0" max="1" step=".05"><output></output></label>
+        <div class="row two"><span>Mirror</span><select data-k="bgMirror"><option value="off">Off</option><option value="h">Left to right</option><option value="quad">Four ways</option></select></div>
+        <label class="chk"><input type="checkbox" data-k="bgDrift">Slow drift and zoom</label>
+        <div class="line" style="margin-top:12px"><button class="btn" id="lgBtn">Centre logo</button><button class="btn" id="lgCrop">Crop</button><button class="btn" id="lgClr">Clear</button><span class="file" id="lgName">None</span></div>
+        <input type="file" id="lgIn" accept="image/*" class="hide">
+        <div class="row two"><span>Logo shape</span><select data-k="logoMode"><option value="circle">Circle crop</option><option value="free">As is (keeps transparency)</option></select></div>
+      </div>
+    </details>
+    <details>
+      <summary>Green screen overlay</summary>
+      <div class="body">
+        <p class="note" style="margin-top:0">Layer a clip filmed on a green or blue screen, such as a dancer or a spinning record, and remove the backdrop.</p>
+        <div class="line"><button class="btn" id="ovBtn">Image or video</button><button class="btn" id="ovCrop">Crop</button><button class="btn" id="ovClr">Clear</button><span class="file" id="ovName">None</span></div>
+        <input type="file" id="ovIn" accept="image/*,video/*" class="hide">
+        <label class="chk"><input type="checkbox" data-k="ovKey">Remove key colour</label>
+        <div class="row two"><span>Key colour</span><input type="color" data-k="ovKeyC"></div>
+        <label class="row"><span>Threshold</span><input type="range" data-k="ovThr" min="0" max="1" step=".01"><output></output></label>
+        <label class="row"><span>Softness</span><input type="range" data-k="ovSoft" min="0" max="1" step=".01"><output></output></label>
+        <label class="row"><span>Size</span><input type="range" data-k="ovScale" min=".2" max="1.5" step=".05"><output></output></label>
+        <label class="row"><span>Opacity</span><input type="range" data-k="ovOpacity" min="0" max="1" step=".05"><output></output></label>
+        <label class="row"><span>Left / right</span><input type="range" data-k="ovX" min="-.5" max=".5" step=".01"><output></output></label>
+        <label class="row"><span>Up / down</span><input type="range" data-k="ovY" min="-.5" max=".5" step=".01"><output></output></label>
+        <div class="row two"><span>Shows</span><div class="chips" data-timing="ov"><button class="chip" data-v="all">Whole video</button><button class="chip" data-v="range">Set times</button></div></div>
+        <div data-range="ov">
+          <div class="row two"><span>Starts at (s)</span><div class="line" style="margin:0;flex-wrap:nowrap"><input type="number" data-k="ovStart" min="0" step=".1" aria-label="Overlay start time in seconds"><button class="btn" data-here="ov:start">Start here</button></div></div>
+          <div class="row two"><span>Length (s)</span><div class="line" style="margin:0;flex-wrap:nowrap"><input type="number" data-k="ovLen" min="0" step=".1" aria-label="Overlay length in seconds"><button class="btn" data-here="ov:end">End here</button></div></div>
+          <p class="note" style="margin:-2px 0 6px">Track time. Length 0 keeps it on until the end. Scrub to a spot and press Start here or End here.</p>
+          <label class="row"><span>Fade</span><input type="range" data-k="ovFade" min="0" max="2" step=".1"><output></output></label>
+        </div>
+
+        <div class="row two"><span>Layer</span><select data-k="ovLayer"><option value="below">Below the visual</option><option value="above">Above the visual</option></select></div>
+      </div>
+    </details>
+    <details>
+      <summary>Lottie overlay <small>animated stickers</small></summary>
+      <div class="body">
+        <div class="line"><button class="btn" id="lotBtn">Load Lottie .json</button><button class="btn" id="lotClr">Clear</button><span class="file" id="lotName">None</span></div>
+        <input type="file" id="lotIn" accept=".json,application/json" class="hide">
+        <p class="note">Free animations at lottiefiles.com: download as Lottie JSON.</p>
+        <div class="row two"><span>Position</span><select data-k="lotPos"><option value="center">Centre</option><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option><option value="full">Fill the frame</option></select></div>
+        <label class="row"><span>Size</span><input type="range" data-k="lotScale" min=".1" max="1.5" step=".05"><output></output></label>
+        <label class="row"><span>Opacity</span><input type="range" data-k="lotOpacity" min="0" max="1" step=".05"><output></output></label>
+        <label class="row"><span>Speed</span><input type="range" data-k="lotSpeed" min=".25" max="3" step=".05"><output></output></label>
+        <label class="row"><span>Left / right</span><input type="range" data-k="lotX" min="-.5" max=".5" step=".01"><output></output></label>
+        <label class="row"><span>Up / down</span><input type="range" data-k="lotY" min="-.5" max=".5" step=".01"><output></output></label>
+        <label class="chk"><input type="checkbox" data-k="lotBeat">Pulse on the beat</label>
+        <label class="chk"><input type="checkbox" data-k="lotLoop">Loop the animation (off: plays once, then holds the last frame)</label>
+        <div class="row two"><span>Shows</span><div class="chips" data-timing="lot"><button class="chip" data-v="all">Whole video</button><button class="chip" data-v="range">Set times</button></div></div>
+        <div data-range="lot">
+          <div class="row two"><span>Starts at (s)</span><div class="line" style="margin:0;flex-wrap:nowrap"><input type="number" data-k="lotStart" min="0" step=".1" aria-label="Lottie start time in seconds"><button class="btn" data-here="lot:start">Start here</button></div></div>
+          <div class="row two"><span>Length (s)</span><div class="line" style="margin:0;flex-wrap:nowrap"><input type="number" data-k="lotLen" min="0" step=".1" aria-label="Lottie length in seconds"><button class="btn" data-here="lot:end">End here</button></div></div>
+          <p class="note" style="margin:-2px 0 6px">Track time. Length 0 keeps it on until the end. Scrub to a spot and press Start here or End here.</p>
+          <label class="row"><span>Fade</span><input type="range" data-k="lotFade" min="0" max="2" step=".1"><output></output></label>
+        </div>
+
+        <div class="row two"><span>Layer</span><select data-k="lotLayer"><option value="above">Above the visual</option><option value="below">Below the visual</option></select></div>
+      </div>
+    </details>
+    <details>
+      <summary>Text</summary>
+      <div class="body">
+        <label class="chk"><input type="checkbox" data-k="showText">Show title and artist</label>
+        <label class="chk"><input type="checkbox" data-k="upper">Uppercase</label>
+        <label class="chk"><input type="checkbox" data-k="showBar">Progress line</label>
+        <div class="row two"><span>Position</span><select data-k="textPos"><option value="bottom">Bottom</option><option value="top">Top</option><option value="center">Centre</option></select></div>
+        <label class="chk"><input type="checkbox" data-k="title3d">3D title</label>
+        <div class="row two"><span>Title intro</span><select data-k="introText"><option value="none">None</option><option value="fade">Fade in</option><option value="rise">Rise up</option><option value="pop">Pop</option><option value="elastic">Elastic</option><option value="type">Typewriter</option></select></div>
+        <div class="row two"><span>Logo intro</span><select data-k="introLogo"><option value="none">None</option><option value="pop">Pop</option><option value="spin">Spin in</option><option value="elastic">Elastic</option><option value="fade">Fade in</option></select></div>
+        <label class="row"><span>Intro length</span><input type="range" data-k="introDur" min=".3" max="4" step=".1"><output></output></label>
+        <label class="chk"><input type="checkbox" data-k="fadeIn">Fade in from black</label>
+        <label class="row" data-show="fadeIn"><span>Fade in length (s)</span><input type="range" data-k="fadeInLen" min=".2" max="10" step=".1"><output></output></label>
+        <label class="chk"><input type="checkbox" data-k="fadeOut">Fade out to black</label>
+        <label class="row" data-show="fadeOut"><span>Fade out length (s)</span><input type="range" data-k="fadeOutLen" min=".2" max="10" step=".1"><output></output></label>
+        <label class="chk" data-show="fadeIn|fadeOut"><input type="checkbox" data-k="fadeAudio">Fade the sound too (in the export)</label>
+        <div class="line"><button class="btn" id="previewIntro">Preview intro</button></div>
+        <div class="row two"><span>Font</span><select data-k="font"><option>Anton</option><option>Archivo Black</option><option>Bebas Neue</option><option>Poppins</option><option>Space Grotesk</option><option>Syne</option></select></div>
+      </div>
+    </details>
+    <details>
+      <summary>Lyrics <small id="lyCount">none</small></summary>
+      <div class="body">
+        <label class="chk"><input type="checkbox" data-k="lyricsOn">Show lyrics</label>
+        <p class="note">Get the words automatically, then fix any line below; click a time to jump there. If lines are already here, Listen and write re-times them and keeps your words.</p>
+        <div class="line"><button class="btn pri" id="lyListen">Listen and write</button><button class="btn hide" id="lyStop">Stop</button></div>
+                <div class="row two"><span>Language</span><select data-k="lyLang" aria-label="Sung language"><option value="en">English</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="fr">French</option><option value="de">German</option><option value="it">Italian</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option></select></div>
+        <label class="chk"><input type="checkbox" data-k="lyClipOnly">Only the part I'm exporting (faster)</label>
+        <p class="note" id="lyStatus" aria-live="polite"></p>
+        <div class="bar hide" id="lyBar" style="margin:0 0 10px"><i id="lyProg"></i></div>
+        <div id="lyEdit" class="lyedit" aria-label="Timed lyric lines"></div>
+        <div class="line"><button class="btn" id="lyAdd">Add a line at the playhead</button><button class="btn" id="lyClear">Clear lines</button></div>
+        <details class="sub" id="lySub">
+          <summary>Your own lyrics, LRC and tap sync</summary>
+          <p class="note">Paste your lyrics here, one line per row, then press Listen and write: the app times your words to the vocal instead of writing its own.</p>
+        <div class="line"><button class="btn" id="lrcBtn">Load .lrc</button><button class="btn" id="lrcApply">Apply text</button><button class="btn" id="lrcCopy">Copy as LRC</button></div>
+        <input type="file" id="lrcIn" accept=".lrc,.txt,text/plain" class="hide">
+        <textarea id="lrcText" spellcheck="false" placeholder="Paste an LRC file, or plain lyrics one line per row and tap-sync them below."></textarea>
+        <p class="note">Tap sync: paste plain lines, press Start, then press Tap (or the T key) as each line begins.</p>
+        <div class="line"><button class="btn" id="tapStart">Start tap sync</button><button class="btn hide" id="tapStop">Stop</button></div>
+        <button class="btn pri wide tapbig hide" id="tapBtn">Tap</button>
+        </details>
+        <div class="row two"><span>Style</span><select data-k="lyricStyle"><option value="line">Line with next line</option><option value="karaoke">Karaoke highlight</option><option value="single">Single line</option></select></div>
+        <div class="row two"><span>Position</span><select data-k="lyricPos"><option value="center">Centre</option><option value="lower">Lower third</option><option value="top">Top</option></select></div>
+        <label class="row"><span>Size</span><input type="range" data-k="lyricSize" min=".5" max="2" step=".05"><output></output></label>
+      </div>
+    </details>
+    <details>
+      <summary>Call to action <small>presave link</small></summary>
+      <div class="body">
+        <label class="chk"><input type="checkbox" data-k="ctaOn">Show a call to action</label>
+        <div class="row two"><span>Label</span><input type="text" data-k="ctaText"></div>
+        <div class="row two"><span>Link</span><input type="text" data-k="ctaLink" placeholder="droplr.fm/your-release"></div>
+        <div class="row two"><span>Date line</span><input type="text" data-k="ctaDate" placeholder="Out Friday 12 Dec"></div>
+        <label class="chk"><input type="checkbox" data-k="ctaQR">QR code to the link (bottom corner)</label>
+        <div class="row two"><span>When</span><select data-k="ctaWhen"><option value="always">The whole clip</option><option value="end">Last 5 seconds</option></select></div>
+      </div>
+    </details>
+    <details>
+      <summary>Effects <small>shaders, beat-linked</small></summary>
+      <div class="body" id="fxBody">
+        <p class="note" style="margin-top:0">Each slider sets how strong an effect is. Tick beat to make it hit harder on the kick.</p>
+        <div class="line"><button class="btn" id="fxReset">All off</button><button class="btn" id="fxRand">Surprise me</button></div>
+      </div>
+    </details>
+    <details open>
+      <summary>Export</summary>
+      <div class="body">
+        <div class="row two"><span>Size</span><select data-k="size">
+          <optgroup label="Socials">
+            <option value="1080x1920">1080 × 1920 · Reels, TikTok, Shorts</option>
+            <option value="1080x1350">1080 × 1350 · Instagram feed 4:5</option>
+            <option value="1080x1080">1080 × 1080 · Square</option>
+            <option value="1920x1080">1920 × 1080 · YouTube</option>
+            <option value="3840x2160">3840 × 2160 · YouTube 4K</option>
+          </optgroup>
+          <optgroup label="Your own">
+            <option value="custom">Custom size… (venue and LED screens)</option>
+          </optgroup>
+        </select></div>
+        <div id="customSize" class="row two hide"><span>Custom (px)</span><div class="line" style="margin:0;flex-wrap:nowrap;align-items:center;gap:6px"><input type="number" data-k="customW" min="64" max="3840" step="2" aria-label="Custom width in pixels"><span>×</span><input type="number" data-k="customH" min="64" max="3840" step="2" aria-label="Custom height in pixels"></div></div>
+        <div class="row two"><span>Frame rate</span><select data-k="fps"><option value="30">30 fps</option><option value="60">60 fps</option></select></div>
+        <div class="row two"><span>Start at (s)</span><input type="number" data-k="clipStart" min="0" step=".01"></div>
+        <div class="chips" id="drops" style="margin:4px 0 8px"></div>
+        <div class="row two"><span>Length</span><div class="chips" id="lens"></div></div>
+        <p class="note" style="margin-top:10px">Also export in:</p>
+        <div class="batch">
+          <label class="chk"><input type="checkbox" data-batch="1080x1920">9:16 Reels</label>
+          <label class="chk"><input type="checkbox" data-batch="1080x1350">4:5 Feed</label>
+          <label class="chk"><input type="checkbox" data-batch="1080x1080">1:1 Square</label>
+          <label class="chk"><input type="checkbox" data-batch="1920x1080">16:9 YouTube</label>
+          <label class="chk"><input type="checkbox" data-batch="custom">Custom</label>
+        </div>
+        <p class="note" id="sizeNote"></p>
+        <button class="btn pri wide" id="exp" style="margin-top:8px">Export MP4</button>
+        <p class="note plan" id="planLine">Checking your droplr plan…</p>
+        <div class="bar"><i id="prog"></i></div>
+        <div class="status" id="status">Renders frame by frame, faster than real time on most tracks.</div>
+        <div class="result" id="result">
+          <video id="rv" controls playsinline></video>
+          <div id="resList" style="margin-top:8px"></div>
+          <div class="line"><button class="btn hide" id="saveMov">Save to Movies</button></div>
+          <p class="note" id="hapSoon">HAP export for Resolume comes with the desktop app.</p>
+          <label class="chk hide" id="hapOpt"><input type="checkbox" id="optHap">Also make a HAP .mov for Resolume (needs ffmpeg)</label>
+        </div>
+      </div>
+    </details>
+  </aside>
+</div>
+</div>
+<dialog id="cropDlg">
+  <h2>Crop</h2>
+  <p class="note">Drag to move, use the slider to zoom.</p>
+  <canvas id="cropCv" width="480" height="480" style="width:100%;aspect-ratio:1;border-radius:8px;cursor:grab;touch-action:none"></canvas>
+  <div class="chips" id="cropAsp" style="margin:10px 0"></div>
+  <label class="row two"><span>Zoom</span><input type="range" id="cropZoom" min="1" max="5" step=".01" value="1"></label>
+  <div class="line"><button class="btn pri" id="cropOk">Use crop</button><button class="btn" id="cropSkip">Use whole image</button></div>
+</dialog>
+<dialog id="credits">
+  <h2>About Revolt Visualiser</h2>
+  <p class="note">A free tool from <a href="https://droplr.fm" target="_blank" rel="noopener">droplr.fm</a>, the pre-save, smart link and release platform for independent artists and labels.</p>
+  <p class="note">Make audio-reactive videos for releases, socials and venue screens, right in your browser. Your music, images and lyrics never leave your computer: everything renders on your device, and nothing you load is uploaded or saved by droplr.fm. Listen and write runs on your device too, with a speech model served from this site. Keep your own copies of your exports.</p>
+  <p class="note"><a href="https://droplr.fm/legal/visualiser" target="_blank" rel="noopener">Visualiser terms and privacy</a> · <a href="https://droplr.fm/legal/privacy" target="_blank" rel="noopener">droplr.fm privacy policy</a></p>
+  <p class="note"><b style="color:var(--ink)">Coming soon:</b> desktop apps for Mac and Windows, with faster exports, saving straight to your folders and HAP export for Resolume.</p>
+  <h2 style="font-size:16px;margin-top:16px">Credits</h2>
+  <p class="note">Built on these open-source projects, shipped unmodified inside the app. Fonts are served from this site under the SIL Open Font License.</p>
+  <ul>
+    <li><b>Butterchurn</b> and <b>butterchurn-presets</b>, MIT, © 2013–2018 Jordan Berg. MilkDrop presets by their original authors. <a href="https://github.com/jberg/butterchurn">github.com/jberg/butterchurn</a></li>
+    <li><b>three.js</b>, MIT, © 2010–2026 three.js authors. <a href="https://github.com/mrdoob/three.js">github.com/mrdoob/three.js</a></li>
+    <li><b>lottie-web</b>, MIT, © 2015 Bodymovin (Airbnb). <a href="https://github.com/airbnb/lottie-web">github.com/airbnb/lottie-web</a></li>
+    <li><b>qrcode-generator</b>, MIT, © 2009 Kazuhiko Arase. <a href="https://github.com/kazuhikoarase/qrcode-generator">github.com/kazuhikoarase/qrcode-generator</a></li>
+    <li><b>Transformers.js</b>, Apache-2.0, © Hugging Face, and <b>ONNX Runtime Web</b>, MIT, © Microsoft: run the lyric listening on your device. <a href="https://github.com/huggingface/transformers.js">github.com/huggingface/transformers.js</a></li>
+    <li><b>Whisper</b> base speech model, MIT, © 2022 OpenAI, in the ONNX version by the onnx-community. Served from this site. <a href="https://github.com/openai/whisper">github.com/openai/whisper</a></li>
+    <li><b>Mediabunny</b>, MPL-2.0, © Vanilagy and contributors. Unmodified; source at <a href="https://github.com/Vanilagy/mediabunny">github.com/Vanilagy/mediabunny</a></li>
+  </ul>
+  <p class="note">Visual styles, shader effects (including god rays, liquify, luma high-pass and ghost echo), beat and drop detection, lyric sync and timing, cropping and everything else were written for this app. Full licence texts ship in vendor/LICENSES.txt.</p>
+  <button class="btn" id="credClose">Close</button>
+</dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

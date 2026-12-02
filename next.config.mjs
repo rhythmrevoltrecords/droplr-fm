@@ -28,7 +28,8 @@ const nextConfig = {
       "media-src 'self' blob: https:",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
-      "frame-src https://www.youtube-nocookie.com https://w.soundcloud.com https://*.facebook.com",
+      // 'self': the Visualiser tab frames /visualiser (same origin; /visualiser allows only that).
+      "frame-src 'self' https://www.youtube-nocookie.com https://w.soundcloud.com https://*.facebook.com",
       "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
@@ -56,6 +57,33 @@ const nextConfig = {
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
       { source: "/app/manifest.webmanifest", headers: [{ key: "Content-Type", value: "application/manifest+json" }, { key: "Cache-Control", value: "public, max-age=3600" }] },
       // No page can be framed (clickjacking): X-Frame-Options above, frame-ancestors in the policy.
+      //
+      // The visualiser (public/visualiser) is the one exception, and it comes LAST so its values
+      // replace the ones above for these paths. It is a static app that renders entirely in the
+      // browser and needs what no other page does: 'unsafe-eval' (MilkDrop presets compile their
+      // equations with new Function), blob: workers for the
+      // video encoder, and frame-ancestors 'self' so the Visualiser tab can frame it. Nothing on
+      // these paths reads session data except /api/visualiser/entitlement, which is outside them.
+      {
+        source: "/visualiser/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self' data:",
+            "img-src 'self' data: blob:",
+            "media-src 'self' blob:",
+            "connect-src 'self' blob: data:",
+            "worker-src 'self' blob:",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'self'",
+          ].join("; ") },
+        ],
+      },
     ];
   },
   serverExternalPackages: ["@prisma/client", "bcryptjs", "sharp", "@netlify/blobs", "web-push"],

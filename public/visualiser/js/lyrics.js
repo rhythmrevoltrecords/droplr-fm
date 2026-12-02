@@ -1,0 +1,69 @@
+// Timed lyrics: LRC parse/write, tap-to-sync, and drawing.
+export function parseLRC(text){
+  const out = []; let offset = 0;
+  for(const raw of String(text).split(/\r?\n/)){
+    const off = raw.match(/^\[offset:\s*([+-]?\d+)\]/i); if(off){ offset = +off[1]/1000; continue; }
+    const stamps = [...raw.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)];
+    if(!stamps.length) continue;
+    const body = raw.replace(/\[[^\]]*\]/g, '');
+    const wt = [...body.matchAll(/<(\d+):(\d+(?:\.\d+)?)>\s*([^<]*)/g)].map(w => ({t: +w[1]*60 + parseFloat(w[2]) - offset, w: w[3].trim()})).filter(w => w.w);
+    const words = body.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    for(const s of stamps) out.push({t: +s[1]*60 + parseFloat(s[2].replace(':', '.')) - offset, text: words, words: wt.length ? wt : null});
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+export const plainLines = text => String(text).split(/\r?\n/).map(s => s.trim()).filter(s => s && !/^\[[^\]]*\]$/.test(s)).map(s => s.replace(/\[[^\]]*\]/g, '').trim());
+const stamp = t => { t = Math.max(0, t); const m = Math.floor(t/60), s = t - m*60; return `[${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}]`; };
+const wstamp = t => stamp(t).replace('[', '<').replace(']', '>');
+// Word times are kept as enhanced LRC (<mm:ss.xx> word) so karaoke timing survives a save and reload.
+export const toLRC = lines => lines.map(l => stamp(l.t) + (l.words && l.words.length ? l.words.map(w => `${wstamp(w.t)} ${w.w}`).join(' ') : l.text)).join('\n');
+export const fmtT = t => { t = Math.max(0, t); const m = Math.floor(t/60), s = t - m*60; return `${m}:${s.toFixed(2).padStart(5, '0')}`; };
+export function lineAt(lines, t){ let i = -1; for(let k = 0; k < lines.length; k++){ if(lines[k].t <= t) i = k; else break; } return i; }
+
+function wrap(x, text, max){
+  const words = text.split(/\s+/), rows = []; let cur = '';
+  for(const w of words){ const tryS = cur ? cur + ' ' + w : w; if(x.measureText(tryS).width > max && cur){ rows.push(cur); cur = w; } else cur = tryS; }
+  if(cur) rows.push(cur); return rows;
+}
+
+export function drawLyrics(x, W, H, u, t, lines, S, F){
+  if(!S.lyricsOn || !lines.length) return;
+  const i = lineAt(lines, t); if(i < 0) return;
+  const L = lines[i]; if(!L.text) return;
+  const next = lines[i + 1], end = next ? next.t : L.t + 5, age = t - L.t;
+  if(!next && age > 6) return;
+  const wgt = {'Anton': 400, 'Archivo Black': 400, 'Bebas Neue': 400, 'Syne': 800}[S.font] || 700;
+  const fs = u*.06*S.lyricSize, max = W*.84;
+  x.save();
+  x.font = `${wgt} ${fs}px "${S.font}", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const txt = S.upper ? L.text.toUpperCase() : L.text, rows = wrap(x, txt, max);
+  const yc = S.lyricPos === 'lower' ? H*.72 : S.lyricPos === 'top' ? H*.2 : H*.5;
+  const intro = Math.min(1, age/.25), ease = 1 - Math.pow(1 - intro, 3);
+  x.globalAlpha = ease; x.shadowBlur = u*.02; x.shadowColor = 'rgba(0,0,0,.7)';
+  const lh = fs*1.15, y0 = yc - (rows.length - 1)*lh/2 + (1 - ease)*u*.03;
+  if(S.lyricStyle === 'karaoke'){
+    // word timings: from enhanced LRC, else spread across the line by word length
+    const ws = txt.split(/\s+/), span = Math.max(.3, end - L.t)*.92;
+    let times = L.words && L.words.length === ws.length ? L.words.map(w => w.t) : null;
+    if(!times){ const tot = ws.reduce((a, w) => a + w.length + 1, 0); let acc = 0; times = ws.map(w => { const tt = L.t + acc/tot*span; acc += w.length + 1; return tt; }); }
+    const space = x.measureText(' ').width; let wi = 0;
+    rows.forEach((r, k) => {
+      const y = y0 + k*lh, rw = r.split(' '), total = x.measureText(r).width; let px = W/2 - total/2;
+      x.textAlign = 'left';
+      for(const w of rw){
+        const ww = x.measureText(w).width, ts = times[wi], te = wi + 1 < times.length ? times[wi + 1] : L.t + span;
+        const p = Math.max(0, Math.min(1, (t - ts)/Math.max(.05, Math.min(.6, te - ts))));
+        x.fillStyle = 'rgba(255,255,255,.35)'; x.fillText(w, px, y);
+        if(p > 0){ x.save(); x.beginPath(); x.rect(px - 2, y - lh, (ww + 4)*p, lh*2); x.clip(); x.fillStyle = `rgb(${F.C1})`; x.fillText(w, px, y); x.restore(); }
+        px += ww + space; wi++;
+      }
+      x.textAlign = 'center';
+    });
+  } else rows.forEach((r, k) => { x.fillStyle = '#fff'; x.fillText(r, W/2, y0 + k*lh); });
+  if(next && next.text && S.lyricStyle !== 'single'){
+    x.globalAlpha = .45*ease; x.font = `${wgt} ${fs*.55}px "${S.font}", sans-serif`;
+    const n = S.upper ? next.text.toUpperCase() : next.text;
+    x.fillStyle = '#fff'; x.fillText(n.length > 60 ? n.slice(0, 58) + '…' : n, W/2, y0 + rows.length*lh + fs*.15, max);
+  }
+  x.restore();
+}

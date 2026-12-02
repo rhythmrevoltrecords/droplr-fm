@@ -270,7 +270,14 @@ export const LEGAL_DOCS = [
   { slug: "acceptable-use", title: "Acceptable Use Policy", short: "Acceptable use", blurb: "What you can't use droplr.fm for." },
   { slug: "data-processing", title: "Data Processing Terms", short: "Data processing", blurb: "How droplr.fm handles fan data on your behalf." },
   { slug: "copyright", title: "Copyright & Trade Marks", short: "Copyright", blurb: "Who owns what, and how to report infringement." },
+  { slug: "visualiser", title: "Visualiser Terms & Privacy", short: "Visualiser", blurb: "Using the Revolt Visualiser, with or without an account. Your music stays on your computer." },
 ] as const;
+
+/**
+ * Documents with their own date, for a document added or changed without a material change to the
+ * others. The shared LEGAL.version/updated (and the re-accept prompt it drives) is untouched by these.
+ */
+export const LEGAL_DOC_UPDATED: Partial<Record<(typeof LEGAL_DOCS)[number]["slug"], string>> = { visualiser: "2 December 2026", privacy: "2 December 2026" };
 
 export type LegalSlug = (typeof LEGAL_DOCS)[number]["slug"];
 
