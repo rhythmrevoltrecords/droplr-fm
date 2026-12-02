@@ -9,6 +9,15 @@ env.allowLocalModels = false;
 env.allowRemoteModels = true;
 env.remoteHost = new URL('../models/', import.meta.url).href;
 env.remotePathTemplate = '{model}/';
+// Copies that can't host the model files themselves (the studio copy on Claude) use the
+// droplr visualiser's own Netlify site, which allows that with a CORS header.
+const FALLBACK_MODELS = 'https://revolt-visualiser.netlify.app/models/';
+let hostChecked = false;
+async function pickHost(){
+  if(hostChecked) return; hostChecked = true;
+  try { const r = await fetch(env.remoteHost + 'onnx-community/whisper-base_timestamped/config.json', {method: 'HEAD'}); if(r.ok) return; } catch(e){}
+  env.remoteHost = FALLBACK_MODELS;
+}
 env.backends.onnx.wasm.wasmPaths = new URL('../vendor/ort/', import.meta.url).href;
 
 // Files over the hosts' size limits are stored in parts; join them back into one response.
@@ -47,6 +56,7 @@ async function load(model, device){
   const key = model + '|' + device;
   if(pipe && pipeKey === key) return pipe;
   if(pipe){ try{ await pipe.dispose(); }catch(e){} pipe = null; }
+  await pickHost();
   const files = {};
   pipe = await pipeline('automatic-speech-recognition', MODEL, {
     device,
