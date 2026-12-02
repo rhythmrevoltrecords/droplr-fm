@@ -705,6 +705,8 @@ $('scrub').addEventListener('input', () => { scrubbing = true; if(track) $('time
 $('scrub').addEventListener('change', () => { scrubbing = false; if(track) seek($('scrub').value/1000*dur()); });
 // iPhone and iPad: the Files picker greys out anything whose type it can't map from `accept`
 // (.lrc, .json, and some audio). There, let any file be picked and check it after choosing.
+// Old links and bookmarks end in /index.html; show the folder address instead (same page, no reload).
+if(!EMBED && /\/index\.html$/.test(location.pathname)) try { history.replaceState(history.state, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash); } catch(e){}
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if(IOS) for(const id of ['aIn', 'lotIn', 'lrcIn']) $(id).removeAttribute('accept');
 const pick = (btn, input, fn) => { $(btn).onclick = () => $(input).click(); $(input).onchange = e => { const f = e.target.files[0]; if(f) fn(f); e.target.value = ''; }; };
