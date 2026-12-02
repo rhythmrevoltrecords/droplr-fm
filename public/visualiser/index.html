@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="vendor/fonts-more.css">
 <style>
 /* Revolt Visualiser · a droplr.fm tool. Operate surface: restrained, droplr palette, green = action/selection/focus only. */
 :root{color-scheme:dark;
@@ -351,7 +352,7 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         <label class="row" data-show="fadeOut"><span>Fade out length (s)</span><input type="range" data-k="fadeOutLen" min=".2" max="10" step=".1"><output></output></label>
         <label class="chk" data-show="fadeIn|fadeOut"><input type="checkbox" data-k="fadeAudio">Fade the sound too (in the export)</label>
         <div class="line"><button class="btn" id="previewIntro">Preview intro</button></div>
-        <div class="row two"><span>Font</span><select data-k="font"><option>Anton</option><option>Archivo Black</option><option>Bebas Neue</option><option>Poppins</option><option>Space Grotesk</option><option>Syne</option></select></div>
+        <div class="row two"><span>Font</span><select data-k="font" aria-label="Title font"></select></div>
       </div>
     </details>
     <details>
@@ -377,7 +378,9 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         <button class="btn pri wide tapbig hide" id="tapBtn">Hold</button>
         </details>
         <div class="row two"><span>Style</span><select data-k="lyricStyle"><option value="line">Line with next line</option><option value="karaoke">Karaoke highlight</option><option value="single">Single line</option></select></div>
-        <div class="row two"><span>Position</span><select data-k="lyricPos"><option value="center">Centre</option><option value="lower">Lower third</option><option value="top">Top</option></select></div>
+        <div class="row two"><span>Lyric font</span><select data-k="lyricFont" aria-label="Lyric font"></select></div>
+        <label class="row"><span>Up / down</span><input type="range" data-k="lyricY" min="0" max="1" step=".01" aria-label="Lyrics position, top to bottom"><output></output></label>
+        <div class="line" style="margin-top:-4px"><button class="btn" id="lyCentre">Centre in the video</button></div>
         <label class="row"><span>Size</span><input type="range" data-k="lyricSize" min=".5" max="2" step=".05"><output></output></label>
       </div>
     </details>
@@ -459,7 +462,7 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
   <p class="note"><a href="https://droplr.fm/legal/visualiser" target="_blank" rel="noopener">Visualiser terms and privacy</a> · <a href="https://droplr.fm/legal/privacy" target="_blank" rel="noopener">droplr.fm privacy policy</a></p>
   <p class="note"><b style="color:var(--ink)">Coming soon:</b> desktop apps for Mac and Windows, with faster exports, saving straight to your folders and HAP export for Resolume.</p>
   <h2 style="font-size:16px;margin-top:16px">Credits</h2>
-  <p class="note">Built on these open-source projects, shipped unmodified inside the app. Fonts are served from this site under the SIL Open Font License.</p>
+  <p class="note">Built on these open-source projects, shipped unmodified inside the app. Fonts (50 families, from Google Fonts via Fontsource) are served from this site under the SIL Open Font License or, for Permanent Marker, Rock Salt and Syncopate, the Apache License 2.0.</p>
   <ul>
     <li><b>Butterchurn</b> and <b>butterchurn-presets</b>, MIT, © 2013–2018 Jordan Berg. MilkDrop presets by their original authors. <a href="https://github.com/jberg/butterchurn">github.com/jberg/butterchurn</a></li>
     <li><b>three.js</b>, MIT, © 2010–2026 three.js authors. <a href="https://github.com/mrdoob/three.js">github.com/mrdoob/three.js</a></li>

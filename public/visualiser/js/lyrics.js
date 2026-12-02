@@ -1,4 +1,5 @@
 // Timed lyrics: LRC parse/write, tap-to-sync, and drawing.
+import { fw } from './fonts.js';
 export function parseLRC(text){
   const out = []; let offset = 0;
   for(const raw of String(text).split(/\r?\n/)){
@@ -50,12 +51,13 @@ export function drawLyrics(x, W, H, u, t, lines, S, F){
   if(held && t >= L.end + .18) return;
   if(!held && !next && age > 6) return;
   const out = held ? Math.max(0, Math.min(1, (L.end + .18 - t)/.18)) : 1;
-  const wgt = {'Anton': 400, 'Archivo Black': 400, 'Bebas Neue': 400, 'Syne': 800}[S.font] || 700;
+  const font = S.lyricFont || S.font, wgt = fw(font);
   const fs = u*.06*S.lyricSize, max = W*.84;
   x.save();
-  x.font = `${wgt} ${fs}px "${S.font}", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `${wgt} ${fs}px "${font}", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
   const txt = S.upper ? L.text.toUpperCase() : L.text, rows = wrap(x, txt, max);
-  const yc = S.lyricPos === 'lower' ? H*.72 : S.lyricPos === 'top' ? H*.2 : H*.5;
+  // lyricY: 0 = top edge, 0.5 = centre, 1 = bottom edge; kept far enough in that the text fits.
+  const lyH = (rows.length + (S.lyricStyle !== 'single' ? .7 : 0))*fs*1.15, yc = Math.max(lyH/2 + u*.03, Math.min(H - lyH/2 - u*.03, H*(S.lyricY == null ? .5 : +S.lyricY)));
   const intro = Math.min(1, age/.25), ease = 1 - Math.pow(1 - intro, 3);
   x.globalAlpha = ease*out; x.shadowBlur = u*.02; x.shadowColor = 'rgba(0,0,0,.7)';
   const lh = fs*1.15, y0 = yc - (rows.length - 1)*lh/2 + (1 - ease)*u*.03;
@@ -79,7 +81,7 @@ export function drawLyrics(x, W, H, u, t, lines, S, F){
     });
   } else rows.forEach((r, k) => { x.fillStyle = '#fff'; x.fillText(r, W/2, y0 + k*lh); });
   if(next && next.text && S.lyricStyle !== 'single'){
-    x.globalAlpha = .45*ease*out; x.font = `${wgt} ${fs*.55}px "${S.font}", sans-serif`;
+    x.globalAlpha = .45*ease*out; x.font = `${wgt} ${fs*.55}px "${font}", sans-serif`;
     const n = S.upper ? next.text.toUpperCase() : next.text;
     x.fillStyle = '#fff'; x.fillText(n.length > 60 ? n.slice(0, 58) + '…' : n, W/2, y0 + rows.length*lh + fs*.15, max);
   }

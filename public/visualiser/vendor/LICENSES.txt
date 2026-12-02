@@ -339,5 +339,10 @@ OpenAI Whisper, https://github.com/openai/whisper. Copyright (c) 2022 OpenAI. MI
 MIT text above, with that copyright line). ONNX conversion by the onnx-community (Transformers.js), files
 unmodified except that the decoder is stored in two parts and joined on load.
 
+==== More fonts (vendor/fonts-more.css, files via Fontsource, unmodified) ====
+SIL Open Font License 1.1 (same terms as the Fonts section below): Abril Fatface, Alfa Slab One, Audiowide, Bangers, Barlow Condensed, Big Shoulders Display, Black Ops One, Bowlby One, Bungee, Caveat, Climate Crisis, DM Serif Display, Dancing Script, Exo 2, Fredoka, Inter Tight, Kanit, League Gothic, Lilita One, Lobster, Major Mono Display, Michroma, Monoton, Montserrat, Orbitron, Oswald, Pacifico, Playfair Display, Press Start 2P, Righteous, Rubik Glitch, Rubik Mono One, Rubik Wet Paint, Russo One, Shrikhand, Silkscreen, Space Mono, Staatliches, Teko, Unbounded, VT323.
+Apache License 2.0 (full text in the Transformers.js section above): Permanent Marker, Rock Salt, Syncopate.
+Each font's copyright belongs to its designers, as listed on Google Fonts and in the font files.
+
 ==== Fonts ====
 Anton, Archivo Black, Bebas Neue, Inter, Poppins, Space Grotesk and Syne are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Copyright their respective designers. Self-hosted, unmodified, Latin subsets from Google Fonts.

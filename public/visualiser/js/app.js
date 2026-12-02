@@ -11,6 +11,7 @@ import { voiceAudio, transcribe, stopTranscribe, cleanWords, wordsToLines, align
 import { loadMilk, milkReady, milkNames, setMilkPreset, resizeMilk, renderMilk } from './milk.js';
 import { analyseStructure, cutIndex, lastCutTime, hashPick } from './structure.js';
 import qrcode from '../vendor/qrcode.mjs';
+import { fw, fontOptions } from './fonts.js';
 
 const $ = id => document.getElementById(id);
 const EMBED = new URLSearchParams(location.search).has('embed');
@@ -21,7 +22,7 @@ const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:
   bgDim:.55,bgBlur:.3,logoMode:'circle',size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
-  lyricsOn:true,lyricStyle:'line',lyricPos:'center',lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
+  lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
   haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,fadeInLen:.8,fadeOutLen:.8,fadeAudio:true,
   lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',lotX:0,lotY:0,lotTiming:'all',lotStart:0,lotLen:0,lotFade:.3,lotLoop:true,
   ovX:0,ovY:0,ovTiming:'all',ovStart:0,ovLen:0,ovFade:.3,
@@ -48,11 +49,14 @@ const STYLES = [
   ['coin','Coin','<ellipse cx="14" cy="10" rx="6" ry="8"/><path d="M14 2c2 0 3 4 3 8s-1 8-3 8"/>', 1],
   ['none','None','<path d="M6 4l16 12M22 4L6 16"/>']];
 const IS3D = s => s === 'sphere' || s === 'terrain' || s === 'coin';
-const FW = {'Anton':400,'Archivo Black':400,'Bebas Neue':400,'Poppins':700,'Space Grotesk':700,'Syne':800};
+// Font pickers are filled from js/fonts.js before the settings are applied to them.
+document.querySelector('select[data-k=font]').innerHTML = fontOptions();
+document.querySelector('select[data-k=lyricFont]').innerHTML = fontOptions('<option value="">Same as the title font</option>');
 
 const store = {get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }};
 const saved0 = store.get('rv2-state', {});
 const S = Object.assign({}, DEF, saved0, {fx: Object.assign({}, DEF.fx, saved0.fx), fxb: Object.assign({}, DEF.fxb, saved0.fxb)});
+if(S.lyricPos){ if(S.lyricY == null || S.lyricY === .5) S.lyricY = {lower: .72, top: .2}[S.lyricPos] || .5; delete S.lyricPos; }
 // Sizes that were removed from the list (old LED presets) carry on as a custom size.
 const SIZES = ['1080x1920', '1080x1350', '1080x1080', '1920x1080', '3840x2160'];
 if(S.size !== 'custom' && !SIZES.includes(S.size)){ const [w, h] = String(S.size).split('x').map(Number); if(w && h){ S.customW = w; S.customH = h; } S.size = 'custom'; }
@@ -206,7 +210,7 @@ function text(x, W, H, u, t){
   const I = textIntro(t, u); if(I.a === 0) return;
   let T = S.upper ? S.title.toUpperCase() : S.title, A = S.upper ? S.artist.toUpperCase() : S.artist;
   if(I.chars != null){ T = T.slice(0, Math.round(T.length*Math.min(1, I.chars*1.4))); A = I.chars < .7 ? '' : A.slice(0, Math.round(A.length*(I.chars - .7)/.3)); }
-  const wgt = FW[S.font] || 700, max = W*.86;
+  const wgt = fw(S.font), max = W*.86;
   let fs = u*.075; const y = (S.textPos === 'top' ? H*.09 + fs : S.textPos === 'center' ? H*.5 : H*.86) + (I.y || 0);
   x.save(); x.globalAlpha = I.a == null ? 1 : I.a;
   if(I.s){ x.translate(W/2, y - fs*.3); x.scale(I.s, I.s); x.translate(-W/2, -(y - fs*.3)); }
@@ -383,6 +387,7 @@ $('lyEdit').addEventListener('change', e => {
   l.text = text; commitLyrics();
 });
 $('lyClear').onclick = () => { if(!lyrics.length || !confirm('Clear every timed line? Copy them as LRC first if you want to keep them.')) return; lyrics = []; commitLyrics(); lyStatus('Cleared. Listen and write will now write the words fresh.'); };
+$('lyCentre').onclick = () => { S.lyricY = .5; syncInputs(); persist(); };
 $('lyAdd').onclick = () => { const t = cur(); lyrics.push({t, text: 'New line', words: null}); commitLyrics(); const i = lyrics.findIndex(l => l.t === t && l.text === 'New line'); const inp = $('lyEdit').querySelector(`[data-i="${i}"] input`); if(inp){ inp.focus(); inp.select(); } };
 
 // Automatic lyrics
@@ -496,7 +501,7 @@ async function exportVideo(){
   const sizes = [...new Set([S.size, ...S.batch].map(z => capSize(...dims(z)).join('x')))], fps = +S.fps;
   try { await wmImg.decode(); } catch(e){}
   const start = Math.max(0, Math.min(dur() - 1, +S.clipStart || 0)), len = S.clipLen > 0 ? Math.min(S.clipLen, dur() - start) : dur() - start;
-  try { await document.fonts.load(`${FW[S.font] || 700} 80px "${S.font}"`); } catch(e){}
+  try { await Promise.all([S.font, S.lyricFont || S.font].map(f => document.fonts.load(`${fw(f)} 80px "${f}"`))); } catch(e){}
   pause(); EX = {cancel: false}; $('exp').textContent = 'Cancel export'; $('exp').classList.add('cancel'); $('exp').classList.remove('pri'); $('result').style.display = 'none';
   const done = [];
   try {
@@ -609,7 +614,7 @@ function cta(x, W, H, u, t){
     const c = EX ? clip : {start: +S.clipStart || 0, len: S.clipLen > 0 ? S.clipLen : dur() - (+S.clipStart || 0)};
     const fromEnd = (c.start + c.len) - t; if(!track || fromEnd > 5) return; alpha = Math.min(1, (5 - fromEnd)/.4);
   }
-  const wgt = FW[S.font] || 700, fs = u*.05, label = S.ctaText.toUpperCase(), y = S.textPos === 'top' ? H*.8 : H*.08;
+  const wgt = fw(S.font), fs = u*.05, label = S.ctaText.toUpperCase(), y = S.textPos === 'top' ? H*.8 : H*.08;
   x.save(); x.globalAlpha = alpha; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.font = `${wgt} ${fs}px "${S.font}", sans-serif`;
   const hasQR = S.ctaQR && S.ctaLink.replace(/^https?:\/\//, '').length > 10, maxw = hasQR ? W*.52 : W*.8;
@@ -641,7 +646,7 @@ const TEMPLATES = [
   {name: 'YouTube full track', s: {size: '1920x1080', fps: '30', style: 'hills', showText: true, textPos: 'bottom', showBar: true, clipLen: 0, clipStart: 0, milkOn: true, milkCycle: 'b16', milkOpacity: .8, milkMix: 'source-over', ctaOn: false, batch: [], fx: {vig: .35, grain: .08}}},
   {name: 'Minimal line', s: {size: '1920x1080', fps: '30', style: 'line', showText: true, textPos: 'top', showTime: true, milkOn: false, ctaOn: false, clipLen: 0, batch: [], fx: {vig: .4, grain: .08, rays: .3}}},
   {name: 'Album card', s: {size: '1080x1920', fps: '30', style: 'card', showText: false, milkOn: true, milkCycle: 'b16', milkOpacity: .7, milkMix: 'source-over', bgBlur: .6, dust: .3, ctaOn: false, clipLen: 15, batch: ['1080x1350'], fx: {vig: .3}}},
-  {name: 'Lyric video', s: {size: '1080x1920', fps: '30', style: 'wave', showText: true, textPos: 'top', lyricsOn: true, lyricStyle: 'karaoke', lyricPos: 'center', clipLen: 0, milkOn: true, milkCycle: 'b8', milkOpacity: .5, milkMix: 'screen', ctaOn: false, batch: [], fx: {vig: .5, grain: .1}}}];
+  {name: 'Lyric video', s: {size: '1080x1920', fps: '30', style: 'wave', showText: true, textPos: 'top', lyricsOn: true, lyricStyle: 'karaoke', lyricY: .5, clipLen: 0, milkOn: true, milkCycle: 'b8', milkOpacity: .5, milkMix: 'screen', ctaOn: false, batch: [], fx: {vig: .5, grain: .1}}}];
 let userTpl = store.get('rv-templates', []);
 const KEEP = ['title', 'artist', 'lrc', 'milkSeed', 'clipStart', 'ctaLink', 'ctaDate'];
 async function applyTemplate(i){
@@ -700,7 +705,7 @@ document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input',
   const k = el.dataset.k;
   S[k] = el.type === 'checkbox' ? el.checked : (el.type === 'range' || el.type === 'number') ? +el.value : el.value;
   if(k === 'size' || k === 'customW' || k === 'customH'){ const [pw, ph] = previewSize(); setSize(pw, ph); planUI(); }
-  if(k === 'font') document.fonts.load(`${FW[S.font] || 700} 40px "${S.font}"`).catch(() => {});
+  if(k === 'font' || k === 'lyricFont'){ const f = S[k] || S.font; document.fonts.load(`${fw(f)} 40px "${f}"`).catch(() => {}); }
   if(k === 'milkOn' && S.milkOn) startMilk();
   if(k === 'title3d' && S.title3d) loadTitle3d().then(ok => { if(!ok) status("3D titles need WebGL, which isn't available here."); });
   syncInputs(); persist();
@@ -871,7 +876,7 @@ drawLooks(); drawTemplates(-1); showStructure();
 if(IS3D(S.style)) load3d();
 if(S.title3d) loadTitle3d();
 if(S.milkOn) startMilk();
-document.fonts.load(`${FW[S.font] || 700} 40px "${S.font}"`).catch(() => {});
+document.fonts.load(`${fw(S.font)} 40px "${S.font}"`).catch(() => {});
 if(!fx.ok) $('fxBody').insertAdjacentHTML('afterbegin', '<p class="note">Effects need WebGL2, which isn\'t available here.</p>');
 requestAnimationFrame(frame);
 window.__rv = {S, renderAll, exportVideo, syncInputs, applyTemplate: n => applyTemplate(n), get exports(){ return exports_; }, get st(){ return st; }, get milk(){ return milkLoaded; }, persist};
