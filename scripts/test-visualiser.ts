@@ -7,6 +7,7 @@ import { PLAN_LIMITS, type PlanKey } from "../src/lib/plans";
 import { planFeatures } from "../src/lib/plan-copy";
 import { ROADMAP } from "../src/lib/roadmap";
 import { readFileSync } from "node:fs";
+import { RESERVED_SLUGS } from "../src/lib/utils";
 
 let pass = 0, fail = 0;
 const ok = (c: unknown, m: string) => { if (c) pass++; else { fail++; console.error("FAIL", m); } };
@@ -46,6 +47,10 @@ const toml = readFileSync("netlify.toml", "utf8");
 ok(/connect-src 'self' blob: data:;/.test(toml) && !/huggingface|lrclib/.test(toml), "netlify.toml visualiser CSP matches: droplr.fm only");
 const worker = readFileSync("public/visualiser/js/whisper-worker.js", "utf8");
 ok(/env\.remoteHost = new URL\('\.\.\/models\/'/.test(worker), "speech model loads from droplr's own /visualiser/models");
+
+// /visualiser must reach the static app, not the [slug] artist page, and no artist may claim the name.
+ok(/source: "\/visualiser", destination: "\/visualiser\/index\.html"/.test(cfg), "/visualiser redirects to the app");
+ok(RESERVED_SLUGS.has("visualiser") && RESERVED_SLUGS.has("visualizer"), "visualiser is a reserved slug");
 
 console.log(`visualiser: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
