@@ -13,6 +13,7 @@ import { analyseStructure, cutIndex, lastCutTime, hashPick } from './structure.j
 import qrcode from '../vendor/qrcode.mjs';
 import { fw, fontOptions } from './fonts.js';
 import { fontStr, drawStyled } from './textstyle.js';
+import { LYRIC_ANIMS, LYRIC_ANIM_ORDER, LYRIC_LOOKS } from './lyricfx.js';
 
 const $ = id => document.getElementById(id);
 const EMBED = new URLSearchParams(location.search).has('embed');
@@ -23,7 +24,7 @@ const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:
   bgDim:.55,bgBlur:.3,logoMode:'circle',logoPos:'inside',logoX:.5,logoY:.5,logoSize:.2,logoInSize:1,logoOpacity:1,logoBeat:true,logoKey:'off',logoKeyC:'#00ff00',logoThr:.12,logoSoft:.6,size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkFavOnly:false,milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
-  lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricB:false,lyricI:false,lyricU:false,titleB:false,titleI:false,titleU:false,lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
+  lyricsOn:true,lyricStyle:'line',lyricAnim:'fade',lyricExit:'match',lyricAnimSpeed:1,lyricBeat:false,lyricCase:'follow',lyricY:.5,lyricFont:'',lyricB:false,lyricI:false,lyricU:false,titleB:false,titleI:false,titleU:false,lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
   haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,fadeInLen:.8,fadeOutLen:.8,fadeAudio:true,
   lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',lotX:0,lotY:0,lotTiming:'all',lotStart:0,lotLen:0,lotFade:.3,lotLoop:true,
   ovX:0,ovY:0,ovTiming:'all',ovStart:0,ovLen:0,ovFade:.3,
@@ -53,6 +54,8 @@ const IS3D = s => s === 'sphere' || s === 'terrain' || s === 'coin';
 // Font pickers are filled from js/fonts.js before the settings are applied to them.
 document.querySelector('select[data-k=font]').innerHTML = fontOptions();
 document.querySelector('select[data-k=lyricFont]').innerHTML = fontOptions('<option value="">Same as the title font</option>');
+document.querySelector('select[data-k=lyricAnim]').innerHTML = LYRIC_ANIM_ORDER.map(k => `<option value="${k}">${LYRIC_ANIMS[k].name}</option>`).join('');
+$('lyLooks').innerHTML = LYRIC_LOOKS.map((L, i) => `<button class="chip" data-look="${i}" style="font-family:'${L.s.lyricFont}'">${L.name}</button>`).join('');
 
 const store = {get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }};
 const saved0 = store.get('rv2-state', {});
@@ -470,6 +473,12 @@ $('lyEdit').addEventListener('change', e => {
 });
 $('lyClear').onclick = () => { if(!lyrics.length || !confirm('Clear every timed line? Copy them as LRC first if you want to keep them.')) return; lyrics = []; commitLyrics(); lyStatus('Cleared. Listen and write will now write the words fresh.'); };
 document.querySelectorAll('[data-tk]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.tk; S[k] = !S[k]; syncInputs(); persist(); }));
+// A look sets the lyric font, animation and layout together, and turns lyrics on; nothing else changes.
+$('lyLooks').addEventListener('click', e => {
+  const b = e.target.closest('[data-look]'); if(!b) return; const L = LYRIC_LOOKS[+b.dataset.look];
+  Object.assign(S, L.s, {lyricsOn: true}); document.fonts.load(`${fw(L.s.lyricFont)} 40px "${L.s.lyricFont}"`).catch(() => {});
+  syncInputs(); persist(); status(`Lyric look: ${L.name}.`);
+});
 $('lyCentre').onclick = () => { S.lyricY = .5; syncInputs(); persist(); };
 $('lyAdd').onclick = () => { const t = cur(); lyrics.push({t, text: 'New line', words: null}); commitLyrics(); const i = lyrics.findIndex(l => l.t === t && l.text === 'New line'); const inp = $('lyEdit').querySelector(`[data-i="${i}"] input`); if(inp){ inp.focus(); inp.select(); } };
 
