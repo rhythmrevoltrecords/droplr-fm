@@ -312,7 +312,13 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         <div class="row two"><span>Shape</span><select data-k="logoMode"><option value="circle">Circle crop</option><option value="free">As is (keeps transparency)</option></select></div>
         <label class="row"><span>Opacity</span><input type="range" data-k="logoOpacity" min="0" max="1" step=".05"><output></output></label>
         <label class="chk" data-when="logoPos!=inside"><input type="checkbox" data-k="logoBeat">Pulse on the beat</label>
-        <p class="note">Videos loop with the track. For a see-through logo use a PNG, or a WebM with transparency (Chrome) or a transparent HEVC .mov (Safari).</p>
+        <div class="row two"><span>Remove background</span><select data-k="logoKey" aria-label="Remove the logo's background">
+          <option value="off">Off</option><option value="black">Black</option><option value="white">White</option><option value="colour">A colour (green screen)</option>
+        </select></div>
+        <div class="row two" data-when="logoKey=colour"><span>Colour to remove</span><input type="color" data-k="logoKeyC" aria-label="Colour to remove"></div>
+        <label class="row" data-when="logoKey!=off"><span>Strength</span><input type="range" data-k="logoThr" min="0" max="1" step=".01"><output></output></label>
+        <label class="row" data-when="logoKey!=off"><span>Edge softness</span><input type="range" data-k="logoSoft" min="0" max="1" step=".01"><output></output></label>
+        <p class="note">Videos loop with the track. Already see-through files (PNG, WebM with transparency in Chrome, transparent HEVC .mov in Safari) need no removal. Remove background works best on a flat, solid colour.</p>
       </div>
     </details>
     <details>

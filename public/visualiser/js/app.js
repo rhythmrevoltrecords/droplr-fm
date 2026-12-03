@@ -20,7 +20,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 const FXLIST = [['shake','Camera shake',1],['zoom','Zoom blur',1],['dblur','Motion blur',0],['fish','Fisheye',0],['glitch','Glitch',1],['rgb','RGB split',1],['vhs','VHS',0],['trails','Trails',0],['grain','Film grain',0],['sharp','Sharpen',0],['vig','Vignette',0],['mono','Black & white',0],['flash','Drop flash',0],['rays','God rays',1],['liquify','Liquify',0],['hipass','Luma high-pass',0],['ghost','Ghost echo',0]];
 const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:.6,smooth:.8,bars:96,glow:.5,pulseAmt:.5,
   title:'Mess It Up',artist:'Ototo',showText:true,upper:true,showBar:false,textPos:'bottom',font:'Anton',
-  bgDim:.55,bgBlur:.3,logoMode:'circle',logoPos:'inside',logoX:.5,logoY:.5,logoSize:.2,logoOpacity:1,logoBeat:true,size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
+  bgDim:.55,bgBlur:.3,logoMode:'circle',logoPos:'inside',logoX:.5,logoY:.5,logoSize:.2,logoOpacity:1,logoBeat:true,logoKey:'off',logoKeyC:'#00ff00',logoThr:.12,logoSoft:.6,size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkFavOnly:false,milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
   lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricB:false,lyricI:false,lyricU:false,titleB:false,titleI:false,titleU:false,lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
@@ -125,6 +125,14 @@ function updateLogoVideo(){
   if(logoCv.width !== w || logoCv.height !== h){ logoCv.width = w; logoCv.height = h; }
   const c = logoCv.getContext('2d'); c.clearRect(0, 0, w, h); c.drawImage(logoVid, 0, 0, w, h);
 }
+// Remove a logo's solid background (black, white or a picked colour) with its own keyer, so it can
+// run in the same frame as the green-screen overlay's.
+const LOGO_KEY = {colour: 1, black: 2, white: 3};
+function keyedLogo(){
+  const L = media.logo; if(!L || S.logoKey === 'off' || !logoKeyer.ok) return L;
+  const w = L.naturalWidth || L.width, h = L.naturalHeight || L.height; if(!w || !h) return L;
+  return logoKeyer.run(L, w, h, hex(S.logoKeyC), S.logoThr, S.logoSoft, LOGO_KEY[S.logoKey] || 0);
+}
 function dropLogoVideo(){ if(logoVid){ logoVid.pause(); logoVid.removeAttribute('src'); logoVid = null; } }
 function loadMedia(file, slot, nameEl){
   const url = URL.createObjectURL(file);
@@ -154,7 +162,7 @@ async function seekVideos(t){
 
 /* ---------- render pipeline ---------- */
 const comp = document.createElement('canvas'), cx2 = comp.getContext('2d');
-const fx = new FX(), keyer = new Keyer();
+const fx = new FX(), keyer = new Keyer(), logoKeyer = new Keyer();
 const out = document.createElement('canvas'), ox = out.getContext('2d');
 $('mon').prepend(out);
 const bandAvg = new Map();
@@ -344,9 +352,10 @@ function renderAll(t, dt, exporting){
     return out;
   };
   updateLogoVideo();
+  const logoImg = keyedLogo();
   // The logo sits in the visualiser's centre unless it's been placed somewhere on the video; the album
   // card style always uses it as the artwork.
-  const F = {S, C1, C2, an, bass, pulse, dt, dur: dur(), intro: logoIntro(t), logo: S.logoPos === 'inside' ? media.logo : null, art: media.logo, bands: n => { if(!cache.has(n)) cache.set(n, shaped(n)); return cache.get(n); }};
+  const F = {S, C1, C2, an, bass, pulse, dt, dur: dur(), intro: logoIntro(t), logo: S.logoPos === 'inside' ? logoImg : null, art: logoImg, bands: n => { if(!cache.has(n)) cache.set(n, shaped(n)); return cache.get(n); }};
   const cy = !S.showText || S.textPos === 'center' ? H*.5 : S.textPos === 'bottom' ? H*.44 : H*.56;
   background(x, W, H, u);
   if(S.milkOn && milkReady()){
@@ -364,7 +373,7 @@ function renderAll(t, dt, exporting){
     else DRAW2D[S.style](x, W, H, u, cy, F);
     x.restore();
   }
-  placedLogo(x, W, H, u, F);
+  placedLogo(x, W, H, u, F, logoImg);
   if(S.ovLayer === 'above') overlay(x, W, H, t);
   if(S.lotLayer === 'above') lottieLayer(x, W, H, u, t);
   text(x, W, H, u, t);
@@ -379,8 +388,8 @@ function renderAll(t, dt, exporting){
 }
 // A logo placed on the video itself: a corner, an edge, the centre, or anywhere (Custom).
 const LOGO_SPOTS = {center: [.5, .5], tl: [0, 0], tc: [.5, 0], tr: [1, 0], ml: [0, .5], mr: [1, .5], bl: [0, 1], bc: [.5, 1], br: [1, 1]};
-function placedLogo(x, W, H, u, F){
-  const L = media.logo; if(!L || S.logoPos === 'inside' || S.logoOpacity <= 0) return;
+function placedLogo(x, W, H, u, F, L){
+  if(!L || S.logoPos === 'inside' || S.logoOpacity <= 0) return;
   const lw = L.naturalWidth || L.width, lh = L.naturalHeight || L.height; if(!lw || !lh) return;
   const I = F.intro || {s: 1, r: 0, a: 1}, circle = S.logoMode !== 'free';
   const box = u*S.logoSize*(S.logoBeat ? 1 + pulse*.1*S.pulseAmt : 1);
