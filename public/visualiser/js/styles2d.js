@@ -43,7 +43,8 @@ export function timeLabel(x, W, H, u, t, F){
 }
 
 export function core(x, cx, cy, r, u, F){
-  const {S, C1, C2, logo, pulse} = F, rr = r*(1 + pulse*.12*S.pulseAmt), I = F.intro || {s: 1, r: 0, a: 1};
+  // logoInSize scales a logo in the visualiser's centre (1 = fills the space the style leaves for it).
+  const {S, C1, C2, logo, pulse} = F, rr = r*(logo ? +S.logoInSize || 1 : 1)*(1 + pulse*.12*S.pulseAmt), I = F.intro || {s: 1, r: 0, a: 1};
   if(I.a <= 0) return;
   x.save(); x.shadowBlur = 0;
   x.globalAlpha *= I.a*(logo && S.logoOpacity != null ? S.logoOpacity : 1); x.translate(cx, cy); x.rotate(I.r); x.scale(I.s, I.s); x.translate(-cx, -cy);

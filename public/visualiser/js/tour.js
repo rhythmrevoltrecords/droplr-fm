@@ -55,6 +55,7 @@ const HELP = {
   titleB: 'Bold, italic and underline for the title. They work with every font: bold thickens the letters even on fonts that are already heavy, and italic slants fonts that have no italic of their own.',
   lyricB: 'Bold, italic and underline for the lyrics, with any font.',
   logoPos: 'Where the logo goes. Inside the visualiser puts it in the middle of the circle or bars. The other choices put it on the video itself: a corner, an edge, the centre, or Anywhere with your own position.',
+  logoInSize: 'How big the logo is inside the visualiser. 1 fills the space the style leaves for it; lower shrinks it, higher lets it grow over the visuals.',
   logoSize: 'How big a placed logo is, compared with the short side of the video.',
   logoOpacity: 'See-through amount for the logo. Lower is more see-through.',
   logoKey: 'Makes a solid background behind the logo see-through. Black suits glowing logos on black (glows fade out smoothly), White suits logos on white, and A colour removes a green screen or any flat colour you pick.',
