@@ -12,6 +12,7 @@ import { loadMilk, milkReady, milkNames, setMilkPreset, resizeMilk, renderMilk }
 import { analyseStructure, cutIndex, lastCutTime, hashPick } from './structure.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { fw, fontOptions } from './fonts.js';
+import { fontStr, drawStyled } from './textstyle.js';
 
 const $ = id => document.getElementById(id);
 const EMBED = new URLSearchParams(location.search).has('embed');
@@ -22,7 +23,7 @@ const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:
   bgDim:.55,bgBlur:.3,logoMode:'circle',size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkFavOnly:false,milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
-  lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
+  lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricB:false,lyricI:false,lyricU:false,titleB:false,titleI:false,titleU:false,lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
   haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,fadeInLen:.8,fadeOutLen:.8,fadeAudio:true,
   lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',lotX:0,lotY:0,lotTiming:'all',lotStart:0,lotLen:0,lotFade:.3,lotLoop:true,
   ovX:0,ovY:0,ovTiming:'all',ovStart:0,ovLen:0,ovFade:.3,
@@ -215,11 +216,13 @@ function text(x, W, H, u, t){
   x.save(); x.globalAlpha = I.a == null ? 1 : I.a;
   if(I.s){ x.translate(W/2, y - fs*.3); x.scale(I.s, I.s); x.translate(-W/2, -(y - fs*.3)); }
   x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.shadowBlur = u*.02; x.shadowColor = 'rgba(0,0,0,.6)';
-  x.font = `${wgt} ${fs}px "${S.font}", sans-serif`; const tw = x.measureText(T).width; if(tw > max){ fs *= max/tw; x.font = `${wgt} ${fs}px "${S.font}", sans-serif`; }
+  const ts = {b: S.titleB, i: S.titleI, u: S.titleU};
+  x.font = fontStr(S.font, fs, ts); const tw = x.measureText(T).width; if(tw > max){ fs *= max/tw; x.font = fontStr(S.font, fs, ts); }
   const t3 = S.title3d && title3dReady() && T ? renderTitle3d(S.upper ? S.title.toUpperCase() : S.title, S.font, wgt, C1, W, H, y - fs*.35, Math.min(max, x.measureText(T).width*1.05), t, pulse*S.pulseAmt, {s: I.s || 1, a: I.a == null ? 1 : I.a, y: 0}) : null;
-  if(t3){ x.shadowBlur = 0; x.drawImage(t3, 0, 0, W, H); } else { x.fillStyle = '#fff'; x.fillText(T, W/2, y); }
-  let as = u*.04; x.font = `${wgt} ${as}px "${S.font}", sans-serif`; const aw = x.measureText(A).width; if(aw > max){ as *= max/aw; x.font = `${wgt} ${as}px "${S.font}", sans-serif`; }
-  x.shadowBlur = u*.02; x.fillStyle = rgba(mix(C2, [255,255,255], .3), .9); x.fillText(A, W/2, y + as*1.5 + (t3 ? fs*.15 : 0)); x.restore();
+  if(t3){ x.shadowBlur = 0; x.drawImage(t3, 0, 0, W, H); } else { x.fillStyle = '#fff'; drawStyled(x, T, W/2, y, fs, ts); }
+  const as0 = {b: ts.b, i: ts.i};
+  let as = u*.04; x.font = fontStr(S.font, as, as0); const aw = x.measureText(A).width; if(aw > max){ as *= max/aw; x.font = fontStr(S.font, as, as0); }
+  x.shadowBlur = u*.02; x.fillStyle = rgba(mix(C2, [255,255,255], .3), .9); drawStyled(x, A, W/2, y + as*1.5 + (t3 ? fs*.15 : 0) + (ts.u ? fs*.12 : 0), as, as0); x.restore();
 }
 function lottieLayer(x, W, H, u, t){
   if(!lot || S.lotOpacity <= 0) return;
@@ -398,6 +401,7 @@ $('lyEdit').addEventListener('change', e => {
   l.text = text; commitLyrics();
 });
 $('lyClear').onclick = () => { if(!lyrics.length || !confirm('Clear every timed line? Copy them as LRC first if you want to keep them.')) return; lyrics = []; commitLyrics(); lyStatus('Cleared. Listen and write will now write the words fresh.'); };
+document.querySelectorAll('[data-tk]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.tk; S[k] = !S[k]; syncInputs(); persist(); }));
 $('lyCentre').onclick = () => { S.lyricY = .5; syncInputs(); persist(); };
 $('lyAdd').onclick = () => { const t = cur(); lyrics.push({t, text: 'New line', words: null}); commitLyrics(); const i = lyrics.findIndex(l => l.t === t && l.text === 'New line'); const inp = $('lyEdit').querySelector(`[data-i="${i}"] input`); if(inp){ inp.focus(); inp.select(); } };
 
@@ -692,6 +696,7 @@ function syncInputs(){
   document.querySelectorAll('[data-fx]').forEach(el => { const k = el.dataset.fx; el.value = S.fx[k]; el.parentElement.querySelector('output').textContent = S.fx[k] ? (+S.fx[k]).toFixed(2) : 'off'; });
   document.querySelectorAll('[data-fxb]').forEach(el => { el.checked = !!S.fxb[el.dataset.fxb]; });
   document.querySelectorAll('#styles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.style));
+  document.querySelectorAll('[data-tk]').forEach(b => b.setAttribute('aria-pressed', !!S[b.dataset.tk]));
   document.querySelectorAll('[data-show]').forEach(el => el.classList.toggle('hide', !el.dataset.show.split('|').some(k => S[k])));
   document.querySelectorAll('[data-timing]').forEach(g => { const p = g.dataset.timing, r = S[p + 'Timing'] === 'range';
     g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S[p + 'Timing']));

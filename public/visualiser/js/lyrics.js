@@ -1,5 +1,6 @@
 // Timed lyrics: LRC parse/write, tap-to-sync, and drawing.
 import { fw } from './fonts.js';
+import { fontStr, drawStyled } from './textstyle.js';
 // Enhanced-LRC word stamps, e.g. <01:02.34>. Only these are removed from lyric text: anything else
 // in angle brackets is the user's own words and is kept (text only ever reaches the canvas or
 // escaped attributes, never innerHTML).
@@ -55,10 +56,11 @@ export function drawLyrics(x, W, H, u, t, lines, S, F){
   if(held && t >= L.end + .18) return;
   if(!held && !next && age > 6) return;
   const out = held ? Math.max(0, Math.min(1, (L.end + .18 - t)/.18)) : 1;
-  const font = S.lyricFont || S.font, wgt = fw(font);
+  const font = S.lyricFont || S.font;
   const fs = u*.06*S.lyricSize, max = W*.84;
   x.save();
-  x.font = `${wgt} ${fs}px "${font}", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const st = {b: S.lyricB, i: S.lyricI, u: S.lyricU};
+  x.font = fontStr(font, fs, st); x.textAlign = 'center'; x.textBaseline = 'middle';
   const txt = S.upper ? L.text.toUpperCase() : L.text, rows = wrap(x, txt, max);
   // lyricY: 0 = top edge, 0.5 = centre, 1 = bottom edge; kept far enough in that the text fits.
   const lyH = (rows.length + (S.lyricStyle !== 'single' ? .7 : 0))*fs*1.15, yc = Math.max(lyH/2 + u*.03, Math.min(H - lyH/2 - u*.03, H*(S.lyricY == null ? .5 : +S.lyricY)));
@@ -77,17 +79,20 @@ export function drawLyrics(x, W, H, u, t, lines, S, F){
       for(const w of rw){
         const ww = x.measureText(w).width, ts = times[wi], te = wi + 1 < times.length ? times[wi + 1] : L.t + span;
         const p = Math.max(0, Math.min(1, (t - ts)/Math.max(.05, Math.min(.6, te - ts))));
-        x.fillStyle = 'rgba(255,255,255,.35)'; x.fillText(w, px, y);
-        if(p > 0){ x.save(); x.beginPath(); x.rect(px - 2, y - lh, (ww + 4)*p, lh*2); x.clip(); x.fillStyle = `rgb(${F.C1})`; x.fillText(w, px, y); x.restore(); }
+        const wst = {b: st.b, i: st.i};
+        x.fillStyle = 'rgba(255,255,255,.35)'; drawStyled(x, w, px, y, fs, wst);
+        if(p > 0){ x.save(); x.beginPath(); x.rect(px - 2, y - lh, (ww + 4)*p, lh*2); x.clip(); x.fillStyle = `rgb(${F.C1})`; drawStyled(x, w, px, y, fs, wst); x.restore(); }
         px += ww + space; wi++;
       }
       x.textAlign = 'center';
+      // one underline under the whole row, not a broken one per word
+      if(st.u){ x.save(); x.fillStyle = 'rgba(255,255,255,.85)'; x.shadowBlur = 0; x.fillRect(W/2 - total/2, y + fs*.46, total, Math.max(1, fs*.06)); x.restore(); }
     });
-  } else rows.forEach((r, k) => { x.fillStyle = '#fff'; x.fillText(r, W/2, y0 + k*lh); });
+  } else rows.forEach((r, k) => { x.fillStyle = '#fff'; drawStyled(x, r, W/2, y0 + k*lh, fs, st); });
   if(next && next.text && S.lyricStyle !== 'single'){
-    x.globalAlpha = .45*ease*out; x.font = `${wgt} ${fs*.55}px "${font}", sans-serif`;
+    x.globalAlpha = .45*ease*out; x.font = fontStr(font, fs*.55, st);
     const n = S.upper ? next.text.toUpperCase() : next.text;
-    x.fillStyle = '#fff'; x.fillText(n.length > 60 ? n.slice(0, 58) + '…' : n, W/2, y0 + rows.length*lh + fs*.15, max);
+    x.fillStyle = '#fff'; drawStyled(x, n.length > 60 ? n.slice(0, 58) + '…' : n, W/2, y0 + rows.length*lh + fs*.15, fs*.55, st, max);
   }
   x.restore();
 }

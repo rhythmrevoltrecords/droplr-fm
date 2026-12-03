@@ -51,6 +51,8 @@ const HELP = {
   lyricFont: 'The font for the lyrics only. Leave it on Same as the title font to match the title.',
   lyricY: 'Moves the lyrics up and down: left is the top of the video, the middle is centre, right is the bottom. Centre in the video puts it back in the middle.',
   milkFavOnly: 'In Shuffle, change only between your starred presets. Star them in the list, or with Favourite this while one is playing. Needs at least two favourites; otherwise it uses all of them.',
+  titleB: 'Bold, italic and underline for the title. They work with every font: bold thickens the letters even on fonts that are already heavy, and italic slants fonts that have no italic of their own.',
+  lyricB: 'Bold, italic and underline for the lyrics, with any font.',
   fadeInLen: 'How long the fade in from black lasts, from the start of the clip.',
   fadeOutLen: 'How long the fade out to black lasts, ending at the end of the clip.',
   fadeAudio: 'Fades the sound in the exported video over the same lengths. The preview stays at full volume.',
@@ -102,7 +104,7 @@ export function initHelp(){
   const pop = document.createElement('div'); pop.className = 'hpop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true; document.body.append(pop);
   let openFor = null;
   for(const [k, text] of Object.entries(HELP)){
-    const input = document.querySelector(`[data-k="${k}"]`); if(!input) continue;
+    const input = document.querySelector(`[data-k="${k}"]`) || document.querySelector(`[data-tk="${k}"]`); if(!input) continue;
     const row = input.closest('.row') || input.closest('label'); const lab = row && row.querySelector('span'); if(!lab) continue;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'hbtn'; b.setAttribute('aria-label', `What is ${lab.textContent}?`);
     b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.4M8 11.4v.1"/></svg>';
