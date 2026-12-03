@@ -277,7 +277,7 @@ export const LEGAL_DOCS = [
  * Documents with their own date, for a document added or changed without a material change to the
  * others. The shared LEGAL.version/updated (and the re-accept prompt it drives) is untouched by these.
  */
-export const LEGAL_DOC_UPDATED: Partial<Record<(typeof LEGAL_DOCS)[number]["slug"], string>> = { visualiser: "2 December 2026", privacy: "2 December 2026" };
+export const LEGAL_DOC_UPDATED: Partial<Record<(typeof LEGAL_DOCS)[number]["slug"], string>> = { visualiser: "3 December 2026", privacy: "3 December 2026" };
 
 export type LegalSlug = (typeof LEGAL_DOCS)[number]["slug"];
 

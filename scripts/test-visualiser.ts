@@ -8,6 +8,8 @@ import { planFeatures } from "../src/lib/plan-copy";
 import { ROADMAP } from "../src/lib/roadmap";
 import { readFileSync } from "node:fs";
 import { RESERVED_SLUGS } from "../src/lib/utils";
+import { normaliseFavs, MAX_FAVS, MAX_NAME } from "../src/lib/visualiser-favs";
+import { crossOriginWrite } from "../src/lib/origin-check";
 
 let pass = 0, fail = 0;
 const ok = (c: unknown, m: string) => { if (c) pass++; else { fail++; console.error("FAIL", m); } };
@@ -55,6 +57,18 @@ for (const f of ["src/components/marketing/site-chrome.tsx", "src/app/sitemap.xm
   ok(!readFileSync(f, "utf8").includes("visualiser/index.html"), `${f} links to /visualiser/, not index.html`);
 ok(!/<Link[^>]*href="\/visualiser/.test(readFileSync("src/app/legal/visualiser/page.tsx", "utf8")), "the app is linked with <a>, not next/link (client routing would hit [slug])");
 ok(RESERVED_SLUGS.has("visualiser") && RESERVED_SLUGS.has("visualizer"), "visualiser is a reserved slug");
+
+// Favourite presets synced to the account: the clean-up rules, and that the route is origin-checked.
+const nf = normaliseFavs(["  A  ", "A", "", "B\u0000", "x".repeat(MAX_NAME + 1), "C"]);
+ok(JSON.stringify(nf) === JSON.stringify(["A", "B", "C"]), `favourites are trimmed, de-duplicated and cleaned (${JSON.stringify(nf)})`);
+ok(normaliseFavs(Array.from({ length: MAX_FAVS + 50 }, (_, i) => `p${i}`)).length === MAX_FAVS, "favourites are capped");
+ok(normaliseFavs([]).length === 0, "no favourites stays empty");
+ok(crossOriginWrite("PUT", "/api/visualiser/favourites", "https://evil.example", "droplr.fm"), "a cross-site write to the favourites is refused");
+ok(!crossOriginWrite("PUT", "/api/visualiser/favourites", "https://droplr.fm", "droplr.fm"), "the visualiser's own writes are allowed");
+const favRoute = readFileSync("src/app/api/visualiser/favourites/route.ts", "utf8");
+ok(/where: \{ id: user\.id \}/.test(favRoute) && !/params|searchParams|userId/.test(favRoute.replace(/\/\*[\s\S]*?\*\//g, "")), "favourites are keyed by the session's own user, never an id from the request");
+const appJs = readFileSync("public/visualiser/js/app.js", "utf8");
+ok(/rv-milk-favs-merged/.test(appJs) && /keepalive: true/.test(appJs), "the app merges once, then treats the account as the source, and flushes on close");
 
 console.log(`visualiser: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
