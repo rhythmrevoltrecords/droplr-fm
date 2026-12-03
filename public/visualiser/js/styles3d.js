@@ -65,11 +65,15 @@ function build(style){
   }
 }
 
-function faceTexture(F){
-  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+let faceSize = null;
+function paintFace(c, F){
+  const x = c.getContext('2d');
   x.fillStyle = F.S.bg; x.fillRect(0, 0, 512, 512);
-  if(F.logo){ const s = Math.max(512/F.logo.width, 512/F.logo.height); x.drawImage(F.logo, 256 - F.logo.width*s/2, 256 - F.logo.height*s/2, F.logo.width*s, F.logo.height*s); }
+  if(F.logo){ const L = F.logo, s = Math.max(512/L.width, 512/L.height)*(+F.S.logoInSize || 1); x.drawImage(L, 256 - L.width*s/2, 256 - L.height*s/2, L.width*s, L.height*s); }
   else { x.fillStyle = `rgb(${F.C1})`; x.font = `800 120px "${F.S.font}", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((F.S.artist || '♪').slice(0, 8).toUpperCase(), 256, 256, 460); }
+}
+function faceTexture(F){
+  const c = document.createElement('canvas'); c.width = c.height = 512; paintFace(c, F);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.center.set(.5, .5); t.rotation = Math.PI/2; return t;
 }
 
@@ -118,9 +122,13 @@ export function render3d(style, W, H, cy, F){
     cam.position.set(Math.sin(rot*.3)*.4, 1.3 + pulse*.1*S.pulseAmt, 3); cam.lookAt(0, .2 - shiftY, -4);
   } else if(style === 'coin'){
     fit(W, H, 1.9);
-    if(logoRef !== (F.logo || F.S.artist + F.S.font + F.S.c1 + F.S.bg)){
-      logoRef = F.logo || F.S.artist + F.S.font + F.S.c1 + F.S.bg;
+    const key = F.logo || F.S.artist + F.S.font + F.S.c1 + F.S.bg;
+    if(logoRef !== key || faceSize !== F.S.logoInSize){
+      logoRef = key; faceSize = F.S.logoInSize;
       if(logoTex) logoTex.dispose(); logoTex = faceTexture(F); obj.faceMat.map = logoTex; obj.faceMat.needsUpdate = true;
+    } else if(F.logo && F.logo.tagName === 'CANVAS'){
+      // A video logo, or one with its background removed, changes every frame: repaint the face.
+      paintFace(logoTex.image, F); logoTex.needsUpdate = true;
     }
     obj.coin.material[0].color.copy(c1);
     const s = .62*(1 + pulse*.12*S.pulseAmt); obj.group.scale.setScalar(s);

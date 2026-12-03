@@ -20,7 +20,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 const FXLIST = [['shake','Camera shake',1],['zoom','Zoom blur',1],['dblur','Motion blur',0],['fish','Fisheye',0],['glitch','Glitch',1],['rgb','RGB split',1],['vhs','VHS',0],['trails','Trails',0],['grain','Film grain',0],['sharp','Sharpen',0],['vig','Vignette',0],['mono','Black & white',0],['flash','Drop flash',0],['rays','God rays',1],['liquify','Liquify',0],['hipass','Luma high-pass',0],['ghost','Ghost echo',0]];
 const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:.6,smooth:.8,bars:96,glow:.5,pulseAmt:.5,
   title:'Mess It Up',artist:'Ototo',showText:true,upper:true,showBar:false,textPos:'bottom',font:'Anton',
-  bgDim:.55,bgBlur:.3,logoMode:'circle',logoPos:'inside',logoX:.5,logoY:.5,logoSize:.2,logoOpacity:1,logoBeat:true,logoKey:'off',logoKeyC:'#00ff00',logoThr:.12,logoSoft:.6,size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
+  bgDim:.55,bgBlur:.3,logoMode:'circle',logoPos:'inside',logoX:.5,logoY:.5,logoSize:.2,logoInSize:1,logoOpacity:1,logoBeat:true,logoKey:'off',logoKeyC:'#00ff00',logoThr:.12,logoSoft:.6,size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkFavOnly:false,milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
   lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricB:false,lyricI:false,lyricU:false,titleB:false,titleI:false,titleU:false,lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),

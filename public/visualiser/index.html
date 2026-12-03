@@ -309,6 +309,7 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         <label class="row" data-when="logoPos=custom"><span>Up / down</span><input type="range" data-k="logoY" min="0" max="1" step=".01"><output></output></label>
         <div class="line" data-when="logoPos!=inside" style="margin-top:-4px"><button class="btn" id="lgCentre">Centre in the video</button></div>
         <label class="row" data-when="logoPos!=inside"><span>Size</span><input type="range" data-k="logoSize" min=".04" max=".8" step=".01"><output></output></label>
+        <label class="row" data-when="logoPos=inside"><span>Size</span><input type="range" data-k="logoInSize" min=".3" max="2" step=".05" aria-label="Logo size inside the visualiser"><output></output></label>
         <div class="row two"><span>Shape</span><select data-k="logoMode"><option value="circle">Circle crop</option><option value="free">As is (keeps transparency)</option></select></div>
         <label class="row"><span>Opacity</span><input type="range" data-k="logoOpacity" min="0" max="1" step=".05"><output></output></label>
         <label class="chk" data-when="logoPos!=inside"><input type="checkbox" data-k="logoBeat">Pulse on the beat</label>
