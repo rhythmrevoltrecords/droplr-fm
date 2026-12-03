@@ -12,6 +12,7 @@ import { loadMilk, milkReady, milkNames, setMilkPreset, resizeMilk, renderMilk }
 import { analyseStructure, cutIndex, lastCutTime, hashPick } from './structure.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { fw, fontOptions } from './fonts.js';
+import { fontStr, drawStyled } from './textstyle.js';
 
 const $ = id => document.getElementById(id);
 const EMBED = new URLSearchParams(location.search).has('embed');
@@ -20,9 +21,9 @@ const FXLIST = [['shake','Camera shake',1],['zoom','Zoom blur',1],['dblur','Moti
 const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:.6,smooth:.8,bars:96,glow:.5,pulseAmt:.5,
   title:'Mess It Up',artist:'Ototo',showText:true,upper:true,showBar:false,textPos:'bottom',font:'Anton',
   bgDim:.55,bgBlur:.3,logoMode:'circle',size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
-  milkOn:false,milkPreset:'',milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
+  milkOn:false,milkPreset:'',milkFavOnly:false,milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
-  lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
+  lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricB:false,lyricI:false,lyricU:false,titleB:false,titleI:false,titleU:false,lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
   haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,fadeInLen:.8,fadeOutLen:.8,fadeAudio:true,
   lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',lotX:0,lotY:0,lotTiming:'all',lotStart:0,lotLen:0,lotFade:.3,lotLoop:true,
   ovX:0,ovY:0,ovTiming:'all',ovStart:0,ovLen:0,ovFade:.3,
@@ -215,11 +216,13 @@ function text(x, W, H, u, t){
   x.save(); x.globalAlpha = I.a == null ? 1 : I.a;
   if(I.s){ x.translate(W/2, y - fs*.3); x.scale(I.s, I.s); x.translate(-W/2, -(y - fs*.3)); }
   x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.shadowBlur = u*.02; x.shadowColor = 'rgba(0,0,0,.6)';
-  x.font = `${wgt} ${fs}px "${S.font}", sans-serif`; const tw = x.measureText(T).width; if(tw > max){ fs *= max/tw; x.font = `${wgt} ${fs}px "${S.font}", sans-serif`; }
+  const ts = {b: S.titleB, i: S.titleI, u: S.titleU};
+  x.font = fontStr(S.font, fs, ts); const tw = x.measureText(T).width; if(tw > max){ fs *= max/tw; x.font = fontStr(S.font, fs, ts); }
   const t3 = S.title3d && title3dReady() && T ? renderTitle3d(S.upper ? S.title.toUpperCase() : S.title, S.font, wgt, C1, W, H, y - fs*.35, Math.min(max, x.measureText(T).width*1.05), t, pulse*S.pulseAmt, {s: I.s || 1, a: I.a == null ? 1 : I.a, y: 0}) : null;
-  if(t3){ x.shadowBlur = 0; x.drawImage(t3, 0, 0, W, H); } else { x.fillStyle = '#fff'; x.fillText(T, W/2, y); }
-  let as = u*.04; x.font = `${wgt} ${as}px "${S.font}", sans-serif`; const aw = x.measureText(A).width; if(aw > max){ as *= max/aw; x.font = `${wgt} ${as}px "${S.font}", sans-serif`; }
-  x.shadowBlur = u*.02; x.fillStyle = rgba(mix(C2, [255,255,255], .3), .9); x.fillText(A, W/2, y + as*1.5 + (t3 ? fs*.15 : 0)); x.restore();
+  if(t3){ x.shadowBlur = 0; x.drawImage(t3, 0, 0, W, H); } else { x.fillStyle = '#fff'; drawStyled(x, T, W/2, y, fs, ts); }
+  const as0 = {b: ts.b, i: ts.i};
+  let as = u*.04; x.font = fontStr(S.font, as, as0); const aw = x.measureText(A).width; if(aw > max){ as *= max/aw; x.font = fontStr(S.font, as, as0); }
+  x.shadowBlur = u*.02; x.fillStyle = rgba(mix(C2, [255,255,255], .3), .9); drawStyled(x, A, W/2, y + as*1.5 + (t3 ? fs*.15 : 0) + (ts.u ? fs*.12 : 0), as, as0); x.restore();
 }
 function lottieLayer(x, W, H, u, t){
   if(!lot || S.lotOpacity <= 0) return;
@@ -253,8 +256,19 @@ function fxParams(){
   P.flash = S.fx.flash*Math.exp(-Math.max(0, fxT - flashT)*4);
   return P;
 }
+// Favourite presets live in this browser, apart from the settings, so templates and resets keep them.
+let milkFavs = new Set(store.get('rv-milk-favs', []));
+const saveFavs = () => store.set('rv-milk-favs', [...milkFavs]);
+// The presets shuffle and Previous/Next move through: favourites only when that's switched on
+// and there are at least two of them, otherwise everything.
+function milkPool(){
+  const all = milkNames();
+  if(!S.milkFavOnly) return all;
+  const f = all.filter(n => milkFavs.has(n));
+  return f.length >= 2 ? f : all;
+}
 function currentMilk(t){
-  const names = milkNames(); if(!names.length) return null;
+  const names = milkPool(); if(!names.length) return null;
   const k = milkK(t);
   if(manual && manual.k === k) return manual.name;
   return k === 0 ? S.milkPreset : names[hashPick(S.milkSeed, k, names.length)];
@@ -269,7 +283,7 @@ function milkK(t){
 }
 function pickMilk(name){ const tt = track ? cur() : performance.now()/1000, k = milkK(tt); if(k === 0) S.milkPreset = name; manual = {name, k}; persist(); }
 function nextMilk(dir, random){
-  const names = milkNames(); if(!names.length) return;
+  const names = milkView === 'favs' && milkNames().some(n => milkFavs.has(n)) ? milkNames().filter(n => milkFavs.has(n)) : milkPool(); if(!names.length) return;
   let i = names.indexOf(milkLoaded || S.milkPreset);
   i = random ? Math.floor(Math.random()*names.length) : (i + dir + names.length) % names.length;
   pickMilk(names[i]);
@@ -387,6 +401,7 @@ $('lyEdit').addEventListener('change', e => {
   l.text = text; commitLyrics();
 });
 $('lyClear').onclick = () => { if(!lyrics.length || !confirm('Clear every timed line? Copy them as LRC first if you want to keep them.')) return; lyrics = []; commitLyrics(); lyStatus('Cleared. Listen and write will now write the words fresh.'); };
+document.querySelectorAll('[data-tk]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.tk; S[k] = !S[k]; syncInputs(); persist(); }));
 $('lyCentre').onclick = () => { S.lyricY = .5; syncInputs(); persist(); };
 $('lyAdd').onclick = () => { const t = cur(); lyrics.push({t, text: 'New line', words: null}); commitLyrics(); const i = lyrics.findIndex(l => l.t === t && l.text === 'New line'); const inp = $('lyEdit').querySelector(`[data-i="${i}"] input`); if(inp){ inp.focus(); inp.select(); } };
 
@@ -681,13 +696,14 @@ function syncInputs(){
   document.querySelectorAll('[data-fx]').forEach(el => { const k = el.dataset.fx; el.value = S.fx[k]; el.parentElement.querySelector('output').textContent = S.fx[k] ? (+S.fx[k]).toFixed(2) : 'off'; });
   document.querySelectorAll('[data-fxb]').forEach(el => { el.checked = !!S.fxb[el.dataset.fxb]; });
   document.querySelectorAll('#styles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.style));
+  document.querySelectorAll('[data-tk]').forEach(b => b.setAttribute('aria-pressed', !!S[b.dataset.tk]));
   document.querySelectorAll('[data-show]').forEach(el => el.classList.toggle('hide', !el.dataset.show.split('|').some(k => S[k])));
   document.querySelectorAll('[data-timing]').forEach(g => { const p = g.dataset.timing, r = S[p + 'Timing'] === 'range';
     g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S[p + 'Timing']));
     document.querySelectorAll(`[data-range="${p}"]`).forEach(el => el.classList.toggle('hide', !r)); });
   { const shuf = S.milkCycle && S.milkCycle !== '0'; if(shuf) S.milkEvery = S.milkCycle;
     document.querySelectorAll('#milkMode button').forEach(b => { const on = (b.dataset.m === 'shuffle') === !!shuf; b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on); });
-    $('milkEvery').value = S.milkEvery; $('milkEveryRow').classList.toggle('hide', !shuf); $('milkReseedRow').classList.toggle('hide', !shuf);
+    $('milkEvery').value = S.milkEvery; $('milkEveryRow').classList.toggle('hide', !shuf); $('milkReseedRow').classList.toggle('hide', !shuf); $('milkFavOnlyRow').classList.toggle('hide', !shuf);
     $('milkModeNote').textContent = shuf ? 'Starts on the preset you pick, then shuffles to random presets for the rest of the video. Exports follow the same sequence as the preview.' : 'The preset you pick plays for the whole video.'; }
   document.querySelectorAll('#lens button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === +S.clipLen));
   $('customSize').classList.toggle('hide', S.size !== 'custom' && !S.batch.includes('custom'));
@@ -778,6 +794,7 @@ document.addEventListener('keydown', e => {
   if(e.code === 'Space' && tap.on){ e.preventDefault(); if(!e.repeat) holdDown(); return; }
   if(e.code === 'Space' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); $('play').click(); }
   if(S.milkOn && milkReady() && (e.code === 'BracketRight' || e.code === 'BracketLeft')) nextMilk(e.code === 'BracketRight' ? 1 : -1);
+  if(S.milkOn && milkReady() && e.code === 'KeyF' && !e.metaKey && !e.ctrlKey){ toggleFav(milkLoaded || S.milkPreset); status(milkFavs.has(milkLoaded || S.milkPreset) ? 'Added to favourites.' : 'Removed from favourites.'); }
 });
 document.addEventListener('keyup', e => { if(e.code === 'Space' && tap.on){ e.preventDefault(); holdUp(); } });
 window.addEventListener('blur', () => holdUp());
@@ -802,11 +819,28 @@ $('milkEvery').addEventListener('change', e => { S.milkEvery = e.target.value; S
 $('milkReseed').onclick = () => { S.milkSeed = Math.floor(Math.random()*1e9); manual = null; persist(); status('New preset sequence.'); };
 
 /* ---------- MilkDrop UI ---------- */
-function markMilk(){ const cur = milkLoaded || S.milkPreset; document.querySelectorAll('#milkList button').forEach(b => b.setAttribute('aria-current', b.dataset.n === cur)); }
+let milkView = 'all';
+function markMilk(){
+  const cur = milkLoaded || S.milkPreset;
+  document.querySelectorAll('#milkList .prow').forEach(r => r.querySelector('.pn').setAttribute('aria-current', r.dataset.n === cur));
+  const on = milkFavs.has(cur), b = $('milkFavCur');
+  b.textContent = on ? '★ Favourited' : '☆ Favourite this'; b.setAttribute('aria-pressed', on);
+}
 function drawMilkList(){
-  const q = $('milkSearch').value.trim().toLowerCase(), names = milkNames().filter(n => !q || n.toLowerCase().includes(q));
-  $('milkList').innerHTML = names.slice(0, 600).map(n => `<button role="option" data-n="${esc(n)}" title="${esc(n)}">${esc(n)}</button>`).join('') || '<p class="note" style="padding:8px 10px">No presets match.</p>';
+  const q = $('milkSearch').value.trim().toLowerCase();
+  const names = milkNames().filter(n => (!q || n.toLowerCase().includes(q)) && (milkView !== 'favs' || milkFavs.has(n)));
+  $('milkFavCount').textContent = milkFavs.size ? `(${milkFavs.size})` : '';
+  document.querySelectorAll('#milkView button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === milkView));
+  const empty = milkView === 'favs' && !q ? 'No favourites yet. Tap the star next to a preset to keep it here.' : 'No presets match.';
+  $('milkList').innerHTML = names.slice(0, 600).map(n => { const f = milkFavs.has(n);
+    return `<div class="prow" data-n="${esc(n)}"><button class="pn" role="option" title="${esc(n)}">${esc(n)}</button><button class="pf${f ? ' on' : ''}" aria-pressed="${f}" aria-label="${f ? 'Remove from' : 'Add to'} favourites: ${esc(n)}" title="${f ? 'Remove from favourites' : 'Add to favourites'}">${f ? '★' : '☆'}</button></div>`; }).join('') || `<p class="note" style="padding:8px 10px">${empty}</p>`;
   markMilk();
+}
+function toggleFav(n){
+  if(!n) return;
+  if(milkFavs.has(n)) milkFavs.delete(n); else milkFavs.add(n);
+  saveFavs(); manual = null;
+  const top = $('milkList').scrollTop; drawMilkList(); $('milkList').scrollTop = top;
 }
 async function startMilk(){
   if(milkReady()) return;
@@ -814,14 +848,19 @@ async function startMilk(){
   try {
     const [W, H] = [comp.width, comp.height];
     const names = await loadMilk(ensureCtx(), W, H);
-    $('milkNote').textContent = `${names.length} presets. Use [ and ] to step through them.`;
+    $('milkNote').textContent = `${names.length} presets. Use [ and ] to step through them, and F to favourite the one playing.`;
     $('milkCount').textContent = `${names.length} presets`; $('milkUI').classList.remove('hide');
     if(!names.includes(S.milkPreset)) S.milkPreset = names[Math.floor(Math.random()*names.length)];
     drawMilkList(); persist();
   } catch(e){ console.error(e); $('milkNote').textContent = "MilkDrop couldn't start here: " + (e && e.message || e); }
 }
 $('milkSearch').addEventListener('input', drawMilkList);
-$('milkList').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; pickMilk(b.dataset.n); });
+$('milkList').addEventListener('click', e => {
+  const b = e.target.closest('button'), r = e.target.closest('.prow'); if(!b || !r) return;
+  if(b.classList.contains('pf')) toggleFav(r.dataset.n); else pickMilk(r.dataset.n);
+});
+$('milkView').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; milkView = b.dataset.v; drawMilkList(); });
+$('milkFavCur').onclick = () => toggleFav(milkLoaded || S.milkPreset);
 $('milkPrev').onclick = () => nextMilk(-1); $('milkNext').onclick = () => nextMilk(1); $('milkRand').onclick = () => nextMilk(0, true);
 
 /* ---------- Claude app: install, Dock icon, saving ---------- */
