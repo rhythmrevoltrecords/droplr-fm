@@ -490,7 +490,15 @@ function stopTap(){
 /* ---------- export (WebCodecs via Mediabunny) ---------- */
 let exports_ = [], MB = null;
 const slugOf = () => (S.title || 'visualiser').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'visualiser';
-async function exportOne(W, H, fps, start, len, label){
+// Video bitrate for a size. A fixed bitrate (not a quality level, which on some machines encodes at a
+// constant quantiser and lets busy visuals like MilkDrop balloon) keeps file sizes predictable:
+// about 11.6 Mbps at 1080p, 35 Mbps at 4K.
+const vBitrate = (W, H) => Math.round(3e6*Math.pow(W*H/(1920*1080), .95)*(W*H >= 3840*2160 ? 3 : 3.86));
+const estBytes = (W, H, len) => (vBitrate(W, H) + 192e3)*len/8*1.05;
+// Browsers can't hold one file bigger than 4 GB in memory, and big ones strain the machine. Above
+// this size the export is written straight to a file on disk instead (Chrome and Edge on a computer).
+const STREAM_OVER = (window.__rvTest && window.__rvTest.streamOver) || 1.5*1024**3, MEM_LIMIT = 3.6*1024**3;
+async function exportOne(W, H, fps, start, len, label, dest){
   const frames = Math.max(1, Math.round(len*fps));
   const vcodec = await MB.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {width: W, height: H});
   const acodec = await MB.getFirstEncodableAudioCodec(['aac', 'opus'], {numberOfChannels: track.buf.numberOfChannels, sampleRate: track.sr});
@@ -498,9 +506,17 @@ async function exportOne(W, H, fps, start, len, label){
   if(!acodec) throw new Error("this browser can't encode the sound into a video. On iPhone or iPad, update to iOS 26 or later, or export from a computer");
   setSize(W, H); an.reset(); bandAvg.clear(); reset2d(); reset3d(); if(fx.ok) fx.clearTrails(); pulse = 0; milkLoaded = null; manual = null;
   const t0 = performance.now();
-  const output = new MB.Output({format: new MB.Mp4OutputFormat({fastStart: 'in-memory'}), target: new MB.BufferTarget()});
+  const name = `${slugOf()}-${W}x${H}.mp4`;
+  // dest: a FileSystemFileHandle (or a folder handle for a batch) to write to as it encodes; none = in memory.
+  let fh = null, writable = null;
+  if(dest){ fh = dest.kind === 'directory' ? await dest.getFileHandle(name, {create: true}) : dest; writable = await fh.createWritable(); }
+  const output = new MB.Output({
+    // Written to disk, the index goes at the end (no second pass over a file that may be several GB);
+    // players and upload sites handle that fine. In memory it goes at the front, as before.
+    format: new MB.Mp4OutputFormat({fastStart: writable ? false : 'in-memory'}),
+    target: writable ? new MB.StreamTarget(writable, {chunked: true, chunkSize: 16*1024*1024}) : new MB.BufferTarget()});
   try {
-    const vs = new MB.CanvasSource(out, {codec: vcodec, quality: W*H >= 3840*2160 ? MB.QUALITY_HIGH : MB.QUALITY_VERY_HIGH, keyFrameInterval: 2});
+    const vs = new MB.CanvasSource(out, {codec: vcodec, bitrate: vBitrate(W, H), keyFrameInterval: 2});
     output.addVideoTrack(vs, {frameRate: fps});
     let as = null; if(acodec){ as = new MB.AudioBufferSource({codec: acodec, quality: MB.QUALITY_HIGH}); output.addAudioTrack(as); }
     await output.start();
@@ -523,27 +539,42 @@ async function exportOne(W, H, fps, start, len, label){
         await new Promise(r => setTimeout(r, 0));
       }
     }
-    if(EX.cancel){ await output.cancel(); return null; }
+    if(EX.cancel){ await output.cancel(); if(writable) try{ await writable.abort(); }catch(_){} return null; }
     await feed(len + 1);
     await output.finalize();
-    return {blob: new Blob([output.target.buffer], {type: 'video/mp4'}), name: `${slugOf()}-${W}x${H}.mp4`, W, H, secs: (performance.now() - t0)/1000, codec: vcodec + (acodec ? '+' + acodec : '')};
-  } catch(e){ try{ await output.cancel(); }catch(_){} throw e; }
+    // On disk the result is a File read lazily from disk, so preview and Download still work without
+    // loading it into memory.
+    const blob = writable ? await fh.getFile() : new Blob([output.target.buffer], {type: 'video/mp4'});
+    return {blob, name, W, H, saved: !!writable, secs: (performance.now() - t0)/1000, codec: vcodec + (acodec ? '+' + acodec : '')};
+  } catch(e){ try{ await output.cancel(); }catch(_){} if(writable) try{ await writable.abort(); }catch(_){} throw e; }
 }
 async function exportVideo(){
   if(EX){ EX.cancel = true; return; }
   if(!track){ status('Load a track first.'); return; }
   if(!window.VideoEncoder){ status("This window can't encode video. Open the app in the Claude desktop app or Chrome."); return; }
-  try { MB = MB || await import('../vendor/mediabunny.min.mjs'); } catch(e){ status("Couldn't load the video encoder."); return; }
   const sizes = [...new Set([S.size, ...S.batch].map(z => capSize(...dims(z)).join('x')))], fps = +S.fps;
-  try { await wmImg.decode(); } catch(e){}
   const start = Math.max(0, Math.min(dur() - 1, +S.clipStart || 0)), len = S.clipLen > 0 ? Math.min(S.clipLen, dur() - start) : dur() - start;
+  // Big exports go straight to disk. The save dialog has to open first, while the click still counts.
+  const est = sizes.map(z => estBytes(...z.split('x').map(Number), len)), big = est.some(b => b > STREAM_OVER);
+  const gb = b => (b/1024**3).toFixed(1) + ' GB';
+  let dest = null;
+  if(big && window.showSaveFilePicker){
+    try {
+      dest = sizes.length > 1 ? await window.showDirectoryPicker({id: 'rv-export', mode: 'readwrite'})
+        : await window.showSaveFilePicker({id: 'rv-export', suggestedName: `${slugOf()}-${sizes[0]}.mp4`, types: [{description: 'MP4 video', accept: {'video/mp4': ['.mp4']}}]});
+    } catch(e){ status(e && e.name === 'AbortError' ? 'Export cancelled.' : `Couldn't open a place to save it: ${e && e.message || e}`); return; }
+  } else if(est.some(b => b > MEM_LIMIT)){
+    status(`This export would be about ${gb(Math.max(...est))}, more than this browser can hold. Export from Chrome or Edge on a computer (it saves straight to disk), or pick a shorter clip or a smaller size.`); return;
+  }
+  try { MB = MB || await import('../vendor/mediabunny.min.mjs'); } catch(e){ status("Couldn't load the video encoder."); return; }
+  try { await wmImg.decode(); } catch(e){}
   try { await Promise.all([S.font, S.lyricFont || S.font].map(f => document.fonts.load(`${fw(f)} 80px "${f}"`))); } catch(e){}
   pause(); EX = {cancel: false}; $('exp').textContent = 'Cancel export'; $('exp').classList.add('cancel'); $('exp').classList.remove('pri'); $('result').style.display = 'none';
   const done = [];
   try {
     for(let i = 0; i < sizes.length && !EX.cancel; i++){
       const [W, H] = sizes[i].split('x').map(Number);
-      const r = await exportOne(W, H, fps, start, len, sizes.length > 1 ? `${i + 1} of ${sizes.length} · ` : '');
+      const r = await exportOne(W, H, fps, start, len, sizes.length > 1 ? `${i + 1} of ${sizes.length} · ` : '', dest);
       if(r) done.push(r);
     }
   } catch(e){ console.error(e); status('Export failed: ' + (e && e.message || e)); }
@@ -553,7 +584,7 @@ async function exportVideo(){
   if(done.length){
     exports_ = done; drawResults();
     const total = done.reduce((a, r) => a + r.secs, 0);
-    status(`${cancelled ? 'Stopped early. ' : ''}${done.length} file${done.length > 1 ? 's' : ''} in ${fmt(total)} · ${done.map(r => (r.blob.size/1048576).toFixed(1) + ' MB').join(', ')}.`);
+    status(`${cancelled ? 'Stopped early. ' : ''}${done.length} file${done.length > 1 ? 's' : ''} in ${fmt(total)} · ${done.map(r => r.blob.size > 1024**3 ? gb(r.blob.size) : (r.blob.size/1048576).toFixed(1) + ' MB').join(', ')}${done.some(r => r.saved) ? ' · saved where you chose' : ''}.`);
   } else if(cancelled) status('Export cancelled.');
 }
 function drawResults(){
