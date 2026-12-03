@@ -171,6 +171,7 @@ model User {
   pushPrefs      Json?
   tourDoneAt     DateTime? // finished or skipped the first-login walkthrough
   guidesDismissed String[] @default([]) // keys from lib/guides.ts this login has closed; see the migration for why it's an array
+  visualiserFavs  String[] @default([]) // MilkDrop preset names starred in the visualiser (lib/visualiser-favs.ts caps them)
   /** Roster rows on other labels that have been granted read access to this account. */
   linkedRosterRows Artist[] @relation("LinkedRoster")
   /** Email on the day a task assigned to this login comes due. Off is a per-login choice. */

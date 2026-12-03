@@ -145,7 +145,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section {...s("visualiser")}>
-        <p>The Revolt Visualiser at droplr.fm/visualiser runs in your browser. The audio, images, video and lyrics you load into it are never uploaded to us, and we keep no projects or exports. If you&apos;re signed in, it reads only your plan&apos;s name, to remove the watermark on paid plans. Its lyric tool runs a speech model on your device, downloaded from droplr.fm; your track still isn&apos;t uploaded. The <Link href="/legal/visualiser">Visualiser Terms &amp; Privacy</Link> page has the detail.</p>
+        <p>The Revolt Visualiser at droplr.fm/visualiser runs in your browser. The audio, images, video and lyrics you load into it are never uploaded to us, and we keep no projects or exports. If you&apos;re signed in, it reads your plan&apos;s name, to remove the watermark on paid plans, and saves the names of any MilkDrop presets you mark as favourites to your account so they follow you to other browsers. They&apos;re deleted with your account. Its lyric tool runs a speech model on your device, downloaded from droplr.fm; your track still isn&apos;t uploaded. The <Link href="/legal/visualiser">Visualiser Terms &amp; Privacy</Link> page has the detail.</p>
       </Section>
 
       <Section {...s("share")}>

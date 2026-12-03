@@ -258,7 +258,28 @@ function fxParams(){
 }
 // Favourite presets live in this browser, apart from the settings, so templates and resets keep them.
 let milkFavs = new Set(store.get('rv-milk-favs', []));
-const saveFavs = () => store.set('rv-milk-favs', [...milkFavs]);
+const saveFavs = () => { store.set('rv-milk-favs', [...milkFavs]); pushFavs(); };
+// On droplr.fm, signed in: favourites are kept on the account so they follow the person between
+// browsers. The account is the source of truth; this browser's own favourites are merged in once,
+// the first time this browser syncs, so nothing starred before signing in is lost.
+let favSync = false, favTimer = 0;
+async function syncFavs(){
+  if(!onDroplr || !ENT.signedIn) return;
+  try {
+    const r = await fetch('/api/visualiser/favourites', {credentials: 'same-origin', cache: 'no-store'}); if(!r.ok) return;
+    const acct = (await r.json()).favs || [];
+    const merged = store.get('rv-milk-favs-merged', false) ? acct : [...new Set([...acct, ...milkFavs])];
+    milkFavs = new Set(merged); store.set('rv-milk-favs', merged); store.set('rv-milk-favs-merged', true);
+    favSync = true; $('milkFavNote').textContent = 'Favourites are saved to your droplr account.';
+    if(merged.length !== acct.length) pushFavs(true);
+    if(milkReady()) drawMilkList();
+  } catch(e){}
+}
+function pushFavs(now){
+  if(!favSync) return;
+  clearTimeout(favTimer);
+  favTimer = setTimeout(() => fetch('/api/visualiser/favourites', {method: 'PUT', credentials: 'same-origin', keepalive: true, headers: {'content-type': 'application/json'}, body: JSON.stringify({favs: [...milkFavs]})}).catch(() => {}), now ? 0 : 600);
+}
 // The presets shuffle and Previous/Next move through: favourites only when that's switched on
 // and there are at least two of them, otherwise everything.
 function milkPool(){
@@ -608,7 +629,7 @@ async function loadEntitlement(){
   else if(onDroplr){
     try { const r = await fetch('/api/visualiser/entitlement', {credentials: 'same-origin', cache: 'no-store'}); if(r.ok){ const j = await r.json(); Object.assign(ENT, {unlimited: !!j.unlimited, signedIn: !!j.signedIn, plan: j.plan}); } } catch(e){}
   }
-  ENT.ready = true; planUI();
+  ENT.ready = true; planUI(); syncFavs();
 }
 
 /* ---------- call to action (droplr pre-save) ---------- */
@@ -829,7 +850,8 @@ function markMilk(){
 function drawMilkList(){
   const q = $('milkSearch').value.trim().toLowerCase();
   const names = milkNames().filter(n => (!q || n.toLowerCase().includes(q)) && (milkView !== 'favs' || milkFavs.has(n)));
-  $('milkFavCount').textContent = milkFavs.size ? `(${milkFavs.size})` : '';
+  const nFav = milkNames().filter(n => milkFavs.has(n)).length;
+  $('milkFavCount').textContent = nFav ? `(${nFav})` : '';
   document.querySelectorAll('#milkView button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === milkView));
   const empty = milkView === 'favs' && !q ? 'No favourites yet. Tap the star next to a preset to keep it here.' : 'No presets match.';
   $('milkList').innerHTML = names.slice(0, 600).map(n => { const f = milkFavs.has(n);
