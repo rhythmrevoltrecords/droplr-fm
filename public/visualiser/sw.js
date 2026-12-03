@@ -1,5 +1,5 @@
 // Offline cache: serve from the network when online, fall back to the last cached copy when not.
-const CACHE = 'rv-v21';
+const CACHE = 'rv-v22';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

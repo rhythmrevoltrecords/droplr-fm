@@ -415,7 +415,14 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         <div class="line"><button class="btn" id="tapStart">Start hold sync</button><button class="btn hide" id="tapStop">Stop</button></div>
         <button class="btn pri wide tapbig hide" id="tapBtn">Hold</button>
         </details>
+        <p class="note" style="margin:6px 0 4px">Lyric looks: font, animation and layout in one tap.</p>
+        <div class="chips" id="lyLooks" role="group" aria-label="Lyric looks" style="flex-wrap:wrap;margin-bottom:8px"></div>
         <div class="row two"><span>Style</span><select data-k="lyricStyle"><option value="line">Line with next line</option><option value="karaoke">Karaoke highlight</option><option value="single">Single line</option></select></div>
+        <div class="row two"><span>Animation</span><select data-k="lyricAnim" aria-label="How lyrics come in"></select></div>
+        <div class="row two"><span>Going out</span><select data-k="lyricExit" aria-label="How lyrics leave"><option value="match">Matches the animation</option><option value="fade">Fade out</option><option value="none">Cut (no exit)</option></select></div>
+        <label class="row"><span>Animation speed</span><input type="range" data-k="lyricAnimSpeed" min=".4" max="2.5" step=".05"><output></output></label>
+        <div class="row two"><span>Letters</span><select data-k="lyricCase" aria-label="Lyric capitals"><option value="follow">Same as the title</option><option value="as">As typed</option><option value="upper">ALL CAPS</option><option value="lower">all lowercase</option></select></div>
+        <label class="chk"><input type="checkbox" data-k="lyricBeat">Bounce on the beat</label>
         <div class="row two"><span>Lyric font</span><select data-k="lyricFont" aria-label="Lyric font"></select></div>
         <div class="row two"><span>Style</span><div class="biu" role="group" aria-label="Lyrics text style"><button class="chip" data-tk="lyricB" aria-label="Bold" title="Bold"><b>B</b></button><button class="chip" data-tk="lyricI" aria-label="Italic" title="Italic"><i>I</i></button><button class="chip" data-tk="lyricU" aria-label="Underline" title="Underline"><u>U</u></button></div></div>
         <label class="row"><span>Up / down</span><input type="range" data-k="lyricY" min="0" max="1" step=".01" aria-label="Lyrics position, top to bottom"><output></output></label>
