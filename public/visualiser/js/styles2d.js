@@ -46,7 +46,7 @@ export function core(x, cx, cy, r, u, F){
   const {S, C1, C2, logo, pulse} = F, rr = r*(1 + pulse*.12*S.pulseAmt), I = F.intro || {s: 1, r: 0, a: 1};
   if(I.a <= 0) return;
   x.save(); x.shadowBlur = 0;
-  x.globalAlpha *= I.a; x.translate(cx, cy); x.rotate(I.r); x.scale(I.s, I.s); x.translate(-cx, -cy);
+  x.globalAlpha *= I.a*(logo && S.logoOpacity != null ? S.logoOpacity : 1); x.translate(cx, cy); x.rotate(I.r); x.scale(I.s, I.s); x.translate(-cx, -cy);
   if(logo && S.logoMode === 'free'){
     const s = Math.min(2*rr/logo.width, 2*rr/logo.height);
     x.drawImage(logo, cx - logo.width*s/2, cy - logo.height*s/2, logo.width*s, logo.height*s); x.restore(); return;
@@ -127,7 +127,7 @@ export const DRAW2D = {
     x.shadowBlur = 0; x.lineWidth = u*.004; x.strokeStyle = rgba(mix(F.C1, [255,255,255], .5), .7); x.stroke(); x.restore();
     const pad = u*.04, art = land ? ch - pad*2 : cw - pad*2, ax = X + pad, ay = Y + pad;
     x.save(); roundRect(x, ax, ay, art, art, r*.6); x.clip();
-    if(F.logo){ const s = Math.max(art/F.logo.width, art/F.logo.height); x.drawImage(F.logo, ax + art/2 - F.logo.width*s/2, ay + art/2 - F.logo.height*s/2, F.logo.width*s, F.logo.height*s); }
+    const A = F.art; if(A && A.width){ const s = Math.max(art/A.width, art/A.height); x.drawImage(A, ax + art/2 - A.width*s/2, ay + art/2 - A.height*s/2, A.width*s, A.height*s); }
     else { const g = x.createLinearGradient(ax, ay, ax + art, ay + art); g.addColorStop(0, rgba(F.C1, 1)); g.addColorStop(1, rgba(F.C2, 1)); x.fillStyle = g; x.fillRect(ax, ay, art, art); }
     x.restore();
     const tx = land ? ax + art + pad : ax, tw = land ? cw - art - pad*3 : cw - pad*2, ty = land ? ay + u*.06 : ay + art + u*.06;

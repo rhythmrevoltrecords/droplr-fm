@@ -20,7 +20,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 const FXLIST = [['shake','Camera shake',1],['zoom','Zoom blur',1],['dblur','Motion blur',0],['fish','Fisheye',0],['glitch','Glitch',1],['rgb','RGB split',1],['vhs','VHS',0],['trails','Trails',0],['grain','Film grain',0],['sharp','Sharpen',0],['vig','Vignette',0],['mono','Black & white',0],['flash','Drop flash',0],['rays','God rays',1],['liquify','Liquify',0],['hipass','Luma high-pass',0],['ghost','Ghost echo',0]];
 const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:.6,smooth:.8,bars:96,glow:.5,pulseAmt:.5,
   title:'Mess It Up',artist:'Ototo',showText:true,upper:true,showBar:false,textPos:'bottom',font:'Anton',
-  bgDim:.55,bgBlur:.3,logoMode:'circle',size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
+  bgDim:.55,bgBlur:.3,logoMode:'circle',logoPos:'inside',logoX:.5,logoY:.5,logoSize:.2,logoOpacity:1,logoBeat:true,size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkFavOnly:false,milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
   lyricsOn:true,lyricStyle:'line',lyricY:.5,lyricFont:'',lyricB:false,lyricI:false,lyricU:false,titleB:false,titleI:false,titleU:false,lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
@@ -78,7 +78,7 @@ function play(){
   if(!track) return; actx.resume(); if(offset >= dur() - .05) offset = 0;
   src = actx.createBufferSource(); src.buffer = track.buf; src.connect(actx.destination); src.start(0, offset);
   startAt = actx.currentTime - offset; playing = true; src.onended = () => { offset = dur(); stopSrc(); setIcon(); };
-  if(media.bg && media.bg.v) media.bg.v.play().catch(() => {}); if(media.ov && media.ov.v) media.ov.v.play().catch(() => {});
+  if(media.bg && media.bg.v) media.bg.v.play().catch(() => {}); if(media.ov && media.ov.v) media.ov.v.play().catch(() => {}); if(logoVid) logoVid.play().catch(() => {});
   setIcon();
 }
 function pause(){ if(!playing) return; offset = cur(); stopSrc(); setIcon(); }
@@ -116,9 +116,24 @@ async function setCropped(slot, im, ask = true){
 }
 async function recrop(slot){ if(orig[slot]) await setCropped(slot, orig[slot]); else status('Crop works on images. Load one first.'); }
 let lot = null;
+// A video logo is copied frame by frame into a canvas, so everything that draws the logo (the
+// visualiser's centre, the album card, a placed logo) treats it like a picture.
+let logoVid = null; const logoCv = document.createElement('canvas');
+function updateLogoVideo(){
+  if(!logoVid || logoVid.readyState < 2) return;
+  const w = logoVid.videoWidth, h = logoVid.videoHeight;
+  if(logoCv.width !== w || logoCv.height !== h){ logoCv.width = w; logoCv.height = h; }
+  const c = logoCv.getContext('2d'); c.clearRect(0, 0, w, h); c.drawImage(logoVid, 0, 0, w, h);
+}
+function dropLogoVideo(){ if(logoVid){ logoVid.pause(); logoVid.removeAttribute('src'); logoVid = null; } }
 function loadMedia(file, slot, nameEl){
   const url = URL.createObjectURL(file);
-  if(file.type.startsWith('video')){
+  if(slot === 'logo') dropLogoVideo();
+  if(file.type.startsWith('video') && slot === 'logo'){
+    const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    v.onloadeddata = () => { logoVid = v; orig.logo = null; updateLogoVideo(); media.logo = logoCv; $(nameEl).textContent = file.name; v.play().catch(() => {}); };
+    v.onerror = () => status("Couldn't read that video. MP4 (H.264), WebM, or MOV from an iPhone work best.");
+  } else if(file.type.startsWith('video')){
     const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
     v.onloadeddata = () => { media[slot] = {v, w: v.videoWidth, h: v.videoHeight}; $(nameEl).textContent = file.name; if(playing) v.play().catch(() => {}); };
     v.onerror = () => status("Couldn't read that video. MP4 (H.264) or MOV work best.");
@@ -129,8 +144,9 @@ function loadMedia(file, slot, nameEl){
 }
 const srcOf = m => m.v || m.im;
 async function seekVideos(t){
-  for(const k of ['bg', 'ov']){
-    const m = media[k]; if(!m || !m.v || !m.v.duration) continue;
+  const vids = [['bg', media.bg], ['ov', media.ov], ['logo', logoVid ? {v: logoVid} : null]];
+  for(const [k, m] of vids){
+    if(!m || !m.v || !m.v.duration) continue;
     const tt = (k === 'ov' ? layerTime('ov', t) : t) % m.v.duration; if(Math.abs(m.v.currentTime - tt) < .001) continue;
     await new Promise(r => { const done = () => { m.v.removeEventListener('seeked', done); r(); }; m.v.addEventListener('seeked', done); m.v.currentTime = tt; setTimeout(done, 800); });
   }
@@ -327,7 +343,10 @@ function renderAll(t, dt, exporting){
     }
     return out;
   };
-  const F = {S, C1, C2, an, bass, pulse, dt, dur: dur(), intro: logoIntro(t), logo: media.logo, bands: n => { if(!cache.has(n)) cache.set(n, shaped(n)); return cache.get(n); }};
+  updateLogoVideo();
+  // The logo sits in the visualiser's centre unless it's been placed somewhere on the video; the album
+  // card style always uses it as the artwork.
+  const F = {S, C1, C2, an, bass, pulse, dt, dur: dur(), intro: logoIntro(t), logo: S.logoPos === 'inside' ? media.logo : null, art: media.logo, bands: n => { if(!cache.has(n)) cache.set(n, shaped(n)); return cache.get(n); }};
   const cy = !S.showText || S.textPos === 'center' ? H*.5 : S.textPos === 'bottom' ? H*.44 : H*.56;
   background(x, W, H, u);
   if(S.milkOn && milkReady()){
@@ -345,6 +364,7 @@ function renderAll(t, dt, exporting){
     else DRAW2D[S.style](x, W, H, u, cy, F);
     x.restore();
   }
+  placedLogo(x, W, H, u, F);
   if(S.ovLayer === 'above') overlay(x, W, H, t);
   if(S.lotLayer === 'above') lottieLayer(x, W, H, u, t);
   text(x, W, H, u, t);
@@ -356,6 +376,24 @@ function renderAll(t, dt, exporting){
   const src = fx.ok ? fx.run(comp, fxParams(), t) : comp;
   ox.drawImage(src, 0, 0);
   if(!ENT.unlimited) watermark(ox, W, H, u);
+}
+// A logo placed on the video itself: a corner, an edge, the centre, or anywhere (Custom).
+const LOGO_SPOTS = {center: [.5, .5], tl: [0, 0], tc: [.5, 0], tr: [1, 0], ml: [0, .5], mr: [1, .5], bl: [0, 1], bc: [.5, 1], br: [1, 1]};
+function placedLogo(x, W, H, u, F){
+  const L = media.logo; if(!L || S.logoPos === 'inside' || S.logoOpacity <= 0) return;
+  const lw = L.naturalWidth || L.width, lh = L.naturalHeight || L.height; if(!lw || !lh) return;
+  const I = F.intro || {s: 1, r: 0, a: 1}, circle = S.logoMode !== 'free';
+  const box = u*S.logoSize*(S.logoBeat ? 1 + pulse*.1*S.pulseAmt : 1);
+  // Free shape keeps the logo's proportions inside a square of that size; circle fills it.
+  const s = circle ? box/Math.min(lw, lh) : box/Math.max(lw, lh), dw = circle ? box : lw*s, dh = circle ? box : lh*s;
+  const m = u*.05, base = u*S.logoSize;
+  let cx, cy;
+  if(S.logoPos === 'custom'){ cx = S.logoX*W; cy = S.logoY*H; }
+  else { const [px, py] = LOGO_SPOTS[S.logoPos] || LOGO_SPOTS.center; cx = m + base/2 + px*(W - 2*m - base); cy = m + base/2 + py*(H - 2*m - base); }
+  x.save(); x.globalAlpha = S.logoOpacity*I.a; x.translate(cx, cy); if(I.r) x.rotate(I.r); x.scale(I.s, I.s);
+  if(circle){ x.beginPath(); x.arc(0, 0, box/2, 0, Math.PI*2); x.clip(); x.drawImage(L, -lw*s/2, -lh*s/2, lw*s, lh*s); }
+  else x.drawImage(L, -dw/2, -dh/2, dw, dh);
+  x.restore();
 }
 function setSize(W, H){
   comp.width = W; comp.height = H; out.width = W; out.height = H; if(fx.ok) fx.resize(W, H); resizeMilk(W, H); fitPreview();
@@ -750,6 +788,8 @@ function syncInputs(){
   document.querySelectorAll('#styles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.style));
   document.querySelectorAll('[data-tk]').forEach(b => b.setAttribute('aria-pressed', !!S[b.dataset.tk]));
   document.querySelectorAll('[data-show]').forEach(el => el.classList.toggle('hide', !el.dataset.show.split('|').some(k => S[k])));
+  // data-when="key=value" or "key!=value": show only while a setting has (or hasn't) that value
+  document.querySelectorAll('[data-when]').forEach(el => { const [, k, neg, v] = el.dataset.when.match(/^(\w+)(!?)=(.*)$/); el.classList.toggle('hide', (String(S[k]) === v) === !!neg); });
   document.querySelectorAll('[data-timing]').forEach(g => { const p = g.dataset.timing, r = S[p + 'Timing'] === 'range';
     g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S[p + 'Timing']));
     document.querySelectorAll(`[data-range="${p}"]`).forEach(el => el.classList.toggle('hide', !r)); });
@@ -802,6 +842,7 @@ const pick = (btn, input, fn) => { $(btn).onclick = () => $(input).click(); $(in
 pick('aBtn', 'aIn', loadAudio);
 pick('bgBtn', 'bgIn', f => loadMedia(f, 'bg', 'bgName'));
 pick('lgBtn', 'lgIn', f => loadMedia(f, 'logo', 'lgName'));
+$('lgCentre').onclick = () => { S.logoPos = 'custom'; S.logoX = .5; S.logoY = .5; syncInputs(); persist(); };
 pick('ovBtn', 'ovIn', f => loadMedia(f, 'ov', 'ovName'));
 pick('lrcBtn', 'lrcIn', async f => { const t = await f.text(); $('lrcText').value = t; applyLyrics(t); });
 const clr = (slot, nameEl) => () => { const m = media[slot]; if(m && m.v){ m.v.pause(); m.v.removeAttribute('src'); } media[slot] = null; orig[slot] = null; $(nameEl).textContent = 'None'; };
@@ -819,7 +860,7 @@ $('lotIn').onchange = async e => { const f = e.target.files[0]; e.target.value =
 $('lotClr').onclick = () => { if(lot){ try{ lot.anim.destroy(); }catch(_){} } lot = null; $('lotName').textContent = 'None'; };
 $('lgCrop').onclick = () => recrop('logo'); $('bgCrop').onclick = () => recrop('bg'); $('ovCrop').onclick = () => recrop('ov');
 $('previewIntro').onclick = () => { if(!track){ status('Load a track first.'); return; } seek(+S.clipStart || 0); if(!playing) play(); };
-$('bgClr').onclick = clr('bg', 'bgName'); $('lgClr').onclick = clr('logo', 'lgName'); $('ovClr').onclick = clr('ov', 'ovName');
+$('bgClr').onclick = clr('bg', 'bgName'); $('lgClr').onclick = () => { dropLogoVideo(); clr('logo', 'lgName')(); }; $('ovClr').onclick = clr('ov', 'ovName');
 $('lrcApply').onclick = () => applyLyrics($('lrcText').value);
 $('lrcCopy').onclick = () => { const t = lyrics.length ? toLRC(lyrics) : $('lrcText').value; navigator.clipboard.writeText(t).then(() => status('LRC copied.'), () => status("Couldn't copy.")); };
 $('tapStart').onclick = () => {
