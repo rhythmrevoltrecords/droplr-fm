@@ -84,7 +84,16 @@ in vec2 uv; out vec4 o;
 vec2 cbcr(vec3 c){ return vec2(-.168736*c.r-.331264*c.g+.5*c.b, .5*c.r-.418688*c.g-.081312*c.b); }
 void main(){
   vec3 c = texture(src, uv).rgb; float a = 1.;
-  if(keyOn > .5){
+  // keyOn: 1 = remove a colour, 2 = remove black, 3 = remove white.
+  if(keyOn > 2.5){
+    // White: darker means more solid. Colour is un-mixed from the white so edges don't go grey.
+    a = smoothstep(thr*.5, thr*.5 + soft*.5 + .001, 1. - min(min(c.r, c.g), c.b));
+    c = clamp((c - (1. - a))/max(a, .001), 0., 1.);
+  } else if(keyOn > 1.5){
+    // Black: brighter means more solid, so glows fade out smoothly instead of ending in a hard edge.
+    a = smoothstep(thr*.5, thr*.5 + soft*.5 + .001, max(max(c.r, c.g), c.b));
+    c = clamp(c/max(a, .001), 0., 1.);
+  } else if(keyOn > .5){
     float d = distance(cbcr(c), cbcr(key));
     a = smoothstep(thr*.5, thr*.5 + soft*.5 + .001, d);
     float kmax = max(max(key.r, key.g), key.b);
@@ -173,7 +182,7 @@ export class Keyer {
     gl.bindTexture(gl.TEXTURE_2D, this.t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.useProgram(this.k.p); gl.uniform1i(this.k.u.src, 0);
-    gl.uniform3f(this.k.u.key, key[0]/255, key[1]/255, key[2]/255); gl.uniform1f(this.k.u.thr, thr); gl.uniform1f(this.k.u.soft, soft); gl.uniform1f(this.k.u.keyOn, on ? 1 : 0);
+    gl.uniform3f(this.k.u.key, key[0]/255, key[1]/255, key[2]/255); gl.uniform1f(this.k.u.thr, thr); gl.uniform1f(this.k.u.soft, soft); gl.uniform1f(this.k.u.keyOn, on === true ? 1 : +on || 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return this.c;
   }
