@@ -292,9 +292,27 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         <label class="row"><span>Blur</span><input type="range" data-k="bgBlur" min="0" max="1" step=".05"><output></output></label>
         <div class="row two"><span>Mirror</span><select data-k="bgMirror"><option value="off">Off</option><option value="h">Left to right</option><option value="quad">Four ways</option></select></div>
         <label class="chk"><input type="checkbox" data-k="bgDrift">Slow drift and zoom</label>
-        <div class="line" style="margin-top:12px"><button class="btn" id="lgBtn">Centre logo</button><button class="btn" id="lgCrop">Crop</button><button class="btn" id="lgClr">Clear</button><span class="file" id="lgName">None</span></div>
-        <input type="file" id="lgIn" accept="image/*" class="hide">
-        <div class="row two"><span>Logo shape</span><select data-k="logoMode"><option value="circle">Circle crop</option><option value="free">As is (keeps transparency)</option></select></div>
+      </div>
+    </details>
+    <details>
+      <summary>Logo</summary>
+      <div class="body">
+        <div class="line"><button class="btn" id="lgBtn">Image or video</button><button class="btn" id="lgCrop">Crop</button><button class="btn" id="lgClr">Clear</button><span class="file" id="lgName">None</span></div>
+        <input type="file" id="lgIn" accept="image/*,video/*" class="hide">
+        <div class="row two"><span>Placement</span><select data-k="logoPos" aria-label="Where the logo goes">
+          <option value="inside">Inside the visualiser</option>
+          <option value="center">Centre of the video</option>
+          <optgroup label="Corners and edges"><option value="tl">Top left</option><option value="tc">Top centre</option><option value="tr">Top right</option><option value="ml">Middle left</option><option value="mr">Middle right</option><option value="bl">Bottom left</option><option value="bc">Bottom centre</option><option value="br">Bottom right</option></optgroup>
+          <option value="custom">Anywhere (custom)</option>
+        </select></div>
+        <label class="row" data-when="logoPos=custom"><span>Left / right</span><input type="range" data-k="logoX" min="0" max="1" step=".01"><output></output></label>
+        <label class="row" data-when="logoPos=custom"><span>Up / down</span><input type="range" data-k="logoY" min="0" max="1" step=".01"><output></output></label>
+        <div class="line" data-when="logoPos!=inside" style="margin-top:-4px"><button class="btn" id="lgCentre">Centre in the video</button></div>
+        <label class="row" data-when="logoPos!=inside"><span>Size</span><input type="range" data-k="logoSize" min=".04" max=".8" step=".01"><output></output></label>
+        <div class="row two"><span>Shape</span><select data-k="logoMode"><option value="circle">Circle crop</option><option value="free">As is (keeps transparency)</option></select></div>
+        <label class="row"><span>Opacity</span><input type="range" data-k="logoOpacity" min="0" max="1" step=".05"><output></output></label>
+        <label class="chk" data-when="logoPos!=inside"><input type="checkbox" data-k="logoBeat">Pulse on the beat</label>
+        <p class="note">Videos loop with the track. For a see-through logo use a PNG, or a WebM with transparency (Chrome) or a transparent HEVC .mov (Safari).</p>
       </div>
     </details>
     <details>
