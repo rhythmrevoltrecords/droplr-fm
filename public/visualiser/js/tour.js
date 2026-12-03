@@ -50,6 +50,7 @@ const HELP = {
   lyClipOnly: 'Listens to just the part you are exporting, which is much faster than the whole track. Lines elsewhere are kept.',
   lyricFont: 'The font for the lyrics only. Leave it on Same as the title font to match the title.',
   lyricY: 'Moves the lyrics up and down: left is the top of the video, the middle is centre, right is the bottom. Centre in the video puts it back in the middle.',
+  milkFavOnly: 'In Shuffle, change only between your starred presets. Star them in the list, or with Favourite this while one is playing. Needs at least two favourites; otherwise it uses all of them.',
   fadeInLen: 'How long the fade in from black lasts, from the start of the clip.',
   fadeOutLen: 'How long the fade out to black lasts, ending at the end of the clip.',
   fadeAudio: 'Fades the sound in the exported video over the same lengths. The preview stays at full volume.',

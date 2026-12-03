@@ -112,6 +112,12 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 .plist button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 9px;border-radius:7px;font-size:12.5px;color:var(--dim);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plist button:hover{background:var(--raised);color:var(--ink)}
 .plist button[aria-current=true]{background:var(--acc-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc-line)}
+.plist .prow{display:flex;align-items:center;gap:2px}
+.plist .prow .pn{flex:1;min-width:0}
+.plist .prow .pf{flex:0 0 auto;width:30px;padding:7px 0;text-align:center;font-size:14px;color:var(--faint)}
+.plist .prow .pf.on{color:var(--acc)}
+.plist .prow .pf:hover{color:var(--ink)}
+#milkFavCur[aria-pressed=true]{color:var(--acc);border-color:var(--acc-line)}
 .bar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .2s linear}
 .status{font-size:13px;color:var(--dim);margin-top:10px;min-height:20px}
@@ -261,9 +267,13 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
           <p class="note" id="milkModeNote"></p>
           <div class="row two" id="milkEveryRow"><span>Change on</span><select id="milkEvery"><option value="drops">Each drop</option><option value="b4">Every 4 bars</option><option value="b8">Every 8 bars</option><option value="b16">Every 16 bars</option><option value="8">Every 8 seconds</option><option value="15">Every 15 seconds</option><option value="30">Every 30 seconds</option></select></div>
           <div class="line" id="milkReseedRow"><button class="btn" id="milkReseed">Reshuffle</button></div>
+          <label class="chk" id="milkFavOnlyRow"><input type="checkbox" data-k="milkFavOnly">Shuffle only my favourites (needs 2 or more)</label>
+          <div class="chips" id="milkView" role="group" aria-label="Which presets to list" style="margin:6px 0 0"><button class="chip" data-v="all">All</button><button class="chip" data-v="favs">★ Favourites <span id="milkFavCount"></span></button></div>
           <input type="search" id="milkSearch" placeholder="Search presets" aria-label="Search presets">
           <div class="plist" id="milkList" role="listbox"></div>
           <div class="line"><button class="btn" id="milkPrev">Previous</button><button class="btn" id="milkNext">Next</button><button class="btn" id="milkRand">Random</button></div>
+          <div class="line"><button class="btn" id="milkFavCur" aria-pressed="false">☆ Favourite this</button></div>
+          <p class="note">Favourites are saved in this browser.</p>
 
           <label class="row"><span>Blend time</span><input type="range" data-k="milkBlendT" min="0" max="8" step=".5"><output></output></label>
           <label class="row"><span>Opacity</span><input type="range" data-k="milkOpacity" min=".1" max="1" step=".05"><output></output></label>
