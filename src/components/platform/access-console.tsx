@@ -70,7 +70,7 @@ export function InviteForm({ emailReady }: { emailReady: boolean }) {
     <form onSubmit={submit} className="space-y-4">
       <div role="radiogroup" aria-label="Invite type" className="grid grid-cols-2 rounded-xl border p-1 text-sm sm:w-96">
         {(["people", "open"] as const).map((m) => (
-          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`rounded-lg px-3 py-1.5 font-medium ${mode === m ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`rounded-[7px] px-3 py-1.5 font-medium ${mode === m ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
             {m === "people" ? "Specific people" : "Open link"}
           </button>
         ))}

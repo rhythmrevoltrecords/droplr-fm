@@ -90,7 +90,7 @@ export default async function SignupPage(props: { searchParams: Promise<SP> }) {
       )}
       {!invite?.kind && <div role="radiogroup" aria-label="Account type" className="mb-5 grid grid-cols-2 rounded-xl border p-1 text-sm">
         {(["artist", "label"] as const).map((k) => (
-          <Link key={k} role="radio" aria-checked={kind === k} href={keep(k)} className={`rounded-lg px-3 py-2 text-center font-medium transition ${kind === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+          <Link key={k} role="radio" aria-checked={kind === k} href={keep(k)} className={`rounded-[7px] px-3 py-2 text-center font-medium transition ${kind === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
             {k === "artist" ? "I'm an artist" : "I run a label"}
           </Link>
         ))}

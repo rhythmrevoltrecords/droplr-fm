@@ -100,7 +100,7 @@ export function SplitsEditor({ releaseId, initial, version, exists, canCreate }:
                 <select id={`sp-r-${i}`} value={r.role} onChange={(e) => set(i, { role: e.target.value as Role })} className={field}>{ROLES.map((x) => <option key={x} value={x}>{ROLE_LABEL[x]}</option>)}</select>
               </div>
               <div className="space-y-1"><label htmlFor={`sp-s-${i}`} className="text-xs text-muted-foreground">Share %</label><input id={`sp-s-${i}`} inputMode="decimal" value={r.share} onChange={(e) => set(i, { share: e.target.value })} className={`${field} tabular-nums`} /></div>
-              <button type="button" onClick={() => { setRows((rs) => rs.filter((_, j) => j !== i)); setDirty(true); }} disabled={rows.length === 1} aria-label={`Remove ${r.name || "this person"}`} className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:text-red-400 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button>
+              <button type="button" onClick={() => { setRows((rs) => rs.filter((_, j) => j !== i)); setDirty(true); }} disabled={rows.length === 1} aria-label={`Remove ${r.name || "this person"}`} className="grid h-10 w-10 place-items-center rounded-[6px] text-muted-foreground hover:text-red-400 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button>
               {r.state && !dirty && (
                 <p className={`text-xs sm:col-span-5 ${STATE[r.state].cls}`}>{STATE[r.state].text}{r.state === "disputed" && r.note ? `: "${r.note}"` : ""}</p>
               )}

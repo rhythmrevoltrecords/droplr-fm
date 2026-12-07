@@ -36,7 +36,7 @@ export default async function PlatformFeedback(props: { searchParams: Promise<{ 
         </div>
         <nav className="inline-flex rounded-lg border p-1 text-sm">
           {FILTERS.map(([k, l]) => (
-            <Link key={k} href={`/platform/feedback?show=${k}`} className={`rounded-md px-3 py-1.5 ${show === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>{l}</Link>
+            <Link key={k} href={`/platform/feedback?show=${k}`} className={`rounded-[7px] px-3 py-1.5 ${show === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>{l}</Link>
           ))}
         </nav>
       </div>

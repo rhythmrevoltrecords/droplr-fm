@@ -79,7 +79,7 @@ export function BillingPlans({
               role="radio"
               aria-checked={interval === i}
               onClick={() => setBillingInterval(i)}
-              className={cn("rounded-md px-3 py-1.5 capitalize", interval === i ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground")}
+              className={cn("rounded-[7px] px-3 py-1.5 capitalize", interval === i ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               {i}
             </button>

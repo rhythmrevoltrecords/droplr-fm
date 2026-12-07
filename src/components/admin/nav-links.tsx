@@ -215,7 +215,7 @@ function MoreSheet({ items, active, onClose, returnFocus }: { items: Item[]; act
                   const on = active === n.href;
                   return (
                     <li key={n.href}>
-                      <Link href={n.href} aria-current={on ? "page" : undefined} onClick={close} className="flex min-h-[76px] flex-col items-center justify-start gap-1.5 rounded-2xl px-1 pt-2 text-center text-[11px] leading-tight">
+                      <Link href={n.href} aria-current={on ? "page" : undefined} onClick={close} className="flex min-h-[76px] flex-col items-center justify-start gap-1.5 px-1 pt-2 text-center text-[11px] leading-tight">
                         <span className={cn("grid h-12 w-12 place-items-center rounded-2xl", on ? "bg-violet-600 text-white" : "bg-secondary text-foreground")}>
                           <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden />
                         </span>
