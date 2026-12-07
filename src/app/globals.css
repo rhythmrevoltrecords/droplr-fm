@@ -459,6 +459,17 @@
   color: #0a0a0a;
 }
 
+/* ---------- Bottom sheets (phone More menu) ----------
+   In and out both ease out (nothing eases in). Out is quicker than in. */
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes scrim-in { from { opacity: 0; } }
+@keyframes scrim-out { to { opacity: 0; } }
+.sheet-in { animation: sheet-in .3s cubic-bezier(.16,1,.3,1); }
+.sheet-out { animation: sheet-out .2s cubic-bezier(.16,1,.3,1) forwards; }
+.scrim-in { animation: scrim-in .3s cubic-bezier(.16,1,.3,1); }
+.scrim-out { animation: scrim-out .2s cubic-bezier(.16,1,.3,1) forwards; }
+
 /* ---------------------------------------------------------------------------
    Touch.
    No grey flash on tap; the real :active states below (and Button's press scale)

@@ -11,6 +11,9 @@ import { planOf } from "@/lib/plans";
 import type { TourStep } from "@/lib/tour";
 import { cn } from "@/lib/utils";
 
+/** A nav entry. `tab` puts it on the phone tab bar (four of them); `group` labels where it sits in the phone's More sheet. */
+export type NavItem = { href: string; label: string; wide?: boolean; tour?: string; tab?: boolean; group?: string };
+
 export type ShellOrg = { name: string; plan: string; logoUrl?: string | null; themePreference?: string | null; accentColor?: string | null; dashboardGlow?: boolean | null };
 
 export function themeClass(pref: string | null | undefined) {
@@ -18,10 +21,10 @@ export function themeClass(pref: string | null | undefined) {
 }
 
 /** Admin + artist dashboard chrome. Theme follows Organization.themePreference (dark by default). */
-export function AppShell({ user, nav, children, billingHref, accountHref, feedbackHref, feedbackUnread = false, tour }: { user: { email: string; role: string; artistName: string | null; organization: ShellOrg }; nav: { href: string; label: string; wide?: boolean; tour?: string }[]; children: React.ReactNode; /** Label admins only: plan badge links here, and Free shows an Upgrade button. */ billingHref?: string; /** Account page (password, sessions); the name in the header links here. */ accountHref?: string; /** Feedback page; the dot shows when the droplr.fm team has replied. */ feedbackHref?: string; feedbackUnread?: boolean; /** First-login walkthrough: omit once the user has finished or skipped it. */ tour?: TourStep[] }) {
+export function AppShell({ user, nav, children, billingHref, accountHref, feedbackHref, feedbackUnread = false, tour }: { user: { email: string; role: string; artistName: string | null; organization: ShellOrg }; nav: NavItem[]; children: React.ReactNode; /** Label admins only: plan badge links here, and Free shows an Upgrade button. */ billingHref?: string; /** Account page (password, sessions); the name in the header links here. */ accountHref?: string; /** Feedback page; the dot shows when the droplr.fm team has replied. */ feedbackHref?: string; feedbackUnread?: boolean; /** First-login walkthrough: omit once the user has finished or skipped it. */ tour?: TourStep[] }) {
   const org = user.organization;
   return (
-    <div className={cn(themeClass(org.themePreference), "relative isolate min-h-dvh bg-background text-foreground", org.dashboardGlow !== false && "glow-on")}>
+    <div className={cn(themeClass(org.themePreference), "relative isolate min-h-dvh bg-background text-foreground max-md:pb-[calc(3.5rem+env(safe-area-inset-bottom))]", org.dashboardGlow !== false && "glow-on")}>
       {org.dashboardGlow !== false && <DashboardGlow accent={org.accentColor} />}
       <header
         // Home Screen app (status bar is translucent): keep the header below the clock / Dynamic Island.
@@ -57,7 +60,6 @@ export function AppShell({ user, nav, children, billingHref, accountHref, feedba
             <form method="post" action="/api/auth/logout"><button className="text-muted-foreground hover:text-foreground">Log out</button></form>
           </div>
         </div>
-        <MobileNav nav={nav} />
       </header>
       <main className="container relative py-6 sm:py-8">{children}</main>
       {tour && tour.length > 0 && <ProductTour steps={tour} />}
@@ -70,6 +72,8 @@ export function AppShell({ user, nav, children, billingHref, accountHref, feedba
           <a href="mailto:support@droplr.fm" className="hover:text-foreground">Support</a>
         </nav>
       </footer>
+      {/* Outside the header on purpose: its backdrop-blur would become the containing block of a fixed bar. */}
+      <MobileNav nav={nav} />
     </div>
   );
 }

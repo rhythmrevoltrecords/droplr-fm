@@ -134,7 +134,7 @@ export function CreateLinkModal({ releaseLimitReached }: { releaseLimitReached: 
       )}
 
       {toast && (
-        <div role="status" className={cn("fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-[60] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-medium shadow-2xl", toast.ok ? "bg-violet-500 text-white" : "bg-red-500 text-white")}>
+        <div role="status" className={cn("fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-[60] md:bottom-[max(1.5rem,env(safe-area-inset-bottom))] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-medium shadow-2xl", toast.ok ? "bg-violet-500 text-white" : "bg-red-500 text-white")}>
           {toast.text}
         </div>
       )}
