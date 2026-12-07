@@ -89,7 +89,7 @@ export function InviteForm({ emailReady }: { emailReady: boolean }) {
       ) : (
         <div className="space-y-2 sm:w-64">
           <Label htmlFor="inv-max">How many people can use it</Label>
-          <Input id="inv-max" type="number" min={1} max={500} value={maxUses} onChange={(e) => setMaxUses(Number(e.target.value))} />
+          <Input id="inv-max" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} value={maxUses || ""} onChange={(e) => setMaxUses(Math.min(500, Number(e.target.value.replace(/\D/g, "")) || 0))} />
           <p className="text-xs text-muted-foreground">Share it anywhere (DMs, a group chat). It stops working after this many signups.</p>
         </div>
       )}

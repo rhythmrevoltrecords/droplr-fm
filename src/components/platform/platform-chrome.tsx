@@ -44,7 +44,7 @@ export async function PlatformChrome({ email, active, children }: { email: strin
             <Link href="/admin" className="shrink-0 rounded-full border border-white/[0.1] px-3 py-1 text-muted-foreground hover:border-white/20 hover:text-foreground">My account</Link>
           </div>
         </div>
-        <nav aria-label="Console" className="container flex gap-1 overflow-x-auto pb-2 text-sm md:hidden">
+        <nav aria-label="Console" className="container flex gap-1 overflow-x-auto pb-2 text-sm md:hidden snap-x snap-mandatory [&>*]:snap-start">
           {tabs.map((t) => (
             <Link key={t.key} href={t.href} aria-current={active === t.key ? "page" : undefined} className={cn("shrink-0 rounded-full px-3 py-1", active === t.key ? "bg-white/[0.1] text-foreground" : "bg-white/[0.03] text-muted-foreground")}>
               {t.label}{t.count > 0 ? ` · ${t.count}` : ""}

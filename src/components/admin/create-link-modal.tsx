@@ -123,7 +123,7 @@ export function CreateLinkModal({ releaseLimitReached }: { releaseLimitReached: 
               </div>
               <Button ref={closeRef} size="icon" variant="ghost" onClick={() => setOpen(false)} aria-label="Close"><X /></Button>
             </div>
-            <div className="relative overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:px-6">
+            <div className="relative overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:px-6">
               <h3 className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">Available now</h3>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{active.map(card)}</div>
               <h3 className="mb-3 mt-10 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">Coming soon</h3>

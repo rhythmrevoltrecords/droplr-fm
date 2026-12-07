@@ -185,7 +185,7 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
           <div>
             <label htmlFor="ce-email" className="block text-sm font-semibold">Email</label>
             <input
-              id="ce-email" type="email" required autoComplete="email" inputMode="email" value={email}
+              id="ce-email" type="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} required autoComplete="email" inputMode="email" value={email}
               onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com"
               className="mt-1.5 h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2"
               style={{ ["--tw-ring-color" as string]: accent }}

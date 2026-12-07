@@ -146,6 +146,9 @@ export function ReleaseView({ release, live, variantId, query, spotifyEnabled, d
                 id="email"
                 name="email"
                 type="email"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
                 required
                 autoComplete="email"
                 inputMode="email"

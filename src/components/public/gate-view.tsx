@@ -218,6 +218,9 @@ function GateStepRow({
           id="gate-email"
           name="email"
           type="email"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
           required
           autoComplete="email"
           inputMode="email"

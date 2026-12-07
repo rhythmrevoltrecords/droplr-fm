@@ -92,7 +92,7 @@ export function AgreementForm({ id, initial, artists, releases }: { id?: string;
         ))}
         <div className="space-y-1.5">
           <label htmlFor="ag-notice" className="text-xs text-muted-foreground">Notice period (days)</label>
-          <input id="ag-notice" type="number" min={0} max={AGREEMENT_LIMITS.maxNoticeDays} value={v.noticeDays} onChange={(e) => set("noticeDays", e.target.value)} placeholder={String(DEFAULT_NOTICE_DAYS)} className={field} />
+          <input id="ag-notice" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={String(AGREEMENT_LIMITS.maxNoticeDays).length} value={v.noticeDays} onChange={(e) => set("noticeDays", e.target.value.replace(/\D/g, ""))} placeholder={String(DEFAULT_NOTICE_DAYS)} className={field} />
         </div>
         <p className="text-xs text-muted-foreground sm:col-span-4">With an end date on a signed agreement, droplr reminds the label team on the day notice is due: the end date less the notice period, or {DEFAULT_NOTICE_DAYS} days if you leave it blank.</p>
       </fieldset>

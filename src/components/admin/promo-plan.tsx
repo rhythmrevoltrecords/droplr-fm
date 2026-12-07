@@ -247,7 +247,7 @@ function AddTask({ releaseId, releaseDay, count, onAdded }: { releaseId: string;
             <fieldset className="space-y-1.5">
               <legend className="text-sm font-medium">When</legend>
               <div className="flex gap-2">
-                {side !== "on" && <input aria-label="Days" type="number" min={1} max={TASK_LIMITS.maxDay} value={n} onChange={(e) => setN(e.target.value)} className="h-10 w-20 rounded-md border bg-background px-2 text-sm tabular-nums" />}
+                {side !== "on" && <input aria-label="Days" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={String(TASK_LIMITS.maxDay).length} value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, ""))} className="h-10 w-20 rounded-md border bg-background px-2 text-sm tabular-nums" />}
                 <select aria-label="Before or after release day" value={side} onChange={(e) => setSide(e.target.value as typeof side)} className="h-10 rounded-md border bg-background px-2 text-sm">
                   <option value="before">days before</option>
                   <option value="on">on release day</option>

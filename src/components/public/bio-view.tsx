@@ -230,6 +230,9 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                             required
                             maxLength={254}
                             autoComplete="email"
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            spellCheck={false}
                             inputMode="email"
                             placeholder="you@email.com"
                             className="h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/60"
