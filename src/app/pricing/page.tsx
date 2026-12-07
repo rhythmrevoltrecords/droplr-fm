@@ -44,7 +44,7 @@ export default function PricingPage() {
       <main className="sc pr">
         <div className="sc-wrap">
           <section className="pr-top" aria-labelledby="pr-h">
-            <h1 className="sc-display" id="pr-h"><span className="sc-l">Per account.</span> <span className="sc-l">Never per <em>release.</em></span></h1>
+            <h1 className="sc-display" id="pr-h"><span className="sc-l">Pay for the account</span> <span className="sc-l">not each release.</span></h1>
             <p className="sc-lede">
               Start free with {word(free.artists)} artist and {word(free.releases)} new releases in any 12 months, as an artist or a label.
               Prices in Australian dollars, tax included, monthly or yearly with two months free. No per-release fees.
