@@ -39,14 +39,12 @@ function check(name: string, ok: boolean, detail = "") {
 // Mock Resend so nothing leaves the machine.
 let sentTo: string[] = [];
 let failNext: string | null = null;
-let batchCalls = 0;
 let maxBatch = 0;
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
   const u = String(url);
   if (u.includes("api.resend.com")) {
     const body = JSON.parse(String(init?.body)) as { to: string[] }[];
-    batchCalls++;
     maxBatch = Math.max(maxBatch, body.length);
     if (failNext && body.some((m) => m.to[0] === failNext)) {
       return new Response(JSON.stringify({ message: "invalid address" }), { status: 422 });

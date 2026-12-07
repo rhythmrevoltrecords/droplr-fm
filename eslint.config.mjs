@@ -21,6 +21,8 @@ const config = [
       "prefer-const": "warn",
     },
   },
+  // Netlify's scheduled/background functions are written the way Netlify documents them: an unnamed default export.
+  { files: ["netlify/functions/**"], rules: { "import/no-anonymous-default-export": "off" } },
   // Test scripts poke at parsed JSON (structured data, API bodies); `any` is fine there.
   { files: ["scripts/**"], rules: { "@typescript-eslint/no-explicit-any": "off", "@typescript-eslint/no-unused-expressions": "off" } },
 ];

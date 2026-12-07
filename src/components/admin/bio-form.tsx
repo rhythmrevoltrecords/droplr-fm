@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import type { BioFontId, BioThemeId } from "@/lib/bio-themes";
 import type { BlurLevel, IconStyle } from "@/lib/page-look";
-import { BIO_SUBSCRIBE_TEXT_MAX, DEFAULT_SUBSCRIBE_TEXT, subscribeButtonText, subscribeConsentLine } from "@/lib/bio-subscribe";
+import { BIO_SUBSCRIBE_TEXT_MAX, DEFAULT_SUBSCRIBE_TEXT, subscribeConsentLine } from "@/lib/bio-subscribe";
 import { SECTION_HINTS, SECTION_LABELS, moveSection, sectionOrder, serialiseOrder } from "@/lib/bio-sections";
 import { missingFields, missingLine } from "@/lib/bio-form-check";
 import { slugify } from "@/lib/utils";

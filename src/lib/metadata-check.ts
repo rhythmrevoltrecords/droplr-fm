@@ -119,7 +119,6 @@ const VERSION_WORDS = [
 /** Words a title-case rule leaves lowercase unless they lead or close the title. */
 const MINOR_WORDS = new Set(["a", "an", "the", "and", "but", "or", "nor", "as", "at", "by", "for", "in", "of", "on", "to", "up", "via"]);
 
-const bracketed = (title: string) => [...title.matchAll(/[([]([^)\]]*)[)\]]/g)].map((m) => m[1].trim());
 
 /** Everything outside brackets — the title proper. */
 const bareTitle = (title: string) => title.replace(/[([][^)\]]*[)\]]/g, " ").replace(/\s+/g, " ").trim();

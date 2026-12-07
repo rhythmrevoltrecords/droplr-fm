@@ -235,7 +235,7 @@ async function main() {
     check("another account's dashboard sees none of it", !(await duePromoWork(other.id, NOW)).some((w) => w.releaseId === rel.id));
 
     console.log("\n5. Pages");
-    const twin = await mkRel(pro, "twin", { title: `Twin ${RUN}`, artistName: "Someone Else" });
+    await mkRel(pro, "twin", { title: `Twin ${RUN}`, artistName: "Someone Else" });
     const month = new Date(releaseDate.getTime()).toISOString().slice(0, 7);
     const calPage = async (as: string) => (await fetch(`${BASE}/admin/calendar?m=${month}`, { headers: { Cookie: `dfm_session=${as}` }, redirect: "manual" }));
     const cal = await calPage(sOwner);
