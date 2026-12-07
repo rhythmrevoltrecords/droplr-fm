@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest } from "next/server";
 import { withdrawTokenHash } from "@/lib/contest-server";
 import { prisma } from "@/lib/db";
 import { prefsPage } from "@/lib/email-prefs";

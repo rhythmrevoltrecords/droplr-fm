@@ -1,5 +1,5 @@
 import { SITE_URL } from "@/lib/env";
-import { GATE_PLATFORMS, SC_COMMENT_MAX, effectiveProof, fanRows, isGatePlatform, isSoundcloudSetUrl, soundcloudLabel, stepLabel, type Enforcement, type Proof } from "@/lib/gate-steps";
+import { SC_COMMENT_MAX, effectiveProof, fanRows, isSoundcloudSetUrl, soundcloudLabel, stepLabel, type Enforcement, type Proof } from "@/lib/gate-steps";
 import { ArtworkHero, ArtworkPageShell, ShellFooter, type PublicTheme } from "./artwork-shell";
 import type { PageLook } from "@/lib/page-look";
 import { lookShell } from "./page-look-shell";

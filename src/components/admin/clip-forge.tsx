@@ -245,6 +245,7 @@ export function ClipForge(props: ClipForgeProps) {
     },
     // logoRef is a ref on purpose: it must not re-run the paint callback identity on load. logoReady
     // is the dependency that triggers the repaint, the same way artReady does for the cover.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsLoaded and logoReady are listed to force a repaint when they load
     [palette, copy, frames, fontFamily, logoReady, style, entrance, ending, fadeIn, fadeOut, demo, words, typeCut, typeLoops, typeFont, typeBg, typeGlitch, typeColours, endLine, fontsLoaded, discEntrance, discKind, discRing, windowLines, lyricsNext, props.title, typeLyrics],
   );
 
@@ -922,7 +923,6 @@ export function ClipForge(props: ClipForgeProps) {
             <div className="relative mx-auto overflow-hidden rounded-lg ring-1 ring-white/10" style={{ aspectRatio: size.ratio, maxWidth: aspect === "tall" ? 260 : 340 }}>
               <canvas ref={frameRef} className="h-full w-full" />
               {result && downloadUrl && (
-                // eslint-disable-next-line jsx-a11y/media-has-caption
                 <video src={downloadUrl} controls playsInline className="absolute inset-0 h-full w-full bg-black" />
               )}
             </div>

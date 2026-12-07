@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { after } from "next/server";
-import { bioAddress, indexNowOn, pingIndexNow, releaseAddress } from "@/lib/indexnow-server";
+import { indexNowOn, pingIndexNow, releaseAddress } from "@/lib/indexnow-server";
 import { labelRelease } from "@/lib/admin-guard";
 import { resolveReleaseArtist } from "@/lib/artists";
 import { prisma } from "@/lib/db";
