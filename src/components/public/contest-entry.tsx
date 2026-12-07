@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { SITE_URL } from "@/lib/env";
+import { RollingNumber } from "@/components/ui/rolling-number";
 import {
   checkEntryLink, closingMessage, contestState, deadlineText, DECLARATION_TEXT, embedFor, galleryVisible, hostLabelFor,
   type ContestState, type EntryWarning,
@@ -307,7 +308,7 @@ function Gallery({ contest, accent }: { contest: ContestView; accent: string }) 
                   style={mine ? { backgroundColor: accent } : undefined}
                 >
                   <span aria-hidden>{mine ? "♥" : "♡"}</span>
-                  <span>{counts[e.id] ?? 0}</span>
+                  <RollingNumber value={counts[e.id] ?? 0} />
                 </button>
               </div>
 

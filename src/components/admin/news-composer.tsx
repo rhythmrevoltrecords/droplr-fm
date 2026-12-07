@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { RollingNumber } from "@/components/ui/rolling-number";
 
 export type NewsDraft = {
   id?: string;
@@ -230,7 +231,7 @@ export function NewsComposer({
             </Select>
           </div>
           <p className={cn("text-sm", count === 0 ? "text-amber-400" : "text-muted-foreground")}>
-            This will reach <strong className="text-foreground">{audience}</strong>
+            This will reach <strong className="text-foreground">{count === null ? audience : <><RollingNumber value={count} format={(n) => n.toLocaleString()} /> {count === 1 ? "fan" : "fans"}</>}</strong>
             {count === 0 ? " — nobody matches yet, so there's nothing to send." : "."}
           </p>
         </CardContent>

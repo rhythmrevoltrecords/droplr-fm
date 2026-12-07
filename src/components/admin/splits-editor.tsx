@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { bpsToPercent, percentToBps, ROLE_LABEL, ROLES, SPLIT_LIMITS, TOTAL_BPS, type PartyState, type Role } from "@/lib/royalties";
+import { RollingNumber } from "@/components/ui/rolling-number";
 
 export type SplitRow = { id?: string; name: string; email: string; role: Role; share: string; state?: PartyState; note?: string | null };
 
@@ -109,7 +110,7 @@ export function SplitsEditor({ releaseId, initial, version, exists, canCreate }:
         </ol>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" size="sm" disabled={rows.length >= SPLIT_LIMITS.parties} onClick={() => { setRows((rs) => [...rs, { name: "", email: "", role: "producer", share: "0" }]); setDirty(true); }}><Plus /> Add a person</Button>
-          <span className={`text-sm tabular-nums ${total === TOTAL_BPS ? "text-emerald-400" : "text-amber-400"}`} aria-live="polite">Total {bpsToPercent(total)}%{total === TOTAL_BPS ? "" : " (has to be 100%)"}</span>
+          <span className={`text-sm tabular-nums ${total === TOTAL_BPS ? "text-emerald-400" : "text-amber-400"}`} aria-live="polite">Total <RollingNumber value={total} format={bpsToPercent} />%{total === TOTAL_BPS ? "" : " (has to be 100%)"}</span>
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t pt-4">
           <Button type="button" onClick={save} disabled={busy !== null || !dirty || total !== TOTAL_BPS}>{busy === "save" ? "Saving…" : "Save"}</Button>

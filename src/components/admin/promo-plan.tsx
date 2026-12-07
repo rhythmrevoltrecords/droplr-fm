@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ASSIGNEE_LABEL, ASSIGNEES, dayWords, TASK_LIMITS, type Assignee } from "@/lib/release-tasks";
+import { RollingNumber } from "@/components/ui/rolling-number";
 
 export type PromoItem = { key: string; day: number; title: string; body: string; href: string | null; external: boolean; date: string; overdue: boolean; today: boolean; done: boolean; assignee: Assignee | null };
 export type TaskItem = { id: string; day: number; title: string; note: string | null; assignee: Assignee; done: boolean };
@@ -90,7 +91,7 @@ export function PromoPlan({ releaseId, items, tasks: initialTasks, team, automat
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Promo plan progress">
               <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
             </div>
-            <span className="text-sm tabular-nums text-muted-foreground">{doneCount}/{total}</span>
+            <span className="text-sm tabular-nums text-muted-foreground"><RollingNumber value={doneCount} />/{total}</span>
           </div>
           {team.label && !team.can && (
             <p className="text-sm text-muted-foreground">

@@ -470,6 +470,15 @@
 .scrim-in { animation: scrim-in .3s cubic-bezier(.16,1,.3,1); }
 .scrim-out { animation: scrim-out .2s cubic-bezier(.16,1,.3,1) forwards; }
 
+/* ---------- Rolling numbers (components/ui/rolling-number.tsx) ----------
+   Each strip is ten lines of 1lh stacked in a column; -10% per digit moves it one line. */
+.roll { position: relative; display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.roll-strips { position: absolute; inset: 0; display: flex; align-items: flex-start; }
+.roll-char, .roll-col { display: block; height: 1.25em; height: 1lh; }
+.roll-col { overflow: hidden; }
+.roll-col > span { display: flex; flex-direction: column; transition: transform .3s cubic-bezier(.65,0,.35,1); will-change: transform; }
+.roll-col > span > span { display: block; height: 1.25em; height: 1lh; }
+
 /* ---------------------------------------------------------------------------
    Touch.
    No grey flash on tap; the real :active states below (and Button's press scale)
