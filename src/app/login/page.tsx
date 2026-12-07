@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { ctaCopy } from "@/lib/launch";
 import { NOINDEX } from "@/lib/seo";
+import { PasswordField } from "@/components/ui/password-field";
 
 // Home Screen / install from the login page opens as the dashboard app.
 export const metadata = { ...NOINDEX, title: "Log in", manifest: "/app/manifest.webmanifest", appleWebApp: { capable: true, title: "droplr", statusBarStyle: "black-translucent" as const } };
@@ -18,7 +19,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ error?:
         <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" required autoComplete="email" /></div>
         <div className="space-y-2">
           <div className="flex items-baseline justify-between"><Label htmlFor="password">Password</Label><Link href="/forgot-password" className="text-xs text-muted-foreground underline hover:text-foreground">Forgot password?</Link></div>
-          <Input id="password" name="password" type="password" required autoComplete="current-password" />
+          <PasswordField id="password" name="password" mode="signin" required />
         </div>
         {searchParams.verified && <p className="text-sm text-emerald-400">Email confirmed. Log in to carry on.</p>}
         {searchParams.verify === "invalid" && <p className="text-sm text-red-400">That confirmation link is invalid, used or expired. Log in and press Resend link.</p>}

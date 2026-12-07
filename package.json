@@ -65,7 +65,8 @@
     "test:beta": "tsx --env-file-if-exists=.env scripts/test-beta.ts",
     "test:signupsource": "tsx --env-file-if-exists=.env scripts/test-signup-source.ts",
     "test:suspend": "tsx --env-file-if-exists=.env scripts/test-suspend.ts",
-    "test:sccomment": "tsx --env-file-if-exists=.env scripts/test-sc-comment.ts"
+    "test:sccomment": "tsx --env-file-if-exists=.env scripts/test-sc-comment.ts",
+    "test:password": "tsx scripts/test-password-rules.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
