@@ -31,7 +31,8 @@ const EMAIL = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~
 
 /** "33.33" → 3333 basis points. Up to two decimal places, 0–100. Anything else is null. */
 export function percentToBps(v: unknown): number | null {
-  const s = typeof v === "number" ? String(v) : typeof v === "string" ? v.trim() : "";
+  // Accept what people type ("50%", " 33.5 % ", "50,") and validate the clean number (Postel).
+  const s = typeof v === "number" ? String(v) : typeof v === "string" ? v.replace(/[\s%]/g, "").replace(/[.,]$/, "") : "";
   if (!/^\d{1,3}(\.\d{1,2})?$/.test(s)) return null;
   const [whole, frac = ""] = s.split(".");
   const bps = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
