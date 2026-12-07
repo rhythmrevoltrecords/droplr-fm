@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Lint runs as its own step (npm run lint), never inside the Netlify build: a lint rule should
+  // never be the reason a deploy fails.
+  eslint: { ignoreDuringBuilds: true },
   // next/image is only used for local logo files (release covers use plain <img> with remote URLs),
   // so optimisation stays on: the 2736px wordmark is resized per device instead of shipping 378KB.
   // AVIF dropped: the AVIF encode path in Next 14's image optimizer is a DoS risk (fixed upstream in a later major).

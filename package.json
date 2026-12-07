@@ -7,6 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
     "check:corners": "tsx scripts/check-corners.ts",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
@@ -102,6 +103,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@netlify/functions": "6.1.2",
     "@netlify/plugin-nextjs": "5.16.9",
     "@types/node": "26.6.11",
@@ -110,6 +112,8 @@
     "@types/react-dom": "19.3.0",
     "@types/web-push": "^3.6.4",
     "autoprefixer": "10.7.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "postcss": "8.5.33",
     "prisma": "6.19.3",
     "tailwindcss": "3.4.19",
