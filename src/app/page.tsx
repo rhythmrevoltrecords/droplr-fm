@@ -124,7 +124,6 @@ export default function Landing() {
         {/* 1. Hero and the three pieces */}
         <section className="sc-scene" id="product" aria-labelledby="sc-h-hero">
           <div className="sc-stage" data-sc-stage>
-            <div className="sc-light" aria-hidden />
 
             <div className="sc-hero" data-sc-hero>
               <h1 className="sc-display" id="sc-h-hero"><span className="sc-l">Pre-save to</span> <span className="sc-l">release <em>day.</em></span></h1>
@@ -156,7 +155,7 @@ export default function Landing() {
             <div className="sc-chapters">
               <article className="sc-chapter" aria-labelledby="sc-h-ps">
                 <div className="sc-ch-copy">
-                  <h2 className="sc-display" id="sc-h-ps"><span className="sc-l">Pre-save</span> <span className="sc-l">for every</span> <span className="sc-l"><em>fan.</em></span></h2>
+                  <h2 className="sc-display" id="sc-h-ps"><span className="sc-l">Pre-save</span> <span className="sc-l">for every</span> <span className="sc-l">fan.</span></h2>
                   <p>A pre-save is a sign-up before your track is out. On droplr the fan leaves an email and picks where they listen, so nobody is shut out by a store login.</p>
                   {/* Same facts as the Spotify FAQ that was here before and /pricing: 5 allowlisted users, Extended Quota at 250,000+ monthly users. */}
                   <p>Since February 2026, Spotify only lets a new app save music for 5 people you allowlist by hand. Lifting that needs Extended Quota, which is only for registered businesses with 250,000+ monthly users. So droplr leads with email, adds a Follow on Spotify button, and says so plainly.</p>
@@ -166,7 +165,7 @@ export default function Landing() {
 
               <article className="sc-chapter" aria-labelledby="sc-h-sl">
                 <div className="sc-ch-copy">
-                  <h2 className="sc-display" id="sc-h-sl"><span className="sc-l">One link.</span> <span className="sc-l">Every</span> <span className="sc-l"><em>store.</em></span></h2>
+                  <h2 className="sc-display" id="sc-h-sl"><span className="sc-l">One link</span> <span className="sc-l">to every</span> <span className="sc-l">store.</span></h2>
                   <p>A smart link is one link that opens a page with every place to hear or buy your track. Beatport, Traxsource, Juno, Bandcamp and Qobuz sit right next to Spotify and Apple Music.</p>
                   <p>Paste a Spotify link and the artwork, colour and store links fill in. Not out yet? Make the page anyway.</p>
                   {/* lib/exclusivity: droplr warns on the Settings tab. It never hides or holds a link; the artist does that on the Links tab. */}
@@ -178,7 +177,7 @@ export default function Landing() {
 
               <article className="sc-chapter" aria-labelledby="sc-h-em">
                 <div className="sc-ch-copy">
-                  <h2 className="sc-display" id="sc-h-em"><span className="sc-l">9am.</span> <span className="sc-l">Their</span> <span className="sc-l"><em>time.</em></span></h2>
+                  <h2 className="sc-display" id="sc-h-em"><span className="sc-l">Release day</span> <span className="sc-l">at 9am</span> <span className="sc-l">their time.</span></h2>
                   <p>Stores release country by country, at midnight local time. So the page flips at midnight wherever the fan is, and the release-day email lands at 9am in their own timezone.</p>
                   <p>It leads with the store they picked when they pre-saved. A Beatport fan sees Beatport first.</p>
                 </div>
@@ -191,13 +190,13 @@ export default function Landing() {
         {/* 2. Fans stay yours */}
         <section className="sc-block" aria-labelledby="sc-h-fans">
           <div className="sc-wrap sc-split">
-            <div className="sc-rv">
-              <h2 className="sc-display" id="sc-h-fans"><span className="sc-l">Your fans</span> <span className="sc-l">stay</span> <span className="sc-l"><em>yours.</em></span></h2>
+            <div>
+              <h2 className="sc-display" id="sc-h-fans"><span className="sc-l">Your fans</span> <span className="sc-l">stay</span> <span className="sc-l">yours.</span></h2>
               <p>Every address from a pre-save or a download gate is visible to you, on Free too. Paid plans export a CSV with the consent each fan gave and when.</p>
               <p>Imported lists stay separate and never get release-day emails.</p>
               <p>Link tools come and go: smartURL was bought and its analytics closed, Songwhip shut down, and Songlink switched off its API with about six weeks&apos; notice. Your list shouldn&apos;t go with them.</p>
             </div>
-            <div className="sc-fans sc-rv" role="group" aria-label="Example fan list">
+            <div className="sc-fans" role="group" aria-label="Example fan list">
               <div className="sc-fans-h"><b>Fans · Lowlight</b><span className="sc-ex">Example</span><span className="sc-csv" aria-hidden><Use id="down" />Export CSV</span></div>
               <table>
                 <thead><tr><th scope="col">Fan</th><th scope="col">Came from</th><th scope="col">Store</th><th scope="col">Consent</th></tr></thead>
@@ -219,7 +218,7 @@ export default function Landing() {
             <ShowcasePricing
               artist={artist}
               label={label}
-              heading={<h2 className="sc-display" id="sc-h-price"><span className="sc-l">Start</span> <span className="sc-l"><em>free.</em></span></h2>}
+              heading={<h2 className="sc-display" id="sc-h-price"><span className="sc-l">Start on</span> <span className="sc-l">the free plan.</span></h2>}
               pill="Yearly: two months free"
               foot="AUD, tax included. No per-release fees. Free needs no card. Cancel paid plans any time."
               labelFoot={<>Bigger catalogue? Enterprise is a conversation: <a href={`mailto:${CONTACT.hello}?subject=droplr.fm%20Enterprise`}>{CONTACT.hello}</a>.</>}
@@ -230,8 +229,8 @@ export default function Landing() {
         {/* 4. FAQ */}
         <section className="sc-block" id="faq" aria-labelledby="sc-h-faq">
           <div className="sc-wrap sc-faq">
-            <div className="sc-rv">
-              <h2 className="sc-display" id="sc-h-faq"><span className="sc-l">Fair</span> <span className="sc-l"><em>questions.</em></span></h2>
+            <div>
+              <h2 className="sc-display" id="sc-h-faq"><span className="sc-l">What people</span> <span className="sc-l">ask first.</span></h2>
               <Link className="sc-more" href="/learn">More questions →</Link>
             </div>
             <div>
@@ -265,13 +264,13 @@ export default function Landing() {
         {/* 5. Close. The design's "Live on droplr" strip is left out: there are no real cover images for it in the repo. */}
         <section className="sc-close" aria-labelledby="sc-h-close">
           <div className="sc-wrap">
-            <h2 className="sc-display sc-rv" id="sc-h-close"><span className="sc-l">Your next</span> <span className="sc-l">release,</span> <span className="sc-l"><em>handled.</em></span></h2>
-            <p className="sc-lede sc-rv">
+            <h2 className="sc-display" id="sc-h-close"><span className="sc-l">Set up</span> <span className="sc-l">your next</span> <span className="sc-l">release.</span></h2>
+            <p className="sc-lede">
               {cta.open
                 ? `Free to start with ${word(free.artists)} artist and ${word(free.releases)} releases in any 12 months. Pick the door that fits.`
                 : "Invite-only while I onboard the first artists and labels."}
             </p>
-            <div className="sc-rv" style={{ display: "grid", justifyItems: "center", gap: 18 }}><Doors cta={cta} /></div>
+            <div style={{ display: "grid", justifyItems: "center", gap: 18 }}><Doors cta={cta} /></div>
           </div>
         </section>
       </main>

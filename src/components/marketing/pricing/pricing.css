@@ -1,17 +1,10 @@
 /* ---------------------------------------------------------------------------
    /pricing in the Showcase brand. Builds on showcase.css (the .sc tokens, .sc-display, .sc-btn,
    .sc-pill); everything here is pr- prefixed under .sc, so nothing reaches other pages.
-   One soft light at the top of the page and nowhere else.
+   No glow behind the headline (removed with the homepage ones).
    --------------------------------------------------------------------------- */
 .pr { padding-bottom: clamp(80px, 12vh, 140px); }
 .pr-top { position: relative; padding: clamp(72px, 11vh, 112px) 0 0; text-align: center; }
-.pr-top::before {
-  content: ""; position: absolute; left: 50%; top: -120px; width: min(1100px, 130vw); height: 560px; transform: translateX(-50%); pointer-events: none;
-  background:
-    radial-gradient(40% 46% at 64% 36%, rgba(86, 56, 150, .75), transparent 70%),
-    radial-gradient(34% 40% at 34% 40%, rgba(58, 38, 104, .7), transparent 72%);
-  filter: blur(60px); opacity: .85;
-}
 .pr-top > * { position: relative; }
 .pr-top h1 { font-size: clamp(42px, 6.4vw, 88px); }
 .pr-top .sc-lede { margin: 24px auto 0; }
@@ -19,8 +12,8 @@
 
 .pr-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 16px; margin: 40px 0 28px; }
 .pr-switch { display: inline-flex; padding: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1.25px var(--sc-line-soft); background: rgba(255, 255, 255, .02); }
-.pr-switch button { min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: transparent; color: var(--sc-ink-2); font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color .3s var(--sc-ease), color .3s; }
-.pr-switch button:hover { color: #fff; }
+.pr-switch button { min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: transparent; color: var(--sc-ink-2); font-weight: 600; font-size: 15px; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .pr-switch button:hover { color: #fff; } }
 .pr-switch button[aria-checked="true"] { background: #fff; color: var(--sc-pill-ink); }
 
 /* cards: violet outline, the recommended one a full-strength line */

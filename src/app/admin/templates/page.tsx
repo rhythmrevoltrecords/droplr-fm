@@ -13,7 +13,7 @@ export default function TemplatesHome() {
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {TEMPLATES.map((t) => (
-          <Link key={t.slug} href={`/admin/templates/${t.slug}`} className="group rounded-2xl border p-5 transition-colors hover:border-violet-400/40 hover:bg-white/[0.03]">
+          <Link key={t.slug} href={`/admin/templates/${t.slug}`} className="group rounded-2xl border p-5 hover:border-violet-400/40 hover:bg-white/[0.03]">
             <div className="flex items-center gap-2 text-xs text-muted-foreground"><FileText className="h-3.5 w-3.5 text-violet-300" aria-hidden /> {t.tag}</div>
             <h2 className="mt-2.5 font-semibold">{t.title}</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t.summary}</p>

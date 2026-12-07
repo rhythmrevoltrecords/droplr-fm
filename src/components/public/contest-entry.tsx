@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { SITE_URL } from "@/lib/env";
+import { RollingNumber } from "@/components/ui/rolling-number";
 import {
   checkEntryLink, closingMessage, contestState, deadlineText, DECLARATION_TEXT, embedFor, galleryVisible, hostLabelFor,
   type ContestState, type EntryWarning,
@@ -184,7 +185,7 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
           <div>
             <label htmlFor="ce-email" className="block text-sm font-semibold">Email</label>
             <input
-              id="ce-email" type="email" required autoComplete="email" inputMode="email" value={email}
+              id="ce-email" type="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} required autoComplete="email" inputMode="email" value={email}
               onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com"
               className="mt-1.5 h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2"
               style={{ ["--tw-ring-color" as string]: accent }}
@@ -212,7 +213,7 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
         <button
           type="submit"
           disabled={busy || !!linkError}
-          className="h-12 w-full rounded-xl font-semibold text-black transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-12 w-full rounded-xl font-semibold text-black transition motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           style={{ backgroundColor: "#fff" }}
         >
           {busy ? "Entering…" : "Enter my remix"}
@@ -307,7 +308,7 @@ function Gallery({ contest, accent }: { contest: ContestView; accent: string }) 
                   style={mine ? { backgroundColor: accent } : undefined}
                 >
                   <span aria-hidden>{mine ? "♥" : "♡"}</span>
-                  <span>{counts[e.id] ?? 0}</span>
+                  <RollingNumber value={counts[e.id] ?? 0} />
                 </button>
               </div>
 

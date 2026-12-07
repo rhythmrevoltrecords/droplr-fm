@@ -83,5 +83,23 @@ check("MobileNav exists in nav-links.tsx", mobileFn.length > 0);
 check("the mobile nav ignores wide and shows every item", !/\bwide\b/.test(mobileFn),
   "a phone has no room problem and no address bar");
 
+// ---- the phone tab bar and More sheet ------------------------------------
+
+// Every section must still be reachable on a phone: the four `tab` items on the bar, every other
+// item in the More sheet under a labelled group. Checked for both shells.
+const parse = (src: string) => [...src.matchAll(/\{\s*href:\s*"(\/[^"]*)"\s*,\s*label:\s*(?:"([^"]+)"|[^,]+)([^}]*)\}/g)]
+  .map((m) => ({ href: m[1], tab: /tab:\s*true/.test(m[3]), group: /group:\s*"[^"]+"/.test(m[3]) }));
+for (const [name, src] of [["admin", layout], ["dashboard", read("src/app/dashboard/layout.tsx")]] as const) {
+  const all = parse(src);
+  const tabs = all.filter((i) => i.tab);
+  check(`${name}: exactly four tab-bar sections`, tabs.length === 4, `${tabs.length}: ${tabs.map((t) => t.href).join(", ")}`);
+  const loose = all.filter((i) => !i.tab && !i.group);
+  check(`${name}: every More-sheet section has a group`, loose.length === 0, loose.map((i) => i.href).join(", "));
+}
+check("the tab bar shows tab items and the More sheet gets all the rest",
+  /nav\.filter\(\(n\) => n\.tab\)/.test(mobileFn) && /nav\.filter\(\(n\) => !tabs\.includes\(n\)\)/.test(mobileFn));
+check("every tab-bar and More icon is mapped (no fallback icon in the shipped nav)",
+  [...parse(layout), ...parse(read("src/app/dashboard/layout.tsx"))].every((i) => navLinks.includes(`"${i.href}":`)));
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

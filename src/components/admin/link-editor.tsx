@@ -1,5 +1,5 @@
 "use client";
-import { DndContext, closestCenter, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { DndContext, closestCenter, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Eye, EyeOff, GripVertical, ImagePlus, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
@@ -19,18 +19,18 @@ type L = EditorLink & { key: string };
 
 const withKey = (l: EditorLink, i: number): L => ({ ...l, key: l.id ?? `${l.platform}-${i}-${Math.random().toString(36).slice(2)}` });
 
-function Row({ link, onChange, onRemove, onIconUpload, presetsId, autoLabel }: { link: L; onChange: (l: L) => void; onRemove: () => void; onIconUpload: (l: L) => void; presetsId: string; autoLabel?: string | null }) {
+function Row({ link, onChange, onRemove, onIconUpload, presetsId, autoLabel, still = false }: { /** Moved with the arrow keys: rows jump, nothing slides. */ still?: boolean; link: L; onChange: (l: L) => void; onRemove: () => void; onIconUpload: (l: L) => void; presetsId: string; autoLabel?: string | null }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: link.key });
   const meta = platformMeta(link.platform);
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={{ transform: CSS.Transform.toString(transform), transition: still ? undefined : transition, willChange: transform ? "transform" : undefined }}
       className={cn("rounded-xl border bg-card p-2", isDragging && "z-10 ring-2 ring-primary", !link.visible && "border-dashed bg-card/40")}
     >
       {/* Phone: [drag][icon][title][shown] / [url] / [button text][delete]. Desktop (lg): one row. */}
       <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
-        <button type="button" className="order-1 -m-1 cursor-grab touch-none p-2 text-muted-foreground active:cursor-grabbing lg:order-none" aria-label="Drag to reorder" {...attributes} {...listeners}>
+        <button type="button" className="hit-44 relative order-1 -m-1 cursor-grab touch-none p-2 text-muted-foreground active:cursor-grabbing lg:order-none" aria-label="Drag to reorder" {...attributes} {...listeners}>
           <GripVertical className="h-4 w-4" />
         </button>
 
@@ -51,11 +51,11 @@ function Row({ link, onChange, onRemove, onIconUpload, presetsId, autoLabel }: {
             )}
           </div>
           {link.iconUrl ? (
-            <button type="button" aria-label="Remove icon image" title="Remove icon image" onClick={() => onChange({ ...link, iconUrl: null })} className="rounded p-1 text-muted-foreground hover:text-foreground">
+            <button type="button" aria-label="Remove icon image" title="Remove icon image" onClick={() => onChange({ ...link, iconUrl: null })} className="hit-44 relative rounded p-1 text-muted-foreground hover:text-foreground">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <button type="button" aria-label="Upload an icon" title="Upload an icon" onClick={() => onIconUpload(link)} className="rounded p-1 text-muted-foreground hover:text-foreground">
+            <button type="button" aria-label="Upload an icon" title="Upload an icon" onClick={() => onIconUpload(link)} className="hit-44 relative rounded p-1 text-muted-foreground hover:text-foreground">
               <ImagePlus className="h-3.5 w-3.5" />
             </button>
           )}
@@ -169,6 +169,8 @@ export function LinkEditor({ saveUrl, reresolveUrl, initial }: { saveUrl: string
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
+  // A drag started from the keyboard moves rows without sliding them (nothing animates under the arrow keys).
+  const [keyDrag, setKeyDrag] = useState(false);
   const onDragEnd = (e: DragEndEvent) => {
     if (!e.over || e.active.id === e.over.id) return;
     setLinks((ls) => arrayMove(ls, ls.findIndex((l) => l.key === e.active.id), ls.findIndex((l) => l.key === e.over!.id)));
@@ -226,11 +228,11 @@ export function LinkEditor({ saveUrl, reresolveUrl, initial }: { saveUrl: string
         <span className="w-6" /><span className="w-9">Icon</span><span className="w-48">Title</span><span className="flex-1">URL</span><span className="w-28">Button</span><span className="w-24">Visibility</span><span className="w-9" />
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={(e: DragStartEvent) => setKeyDrag(e.activatorEvent instanceof KeyboardEvent)} onDragEnd={onDragEnd}>
         <SortableContext items={links.map((l) => l.key)} strategy={verticalListSortingStrategy}>
           <div className="space-y-2">
             {links.map((l, i) => (
-              <Row key={l.key} link={l} presetsId={presetsId} autoLabel={autoLabels.get(l.key)} onChange={(n) => setLinks((ls) => ls.map((x, j) => (j === i ? n : x)))} onIconUpload={() => { iconTarget.current = i; iconUpload.pick(); }} onRemove={() => setLinks((ls) => ls.filter((_, j) => j !== i))} />
+              <Row key={l.key} still={keyDrag} link={l} presetsId={presetsId} autoLabel={autoLabels.get(l.key)} onChange={(n) => setLinks((ls) => ls.map((x, j) => (j === i ? n : x)))} onIconUpload={() => { iconTarget.current = i; iconUpload.pick(); }} onRemove={() => setLinks((ls) => ls.filter((_, j) => j !== i))} />
             ))}
             {!links.length && <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">No links yet.</p>}
           </div>

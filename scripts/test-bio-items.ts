@@ -226,7 +226,7 @@ for (const kind of ["artist", "label"] as const) {
   check(`the ${kind} tour still ends on its CTA`, !!steps[steps.length - 1].cta);
 }
 const layout = read("src/app/admin/layout.tsx");
-check("the Bio links nav item carries the tour hook", /\{ href: "\/admin\/bio", label: "Bio links", tour: "nav-bio" \}/.test(layout));
+check("the Bio links nav item carries the tour hook", /\{ href: "\/admin\/bio", label: "Bio links", tour: "nav-bio"[^}]*\}/.test(layout));
 // Every tour target has to exist somewhere, or the ring floats over nothing.
 const sources = ["src/app/admin/layout.tsx", "src/app/dashboard/layout.tsx", "src/components/admin/create-link-modal.tsx", "src/components/feedback/feedback-forms.tsx", "src/app/admin/artists/page.tsx", "src/app/admin/artists/[id]/page.tsx"].map(read).join("\n");
 for (const kind of ["artist", "label", "artistLogin"] as const) {

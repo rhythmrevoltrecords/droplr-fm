@@ -107,7 +107,7 @@ export function ContestEntries({ releaseId, entries }: { releaseId: string; entr
             <button
               type="button"
               onClick={() => setSort(sort === "votes" ? "arrival" : "votes")}
-              className="rounded-full border px-3 py-1 text-xs text-muted-foreground transition hover:text-foreground"
+              className="rounded-full border px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
             >
               {sort === "votes" ? "Back to entry order" : "Sort by votes"}
             </button>
@@ -196,7 +196,7 @@ export function ContestEntries({ releaseId, entries }: { releaseId: string; entr
                   }}
                   placeholder="Your note — never shown to the entrant"
                   maxLength={2000}
-                  className="mt-2 w-full resize-y rounded-md border bg-background px-2.5 py-1.5 text-xs placeholder:text-muted-foreground/60"
+                  className="mt-2 w-full resize-y rounded-[6px] border bg-background px-2.5 py-1.5 text-xs placeholder:text-muted-foreground/60"
                 />
               </li>
             );

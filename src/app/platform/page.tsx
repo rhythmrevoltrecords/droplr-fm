@@ -89,7 +89,7 @@ export default async function PlatformPage(props: { searchParams: Promise<{ q?: 
           </div>
           <form className="flex w-full gap-2 sm:w-auto" role="search">
             <input name="q" defaultValue={q} placeholder="Search name, slug or owner email" aria-label="Search accounts" className="h-10 min-w-0 flex-1 rounded-full border border-white/[0.1] bg-white/[0.03] px-4 text-sm outline-none transition focus:border-violet-400/50 sm:w-72" />
-            <button className="h-10 shrink-0 rounded-full bg-white px-4 text-sm font-medium text-black transition hover:bg-white/90">Search</button>
+            <button className="h-10 shrink-0 rounded-full bg-white px-4 text-sm font-medium text-black hover:bg-white/90">Search</button>
           </form>
         </div>
 

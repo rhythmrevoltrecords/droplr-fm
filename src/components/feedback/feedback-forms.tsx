@@ -92,7 +92,23 @@ export function FeedbackReply({ endpoint, placeholder, status, statusControl = f
 
   return (
     <div className="space-y-3">
-      <textarea aria-label="Reply" value={body} maxLength={4000} onChange={(e) => setBody(e.target.value)} className={textarea} placeholder={placeholder} />
+      <textarea
+        aria-label="Reply"
+        aria-describedby="fb-reply-hint"
+        value={body}
+        maxLength={4000}
+        onChange={(e) => setBody(e.target.value)}
+        // A chat-style reply: Return sends (the phone keyboard labels it Send), Shift+Return is a new line.
+        enterKeyHint="send"
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+          e.preventDefault();
+          if (!busy && body.trim()) send();
+        }}
+        className={textarea}
+        placeholder={placeholder}
+      />
+      <p id="fb-reply-hint" className="-mt-1 text-xs text-muted-foreground">Enter sends. Shift+Enter starts a new line.</p>
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={() => send()} disabled={!!busy || !body.trim()}>{busy === "send" ? <Loader2 className="animate-spin" /> : <Send />} Send reply</Button>
         {statusControl && status === "open" && (

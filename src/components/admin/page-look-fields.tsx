@@ -62,7 +62,7 @@ export function PageLookFields({
                 onClick={() => onChange({ theme: t.id })}
                 className={`rounded-xl border p-2 text-left transition ${on ? "border-primary ring-2 ring-primary/40" : "border-input hover:border-primary/50"}`}
               >
-                <span className="block space-y-1 rounded-lg p-2" style={{ background: t.swatch.bg }}>
+                <span className="block space-y-1 rounded-[6px] p-2" style={{ background: t.swatch.bg }}>
                   <span className="mx-auto block h-5 w-5 rounded-full" style={{ background: accentPreview }} />
                   {[0, 1].map((i) => (
                     <span key={i} className="block px-1 py-[3px] text-[7px]" style={{ background: card, color: ink, borderRadius: t.id === "mono" ? 0 : 5 }}>

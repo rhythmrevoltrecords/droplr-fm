@@ -7,6 +7,7 @@ import { signupsOpen } from "@/lib/launch";
 import { CONTACT } from "@/lib/legal";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { findUsableInvite } from "@/lib/signup-invites";
+import { PasswordField } from "@/components/ui/password-field";
 
 export const dynamic = "force-dynamic";
 export const metadata = pageMeta({ title: "Start free", description: "Make a droplr.fm account for your releases: pre-saves, smart links, download gates and a bio page.", path: "/signup" });
@@ -90,7 +91,7 @@ export default async function SignupPage(props: { searchParams: Promise<SP> }) {
       )}
       {!invite?.kind && <div role="radiogroup" aria-label="Account type" className="mb-5 grid grid-cols-2 rounded-xl border p-1 text-sm">
         {(["artist", "label"] as const).map((k) => (
-          <Link key={k} role="radio" aria-checked={kind === k} href={keep(k)} className={`rounded-lg px-3 py-2 text-center font-medium transition ${kind === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+          <Link key={k} role="radio" aria-checked={kind === k} href={keep(k)} className={`rounded-[7px] px-3 py-2 text-center font-medium transition ${kind === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
             {k === "artist" ? "I'm an artist" : "I run a label"}
           </Link>
         ))}
@@ -101,7 +102,7 @@ export default async function SignupPage(props: { searchParams: Promise<SP> }) {
         {invite && <input type="hidden" name="inviteCode" value={searchParams.code} />}
         <div className="space-y-2"><Label htmlFor="orgName">{kind === "artist" ? "Artist name" : "Label name"}</Label><Input id="orgName" name="orgName" required placeholder={kind === "artist" ? "Ototo" : "Night Shift Records"} /></div>
         <div className="space-y-2"><Label htmlFor="email">Your email</Label><Input id="email" name="email" type="email" required autoComplete="email" defaultValue={invite?.email ?? undefined} readOnly={!!invite?.email} /></div>
-        <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" name="password" type="password" minLength={10} required autoComplete="new-password" /></div>
+        <div className="space-y-2"><Label htmlFor="password">Password</Label><PasswordField id="password" name="password" mode="new" required /></div>
         {plan && <input type="hidden" name="plan" value={plan} />}
         <label className="flex items-start gap-2.5 text-sm text-muted-foreground">
           <input type="checkbox" name="terms" value="yes" required className="mt-0.5 h-4 w-4 shrink-0 accent-violet-500" />

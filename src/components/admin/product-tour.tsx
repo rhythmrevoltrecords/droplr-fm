@@ -28,8 +28,9 @@ export function ProductTour({ steps }: { steps: TourStep[] }) {
       setBox(null);
       return true;
     }
-    // Desktop and mobile nav both carry hooks: point at whichever one is actually on screen.
-    const el = [...document.querySelectorAll<HTMLElement>(`[data-tour="${step.target}"], [data-tour="${step.target}-m"]`)].find((e) => e.getBoundingClientRect().width > 0);
+    // Desktop and mobile nav both carry hooks: point at whichever one is actually on screen. `~=`
+    // because the phone's More tab carries the hooks of every section inside its sheet.
+    const el = [...document.querySelectorAll<HTMLElement>(`[data-tour~="${step.target}"], [data-tour~="${step.target}-m"]`)].find((e) => e.getBoundingClientRect().width > 0);
     if (!el) {
       setBox(null);
       return false;

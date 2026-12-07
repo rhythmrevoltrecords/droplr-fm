@@ -104,7 +104,7 @@ export default async function ArtistProfilePage(props: { params: Promise<{ id: s
               {releases.map((r) => (
                 <Link key={r.id} href={`/admin/releases/${r.id}`} className="flex min-w-0 items-center gap-3 rounded-lg p-1.5 hover:bg-secondary/60">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={r.coverUrl} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" />
+                  <img src={r.coverUrl} alt="" className="h-9 w-9 shrink-0 rounded-[6px] object-cover" />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{r.title}</span>
                   <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{formatInTz(r.releaseDate, tz, { dateStyle: "medium" })}</span>
                   {isReleased(r.releaseDate) ? <Badge variant="success">Live</Badge> : <Badge variant="warning">Pre-save</Badge>}

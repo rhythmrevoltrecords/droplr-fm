@@ -6,6 +6,7 @@ import { MIN_PASSWORD } from "@/lib/auth";
 import { sha256 } from "@/lib/crypto";
 import { prisma } from "@/lib/db";
 import { NOINDEX } from "@/lib/seo";
+import { PasswordField } from "@/components/ui/password-field";
 
 export const dynamic = "force-dynamic";
 // Never indexed: signed in, or the URL itself is the credential. See lib/seo NEVER_INDEX.
@@ -29,7 +30,7 @@ export default async function ResetPasswordPage(props: { searchParams: Promise<{
     <AuthShell title="Choose a new password" subtitle="You'll be signed out everywhere else once it's changed.">
       <form method="post" action="/api/auth/reset" className="space-y-4">
         <input type="hidden" name="token" value={token} />
-        <div className="space-y-2"><Label htmlFor="password">New password</Label><Input id="password" name="password" type="password" minLength={MIN_PASSWORD} required autoComplete="new-password" autoFocus /></div>
+        <div className="space-y-2"><Label htmlFor="password">New password</Label><PasswordField id="password" name="password" mode="new" required autoFocus confirmId="confirm" /></div>
         <div className="space-y-2"><Label htmlFor="confirm">Confirm new password</Label><Input id="confirm" name="confirm" type="password" minLength={MIN_PASSWORD} required autoComplete="new-password" /></div>
         <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters. A short phrase is easier to remember than symbols.</p>
         {searchParams.error && searchParams.error !== "invalid" && <p className="text-sm text-red-400">{searchParams.error}</p>}

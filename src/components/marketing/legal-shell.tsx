@@ -12,7 +12,7 @@ export function LegalShell({ slug, toc, children, contact = "hello" }: { slug: L
     <MarketingShell>
       <div className="container grid grid-cols-[minmax(0,1fr)] gap-10 py-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:py-16">
         <aside className="lg:sticky lg:top-20 lg:self-start">
-          <nav aria-label="Legal documents" className="flex gap-1 overflow-x-auto pb-2 text-sm lg:flex-col lg:overflow-visible lg:pb-0">
+          <nav aria-label="Legal documents" className="flex gap-1 overflow-x-auto pb-2 text-sm lg:flex-col lg:overflow-visible lg:pb-0 snap-x snap-mandatory [&>*]:snap-start">
             <Link href="/legal" className="shrink-0 rounded-md px-3 py-1.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">All policies</Link>
             {LEGAL_DOCS.map((d) => (
               <Link

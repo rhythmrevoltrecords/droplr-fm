@@ -70,7 +70,7 @@ export function InviteForm({ emailReady }: { emailReady: boolean }) {
     <form onSubmit={submit} className="space-y-4">
       <div role="radiogroup" aria-label="Invite type" className="grid grid-cols-2 rounded-xl border p-1 text-sm sm:w-96">
         {(["people", "open"] as const).map((m) => (
-          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`rounded-lg px-3 py-1.5 font-medium ${mode === m ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`rounded-[7px] px-3 py-1.5 font-medium ${mode === m ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
             {m === "people" ? "Specific people" : "Open link"}
           </button>
         ))}
@@ -89,7 +89,7 @@ export function InviteForm({ emailReady }: { emailReady: boolean }) {
       ) : (
         <div className="space-y-2 sm:w-64">
           <Label htmlFor="inv-max">How many people can use it</Label>
-          <Input id="inv-max" type="number" min={1} max={500} value={maxUses} onChange={(e) => setMaxUses(Number(e.target.value))} />
+          <Input id="inv-max" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} value={maxUses || ""} onChange={(e) => setMaxUses(Math.min(500, Number(e.target.value.replace(/\D/g, "")) || 0))} />
           <p className="text-xs text-muted-foreground">Share it anywhere (DMs, a group chat). It stops working after this many signups.</p>
         </div>
       )}

@@ -49,12 +49,12 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <nav aria-label="Mobile" className="absolute right-0 top-12 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-white/10 bg-[#15121f] p-1.5 text-sm shadow-[0_24px_60px_-12px_rgba(0,0,0,.8)]">
               {NAV.map((n) => (
                 n.section
-                  ? <SectionLink key={n.label} section={n.section} className="block rounded-lg px-3 py-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">{n.label}</SectionLink>
-                  : <Link key={n.label} href={n.href} className="block rounded-lg px-3 py-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">{n.label}</Link>
+                  ? <SectionLink key={n.label} section={n.section} className="block rounded-[6px] px-3 py-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">{n.label}</SectionLink>
+                  : <Link key={n.label} href={n.href} className="block rounded-[6px] px-3 py-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">{n.label}</Link>
               ))}
               <div className="my-1.5 h-px bg-white/10" />
-              <Link href="/docs/spotify-byo" className="block rounded-lg px-3 py-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">Docs</Link>
-              <Link href="/login" className="block rounded-lg px-3 py-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">Log in</Link>
+              <Link href="/docs/spotify-byo" className="block rounded-[6px] px-3 py-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">Docs</Link>
+              <Link href="/login" className="block rounded-[6px] px-3 py-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">Log in</Link>
             </nav>
           </details>
         </div>
