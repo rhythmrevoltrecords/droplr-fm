@@ -107,7 +107,7 @@ export function ContestEntries({ releaseId, entries }: { releaseId: string; entr
             <button
               type="button"
               onClick={() => setSort(sort === "votes" ? "arrival" : "votes")}
-              className="rounded-full border px-3 py-1 text-xs text-muted-foreground transition hover:text-foreground"
+              className="rounded-full border px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
             >
               {sort === "votes" ? "Back to entry order" : "Sort by votes"}
             </button>

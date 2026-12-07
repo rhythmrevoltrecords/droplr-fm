@@ -43,9 +43,11 @@
 /* ---------- buttons ---------- */
 .sc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 16px; text-decoration: none; border: 0; transition: transform .35s var(--sc-ease), background-color .25s, box-shadow .35s var(--sc-ease); }
 .sc-btn-primary { background: #fff; color: var(--sc-pill-ink); }
-.sc-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .8); background: #f1edff; }
+/* Hover never moves the button itself (its edge would flicker under the pointer); press scales to .97. */
+@media (hover: hover) and (pointer: fine) { .sc-btn-primary:hover { box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .8); background: #f1edff; } }
+.sc-btn:active { transform: scale(.97); transition-duration: .1s; }
 .sc-btn-ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.25px var(--sc-line); }
-.sc-btn-ghost:hover { background: rgba(118, 92, 180, .14); }
+@media (hover: hover) and (pointer: fine) { .sc-btn-ghost:hover { background: rgba(118, 92, 180, .14); } }
 .sc-btn:active { transform: translateY(0) scale(.99); }
 .sc-btn svg { width: 16px; height: 16px; }
 .sc-hint { color: var(--sc-ink-3); font-size: 14px; margin: 0; }

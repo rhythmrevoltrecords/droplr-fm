@@ -212,7 +212,7 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
         <button
           type="submit"
           disabled={busy || !!linkError}
-          className="h-12 w-full rounded-xl font-semibold text-black transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-12 w-full rounded-xl font-semibold text-black transition motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           style={{ backgroundColor: "#fff" }}
         >
           {busy ? "Entering…" : "Enter my remix"}

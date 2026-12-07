@@ -28,7 +28,7 @@ export function ManagePanel({ name, children }: { name: string; children: React.
   }, []);
   return (
     <details ref={ref} data-manage-panel className="group relative col-span-2 md:col-span-1 md:text-right">
-      <summary aria-label={`Manage ${name}`} className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full border border-white/[0.1] px-3 py-1 text-xs text-muted-foreground transition hover:text-foreground group-open:border-violet-400/40 group-open:text-foreground [&::-webkit-details-marker]:hidden">
+      <summary aria-label={`Manage ${name}`} className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full border border-white/[0.1] px-3 py-1 text-xs text-muted-foreground hover:text-foreground group-open:border-violet-400/40 group-open:text-foreground [&::-webkit-details-marker]:hidden">
         Manage <span aria-hidden className="transition group-open:rotate-180">▾</span>
       </summary>
       <div className="mt-3 space-y-4 rounded-xl border border-white/[0.08] bg-[hsl(240_8%_7%)] p-4 text-left shadow-2xl md:absolute md:right-0 md:top-full md:z-20 md:mt-2 md:w-[24rem]">

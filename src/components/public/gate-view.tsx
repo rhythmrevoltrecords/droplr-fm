@@ -131,7 +131,7 @@ export function GateView({
         <div className="mt-7 space-y-3">
           <a
             href={demo ? "#" : `/api/gate/unlock/${release.id}`}
-            className="flex h-14 w-full items-center justify-center rounded-xl text-base font-semibold text-black transition active:scale-[0.99]"
+            className="flex h-14 w-full items-center justify-center rounded-xl text-base font-semibold text-black transition motion-safe:active:scale-[0.97]"
             style={{ backgroundColor: "#fff" }}
           >
             Download now
@@ -229,7 +229,7 @@ function GateStepRow({
           <input type="checkbox" name="consent" value="yes" required className="mt-0.5 h-4 w-4 accent-white" />
           <span>Send me the download and let {release.org.name} email me about new music. Unsubscribe anytime. <a href={`${SITE_URL}/legal/privacy`} target="_blank" rel="noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">Privacy</a></span>
         </label>
-        <button type="submit" className="h-12 w-full rounded-xl font-semibold text-black transition active:scale-[0.99]" style={{ backgroundColor: "#fff" }}>
+        <button type="submit" className="h-12 w-full rounded-xl font-semibold text-black transition motion-safe:active:scale-[0.97]" style={{ backgroundColor: "#fff" }}>
           Continue
         </button>
       </form>
@@ -274,7 +274,7 @@ function GateStepRow({
           style={{ ["--tw-ring-color" as string]: accent }}
         />
         <p className="text-[11px] leading-relaxed text-white/50">Posted on SoundCloud from your account, in your words. droplr doesn&apos;t keep a copy.</p>
-        <button type={demo ? "button" : "submit"} className="flex h-12 w-full items-center justify-center rounded-xl font-semibold text-black transition active:scale-[0.99]" style={{ backgroundColor: "#fff" }}>
+        <button type={demo ? "button" : "submit"} className="flex h-12 w-full items-center justify-center rounded-xl font-semibold text-black transition motion-safe:active:scale-[0.97]" style={{ backgroundColor: "#fff" }}>
           Connect SoundCloud
         </button>
       </form>

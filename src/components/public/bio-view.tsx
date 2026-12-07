@@ -65,7 +65,7 @@ export type BioViewData = {
 /** The merch items, as tiles two to a row or as one row you swipe. Server-rendered, no JS. */
 function MerchItems({ items, layout, preview }: { items: BioItem[]; layout: MerchDisplay["layout"]; preview: boolean }) {
   const card = (m: BioItem) => (
-    <a href={preview ? undefined : `/api/b/${m.id}`} className="glass block overflow-hidden rounded-xl transition hover:scale-[1.01]">
+    <a href={preview ? undefined : `/api/b/${m.id}`} className="glass block overflow-hidden rounded-xl transition">
       {m.imageUrl && (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img src={m.imageUrl} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
@@ -163,7 +163,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                        above the links because on release week it is the reason the page was opened. */
                     <a
                       href={inert ? undefined : hero.href}
-                      className="glass mt-7 flex items-center gap-3 rounded-2xl p-3 transition hover:scale-[1.01]"
+                      className="glass mt-7 flex items-center gap-3 rounded-2xl p-3 transition"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={hero.coverUrl} alt="" loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-lg object-cover ring-1 ring-white/10" />
@@ -244,7 +244,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                           <button
                             type="submit"
                             disabled={inert}
-                            className="h-12 w-full rounded-xl bg-white font-semibold text-black transition active:scale-[0.99] disabled:opacity-70"
+                            className="h-12 w-full rounded-xl bg-white font-semibold text-black transition motion-safe:active:scale-[0.97] disabled:opacity-70"
                           >
                             {subscribeButtonText(subscribe.buttonText)}
                           </button>
@@ -330,7 +330,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                       <ul className="mt-3 space-y-2">
                         {more.map((r) => (
                           <li key={r.href}>
-                            <a href={inert ? undefined : r.href} className="glass flex items-center gap-3 rounded-xl p-2 transition hover:scale-[1.01]">
+                            <a href={inert ? undefined : r.href} className="glass flex items-center gap-3 rounded-xl p-2 transition">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={r.coverUrl} alt="" loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-md object-cover ring-1 ring-white/10" />
                               <span className="min-w-0 flex-1">

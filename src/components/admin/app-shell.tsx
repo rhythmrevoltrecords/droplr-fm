@@ -44,7 +44,7 @@ export function AppShell({ user, nav, children, billingHref, accountHref, feedba
             {billingHref && planOf(org.plan).name === "Free" ? (
               <Link
                 href={billingHref}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-violet-600 px-3 text-xs font-semibold text-white shadow-[0_0_24px_-6px_rgba(124,58,237,0.8)] transition hover:bg-violet-500"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-violet-600 px-3 text-xs font-semibold text-white shadow-[0_0_24px_-6px_rgba(124,58,237,0.8)] hover:bg-violet-500"
               >
                 <Sparkles className="h-3.5 w-3.5" /> Upgrade
               </Link>

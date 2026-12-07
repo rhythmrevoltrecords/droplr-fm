@@ -63,7 +63,7 @@ export function DashboardNotices({ messages }: { messages: VisibleMessage[] }) {
               type="button"
               onClick={() => dismiss(m.id)}
               aria-label={m.title ? `Dismiss: ${m.title}` : "Dismiss this notice"}
-              className="absolute right-2 top-2 rounded-md p-1.5 text-muted-foreground transition hover:bg-white/10 hover:text-foreground"
+              className="absolute right-2 top-2 rounded-md p-1.5 text-muted-foreground hover:bg-white/10 hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>

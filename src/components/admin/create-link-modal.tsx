@@ -80,7 +80,7 @@ export function CreateLinkModal({ releaseLimitReached }: { releaseLimitReached: 
     const isSoon = t.status === "soon";
     const blocked = !isSoon && releaseLimitReached && t.href?.startsWith("/admin/releases");
     return (
-      <div key={t.key} className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition hover:border-violet-500/30 hover:shadow-[0_0_48px_-12px_rgba(139,92,246,0.5)]">
+      <div key={t.key} className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] hover:border-violet-500/30 hover:shadow-[0_0_48px_-12px_rgba(139,92,246,0.5)]">
         <div className="relative">
           <PreviewFrame type={t} dimmed={isSoon} />
           {isSoon && <span className="absolute right-3 top-3 rounded-full bg-violet-500 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-lg">Coming Soon</span>}
