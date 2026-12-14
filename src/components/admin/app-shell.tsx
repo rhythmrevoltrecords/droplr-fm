@@ -69,7 +69,7 @@ export function AppShell({ user, nav, children, billingHref, accountHref, feedba
           <Link href="/legal/terms" className="hover:text-foreground">Terms</Link>
           <Link href="/legal/privacy" className="hover:text-foreground">Privacy</Link>
           <Link href="/legal/data-processing" className="hover:text-foreground">Data processing</Link>
-          <a href="mailto:support@droplr.fm" className="hover:text-foreground">Support</a>
+          <a href="/contact?need=account" className="hover:text-foreground">Support</a>
         </nav>
       </footer>
       {/* Outside the header on purpose: its backdrop-blur would become the containing block of a fixed bar. */}

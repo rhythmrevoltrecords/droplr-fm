@@ -69,7 +69,7 @@ export default function PricingPage() {
             </div>
             <div>
               <dt>Support is a person</dt>
-              <dd>droplr is built by one person in Brisbane. Feedback from the app goes straight to him. Enterprise or a big catalogue: <a href={`mailto:${CONTACT.hello}?subject=droplr.fm%20Enterprise`}>{CONTACT.hello}</a>.</dd>
+              <dd>droplr is built by one person in Brisbane. Feedback from the app goes straight to him. Enterprise or a big catalogue: <a href="/contact?need=label">get in touch</a>.</dd>
             </div>
             <div>
               <dt>Already have an account?</dt>
