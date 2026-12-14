@@ -106,7 +106,7 @@ export function DemoTrackView({ view, look, done, enforcement }: { view: DemoVie
 
   return (
     <>
-      <nav aria-label="Demo pages" className="fixed left-1/2 top-3 z-50 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-x-auto rounded-full border border-white/10 bg-black/80 p-1 text-xs backdrop-blur [scrollbar-width:none]">
+      <nav aria-label="Demo pages" className="fixed left-1/2 top-3 z-50 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-x-auto snap-x snap-mandatory [&>*]:snap-start rounded-full border border-white/10 bg-black/80 p-1 text-xs backdrop-blur [scrollbar-width:none]">
         <div className="flex w-max gap-1 whitespace-nowrap">
           {DEMO_VIEWS.map((v) => (
             <Link key={v} href={demoHref(v, look)} aria-current={v === view ? "page" : undefined} className={chip(v === view)}>{VIEW_LABELS[v]}</Link>
@@ -173,7 +173,7 @@ export function DemoTrackView({ view, look, done, enforcement }: { view: DemoVie
 
       {/* Room for the look picker, so it never covers the footer. The footer links back to droplr.fm. */}
       <div aria-hidden className="h-20" style={{ background: light ? "#fafafa" : "#000" }} />
-      <nav aria-label="Page looks" className="fixed bottom-3 left-1/2 z-50 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-x-auto rounded-full border border-white/10 bg-black/80 p-1 text-xs backdrop-blur [scrollbar-width:none]">
+      <nav aria-label="Page looks" className="fixed bottom-3 left-1/2 z-50 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-x-auto snap-x snap-mandatory [&>*]:snap-start rounded-full border border-white/10 bg-black/80 p-1 text-xs backdrop-blur [scrollbar-width:none]">
         <div className="flex w-max items-center gap-1 whitespace-nowrap">
           <span className="px-2 text-white/45">Look</span>
           {BIO_THEMES.map((t) => (

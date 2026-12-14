@@ -27,11 +27,11 @@ const AUDS: Audience[] = ["artist", "label"];
  * Artist/label switch as a real radio group: one tab stop, arrow keys move and select (WAI-ARIA
  * radio pattern), Home/End jump. Both buttons are 44px tall.
  */
-function Switch({ value, onChange, label }: { value: Audience; onChange: (a: Audience) => void; label: string }) {
+function Switch({ value, onChange, label }: { value: Audience; onChange: (a: Audience, via: "pointer" | "key") => void; label: string }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (to: number) => {
     const a = AUDS[(to + AUDS.length) % AUDS.length];
-    onChange(a);
+    onChange(a, "key");
     refs.current[AUDS.indexOf(a)]?.focus();
   };
   return (
@@ -44,7 +44,7 @@ function Switch({ value, onChange, label }: { value: Audience; onChange: (a: Aud
           role="radio"
           aria-checked={value === a}
           tabIndex={value === a ? 0 : -1}
-          onClick={() => onChange(a)}
+          onClick={() => onChange(a, "pointer")}
           onKeyDown={(e) => {
             if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); move(i + 1); }
             else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); move(i - 1); }
@@ -75,6 +75,10 @@ function Value({ v }: { v: boolean | string }) {
  */
 export function PricingView({ artist, label, pill }: { artist: PricingSide; label: PricingSide; pill: string }) {
   const [aud, setAud] = useState<Audience>("artist");
+  // Cards swap in (scale .95 + blur clearing, staggered) when the switch is clicked or tapped, but
+  // change instantly when the arrow keys move it.
+  const [animate, setAnimate] = useState(false);
+  const choose = (a: Audience, via: "pointer" | "key") => { setAnimate(via === "pointer"); setAud(a); };
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("for") === "label") setAud("label");
   }, []);
@@ -83,13 +87,13 @@ export function PricingView({ artist, label, pill }: { artist: PricingSide; labe
   return (
     <>
       <div className="pr-tools">
-        <Switch value={aud} onChange={setAud} label="Show plans for" />
+        <Switch value={aud} onChange={choose} label="Show plans for" />
         <span className="sc-pill">{pill}</span>
       </div>
 
-      <div className={`pr-cards pr-cols-${side.cards.length}`}>
-        {side.cards.map((c) => (
-          <div key={c.key} className={c.featured ? "pr-card pr-hi" : "pr-card"}>
+      <div key={aud} className={`pr-cards pr-cols-${side.cards.length}${animate ? " swap-in" : ""}`}>
+        {side.cards.map((c, i) => (
+          <div key={c.key} className={c.featured ? "pr-card pr-hi" : "pr-card"} style={{ "--i": i } as React.CSSProperties}>
             <div className="pr-card-h">
               <h3>{c.name}</h3>
               {c.featured && <span className="pr-rec">Recommended</span>}
@@ -112,7 +116,7 @@ export function PricingView({ artist, label, pill }: { artist: PricingSide; labe
 
       <section id="compare" className="pr-compare" aria-labelledby="pr-h-compare">
         <div className="pr-compare-head">
-          <h2 className="sc-display" id="pr-h-compare"><span className="sc-l">Compare</span> <span className="sc-l">every <em>feature.</em></span></h2>
+          <h2 className="sc-display" id="pr-h-compare"><span className="sc-l">Compare</span> <span className="sc-l">every feature.</span></h2>
           <Switch value={aud} onChange={setAud} label="Compare plans for" />
         </div>
         <div className="pr-scroll" role="region" aria-label={`Feature comparison for ${aud === "artist" ? "artists" : "labels"}`} tabIndex={0}>

@@ -284,7 +284,7 @@ export function ImageCropDialog({
           )}
         </div>
 
-        <div className="space-y-3 overflow-y-auto px-4 py-3">
+        <div className="space-y-3 overflow-y-auto overscroll-contain px-4 py-3">
           {aspects.length > 1 && (
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Aspect ratio">
               {aspects.map((a, i) => (

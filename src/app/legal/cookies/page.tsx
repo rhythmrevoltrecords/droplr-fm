@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LegalShell, Section } from "@/components/marketing/legal-shell";
 import { tocHelper } from "@/components/marketing/legal-toc";
-import { CONTACT, LEGAL } from "@/lib/legal";
+import { CONTACT } from "@/lib/legal";
 import { legalMeta } from "@/lib/legal-meta";
 
 export const metadata = legalMeta("cookies");

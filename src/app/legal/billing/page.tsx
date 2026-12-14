@@ -58,6 +58,7 @@ export default function BillingPolicyPage() {
           <li><strong>Upgrades</strong> take effect immediately. Stripe charges or credits the difference for the rest of your current period (proration) on your next invoice.</li>
           <li><strong>Switching between monthly and yearly</strong>, or <strong>downgrading</strong> to a cheaper paid plan, is done in the billing portal. Stripe calculates any proration and shows it before you confirm.</li>
           <li>If you downgrade, features and limits of the lower plan apply from the change. Content over the new limits isn&apos;t deleted, but you can&apos;t add more until you&apos;re back under the limit or upgrade again.</li>
+          <li>The Revolt Visualiser goes back to 720p exports with the droplr.fm mark when an account moves to Free. Videos you&apos;ve already exported are files on your own device, so they aren&apos;t affected.</li>
         </ul>
       </Section>
 

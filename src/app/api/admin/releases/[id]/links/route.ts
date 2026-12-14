@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { labelRelease } from "@/lib/admin-guard";
 import { after } from "next/server";
-import { bioAddress, pingIndexNow, releaseAddress } from "@/lib/indexnow-server";
+import { pingIndexNow, releaseAddress } from "@/lib/indexnow-server";
 import { prisma } from "@/lib/db";
 import { blankToNull, linksPayloadSchema } from "@/lib/link-input";
 

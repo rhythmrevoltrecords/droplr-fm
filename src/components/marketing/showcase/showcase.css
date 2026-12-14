@@ -43,9 +43,11 @@
 /* ---------- buttons ---------- */
 .sc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 16px; text-decoration: none; border: 0; transition: transform .35s var(--sc-ease), background-color .25s, box-shadow .35s var(--sc-ease); }
 .sc-btn-primary { background: #fff; color: var(--sc-pill-ink); }
-.sc-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .8); background: #f1edff; }
+/* Hover never moves the button itself (its edge would flicker under the pointer); press scales to .97. */
+@media (hover: hover) and (pointer: fine) { .sc-btn-primary:hover { box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .8); background: #f1edff; } }
+.sc-btn:active { transform: scale(.97); transition-duration: .1s; }
 .sc-btn-ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.25px var(--sc-line); }
-.sc-btn-ghost:hover { background: rgba(118, 92, 180, .14); }
+@media (hover: hover) and (pointer: fine) { .sc-btn-ghost:hover { background: rgba(118, 92, 180, .14); } }
 .sc-btn:active { transform: translateY(0) scale(.99); }
 .sc-btn svg { width: 16px; height: 16px; }
 .sc-hint { color: var(--sc-ink-3); font-size: 14px; margin: 0; }
@@ -54,15 +56,6 @@
 /* ---------- scene (hero + tour) ---------- */
 .sc-scene { position: relative; overflow-x: clip; }
 .sc-stage { position: relative; padding-top: clamp(112px, 13vh, 132px); }
-.sc-light { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-.sc-light::before {
-  content: ""; position: absolute; left: 50%; top: 52%; width: min(1300px, 140vw); height: 780px; transform: translate(-50%, -20%);
-  background:
-    radial-gradient(38% 46% at 68% 30%, rgba(86, 56, 150, .95), transparent 70%),
-    radial-gradient(34% 40% at 30% 34%, rgba(58, 38, 104, .85), transparent 72%),
-    radial-gradient(30% 34% at 64% 74%, rgba(58, 22, 66, .9), transparent 72%);
-  filter: blur(60px); opacity: .9;
-}
 .sc-hero { position: relative; z-index: 3; padding-inline: var(--sc-gutter); text-align: center; display: grid; justify-items: center; gap: 26px; }
 .sc-hero h1 { font-size: clamp(46px, 7.2vw, 96px); }
 .sc-doors { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
@@ -80,7 +73,6 @@
 .sc-p-sl { z-index: 2; top: 46px; transform: translateX(-50%) translateX(var(--slx)) translateZ(-180px) rotateY(20deg); }
 .sc-p-em { z-index: 1; top: 60px; transform: translateX(-50%) translateX(var(--emx)) translateZ(-180px) rotateY(-20deg); }
 /* The pieces are preserve-3d, so a flat glow shares 3D space with the phone. When the phone tilts toward the pointer, Chrome splits the glow along the phone plane and draws half of it over the screen as a hard purple wedge. Sitting it 80px back keeps it behind the tilt. */
-.sc-p-ps::before { content: ""; position: absolute; inset: 8% -30% 20%; background: radial-gradient(closest-side, rgba(132, 78, 222, .55), transparent); filter: blur(30px); z-index: -1; transform: translateZ(-80px); }
 .sc-cap { position: absolute; left: 50%; top: -16px; transform: translateX(-50%); z-index: 5; box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .6); }
 .sc-note { position: relative; z-index: 3; text-align: center; color: var(--sc-ink-3); font-size: 13px; margin: 10px 0 0; }
 
@@ -160,8 +152,7 @@
 .sc-ch-copy p.sc-sig span { color: var(--sc-lilac); }
 .sc-ch-visual { display: flex; justify-content: center; position: relative; }
 .sc-ch-visual .sc-piece { position: relative; left: auto; top: auto; transform: none; }
-.sc-ch-visual .sc-p-ps::before { display: none; }
-.sc-ch-visual .sc-warn { opacity: 1; visibility: visible; right: auto; left: calc(100% - 40px); top: 250px; }
+.sc-ch-visual .sc-ch-visual .sc-warn { opacity: 1; visibility: visible; right: auto; left: calc(100% - 40px); top: 250px; }
 .sc-sigcard { display: none; margin-top: 16px; }
 .sc-sigcard .sc-warn { position: static; opacity: 1; visibility: visible; width: auto; }
 
@@ -206,7 +197,7 @@
 .sc-price-head h2 { font-size: clamp(40px, 5.2vw, 72px); }
 .sc-price-tools { display: grid; gap: 12px; justify-items: end; }
 .sc-switch { display: inline-flex; padding: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1.25px var(--sc-line-soft); background: rgba(255, 255, 255, .02); }
-.sc-switch button { min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: transparent; color: var(--sc-ink-2); font-weight: 600; font-size: 15px; transition: background-color .3s var(--sc-ease), color .3s; }
+.sc-switch button { min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: transparent; color: var(--sc-ink-2); font-weight: 600; font-size: 15px; }
 .sc-switch button[aria-pressed="true"] { background: #fff; color: var(--sc-pill-ink); }
 .sc-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--sc-hair); }
 .sc-plan { padding: 28px 28px 32px 0; display: flex; flex-direction: column; gap: 14px; }
@@ -239,7 +230,6 @@
 .sc-faq details p a { color: #fff; }
 
 .sc-close { position: relative; text-align: center; padding: clamp(120px, 18vh, 200px) 0 clamp(96px, 12vh, 140px); overflow: hidden; }
-.sc-close::before { content: ""; position: absolute; left: 50%; top: 50%; width: 900px; height: 520px; transform: translate(-50%, -40%); background: radial-gradient(40% 50% at 60% 40%, rgba(86, 56, 150, .55), transparent 70%), radial-gradient(36% 44% at 38% 60%, rgba(58, 22, 66, .7), transparent 72%); filter: blur(50px); pointer-events: none; }
 .sc-close > * { position: relative; }
 .sc-close h2 { font-size: clamp(46px, 7vw, 96px); margin-bottom: 28px; }
 .sc-close .sc-lede { margin: 0 auto 32px; }
@@ -249,8 +239,6 @@
 .sc :focus-visible { outline: 2px solid var(--sc-lilac); outline-offset: 3px; border-radius: 6px; }
 .sc .sc-btn:focus-visible { border-radius: 999px; }
 
-/* Reveal: only hidden once JS has said motion is welcome (.sc-rv-ready), so no-JS sees everything. */
-.sc-rv-ready .sc-rv { opacity: 0; transform: translateY(24px); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) { .sc-compwrap { --s: .8; } }

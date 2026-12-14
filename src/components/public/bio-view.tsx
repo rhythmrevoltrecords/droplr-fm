@@ -65,7 +65,7 @@ export type BioViewData = {
 /** The merch items, as tiles two to a row or as one row you swipe. Server-rendered, no JS. */
 function MerchItems({ items, layout, preview }: { items: BioItem[]; layout: MerchDisplay["layout"]; preview: boolean }) {
   const card = (m: BioItem) => (
-    <a href={preview ? undefined : `/api/b/${m.id}`} className="glass block overflow-hidden rounded-xl transition hover:scale-[1.01]">
+    <a href={preview ? undefined : `/api/b/${m.id}`} className="glass block overflow-hidden rounded-xl transition">
       {m.imageUrl && (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img src={m.imageUrl} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
@@ -163,10 +163,10 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                        above the links because on release week it is the reason the page was opened. */
                     <a
                       href={inert ? undefined : hero.href}
-                      className="glass mt-7 flex items-center gap-3 rounded-2xl p-3 transition hover:scale-[1.01]"
+                      className="glass mt-7 flex items-center gap-3 rounded-2xl p-3 transition"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={hero.coverUrl} alt="" loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-lg object-cover ring-1 ring-white/10" />
+                      <img src={hero.coverUrl} alt="" loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-[8px] object-cover ring-1 ring-white/10" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-[11px] font-medium uppercase tracking-[0.18em] text-white/60">
                           {bioReleaseEyebrow(hero.state, hero.releaseDate, timezone)}
@@ -230,6 +230,9 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                             required
                             maxLength={254}
                             autoComplete="email"
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            spellCheck={false}
                             inputMode="email"
                             placeholder="you@email.com"
                             className="h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/60"
@@ -244,7 +247,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                           <button
                             type="submit"
                             disabled={inert}
-                            className="h-12 w-full rounded-xl bg-white font-semibold text-black transition active:scale-[0.99] disabled:opacity-70"
+                            className="h-12 w-full rounded-xl bg-white font-semibold text-black transition motion-safe:active:scale-[0.97] disabled:opacity-70"
                           >
                             {subscribeButtonText(subscribe.buttonText)}
                           </button>
@@ -272,7 +275,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                     ) : (
                       <details className="group">
                         <summary className="glass flex cursor-pointer list-none items-center gap-3 rounded-2xl p-2.5 pr-3 transition hover:bg-white/[0.12] [&::-webkit-details-marker]:hidden">
-                          <span className="relative grid h-11 w-[4.75rem] shrink-0 place-items-center overflow-hidden rounded-lg bg-black/60 ring-1 ring-white/10">
+                          <span className="relative grid h-11 w-[4.75rem] shrink-0 place-items-center overflow-hidden rounded-[8px] bg-black/60 ring-1 ring-white/10">
                             {v.imageUrl && (
                               /* eslint-disable-next-line @next/next/no-img-element */
                               <img src={v.imageUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
@@ -301,7 +304,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
               {page.merchDisplay.show === "button" ? (
                 <details className="group">
                   <summary className="glass flex cursor-pointer list-none items-center gap-3 rounded-2xl p-2.5 pr-3 transition hover:bg-white/[0.12] [&::-webkit-details-marker]:hidden">
-                    <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white/10 ring-1 ring-white/10">
+                    <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[8px] bg-white/10 ring-1 ring-white/10">
                       {page.merch[0].imageUrl && (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img src={page.merch[0].imageUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
@@ -330,9 +333,9 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                       <ul className="mt-3 space-y-2">
                         {more.map((r) => (
                           <li key={r.href}>
-                            <a href={inert ? undefined : r.href} className="glass flex items-center gap-3 rounded-xl p-2 transition hover:scale-[1.01]">
+                            <a href={inert ? undefined : r.href} className="glass flex items-center gap-3 rounded-xl p-2 transition">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={r.coverUrl} alt="" loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-md object-cover ring-1 ring-white/10" />
+                              <img src={r.coverUrl} alt="" loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-[6px] object-cover ring-1 ring-white/10" />
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-medium">{r.title}</span>
                                 <span className="block truncate text-[11px] text-white/55">{bioReleaseEyebrow(r.state, r.releaseDate, timezone)}</span>

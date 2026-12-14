@@ -16,7 +16,7 @@ import { requestMeta, resolveSource } from "@/lib/tracking";
 import { OrgView } from "./org-view";
 import { ReleaseView } from "./release-view";
 import { GateView } from "./gate-view";
-import { ContestEntry, type ContestView, type GalleryEntry } from "./contest-entry";
+import type { ContestView, GalleryEntry } from "./contest-entry";
 import { galleryVisible, PUBLIC_GALLERY_FROM_VERSION } from "@/lib/contest";
 import { getSoundCloudCreds } from "@/lib/soundcloud";
 import { packContext, servedOnSite } from "@/lib/sc-comment";

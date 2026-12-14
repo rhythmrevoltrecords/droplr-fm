@@ -21,7 +21,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/lib/db";
-import { randomToken, sha256 } from "../src/lib/crypto";
+import { sha256 } from "../src/lib/crypto";
 import { grantedReleaseWhere, grantsFor } from "../src/lib/roster-grant";
 
 for (const name of ["NETLIFY_DATABASE_URL", "DATABASE_URL", "NETLIFY_DATABASE_URL_UNPOOLED"]) {
@@ -104,7 +104,7 @@ async function main() {
   const mineRelease = await prisma.release.create({ data: { organizationId: label.id, artistProfileId: mine.id, slug: `rl-mine-${RUN}`, title: `Mine ${RUN}`, artistName: "Nathan", coverUrl: `/api/cover/rl-${RUN}.jpg`, releaseDate: new Date(), isPublic: true } });
   const otherRelease = await prisma.release.create({ data: { organizationId: label.id, artistProfileId: other.id, slug: `rl-other-${RUN}`, title: `SECRET OTHER ${RUN}`, artistName: "Someone Else", coverUrl: "https://example.com/c.jpg", releaseDate: new Date(), isPublic: true } });
   await prisma.preSave.create({ data: { releaseId: otherRelease.id, platform: "email", email: `labelfan-${RUN}@example.com`, emailConsent: true } });
-  const ownRelease = await prisma.release.create({ data: { organizationId: own.id, slug: `rl-ownrel-${RUN}`, title: `My Own ${RUN}`, artistName: "Nathan", coverUrl: "https://example.com/c.jpg", releaseDate: new Date(), isPublic: true } });
+  await prisma.release.create({ data: { organizationId: own.id, slug: `rl-ownrel-${RUN}`, title: `My Own ${RUN}`, artistName: "Nathan", coverUrl: "https://example.com/c.jpg", releaseDate: new Date(), isPublic: true } });
 
   try {
     console.log("\n1. Before any link");

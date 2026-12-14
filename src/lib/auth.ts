@@ -12,15 +12,8 @@ export type SessionPayload = { sub: string; org: string; role: Role; iat?: numbe
 
 export const hashPassword = (pw: string) => bcrypt.hash(pw, 12);
 
-export const MIN_PASSWORD = 10;
-/** Returns an error message, or null when the password is acceptable. */
-export function passwordProblem(pw: string, email?: string | null): string | null {
-  if (pw.length < MIN_PASSWORD) return `Password must be at least ${MIN_PASSWORD} characters`;
-  if (pw.length > 200) return "Password is too long";
-  if (email && pw.toLowerCase().includes(email.split("@")[0].toLowerCase()) && email.split("@")[0].length >= 4) return "Password can't contain your email name";
-  if (/^(.)\1+$/.test(pw)) return "Password can't be one repeated character";
-  return null;
-}
+// The rules live in a dependency-free file so the password field in the browser can share them.
+export { MIN_PASSWORD, passwordProblem } from "./password-rules";
 
 /** Sessions issued before this instant stop working. Second precision, because JWT iat is in seconds. */
 export const sessionCutoffNow = () => new Date(Math.floor(Date.now() / 1000) * 1000);

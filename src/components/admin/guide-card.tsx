@@ -94,7 +94,7 @@ export function GuideCard({
           type="button"
           onClick={dismiss}
           aria-label={`Hide the guide "${guide.title}"`}
-          className="absolute right-2 top-2 rounded-md p-1.5 text-muted-foreground transition hover:bg-white/10 hover:text-foreground"
+          className="hit-44 absolute right-2 top-2 rounded-md p-1.5 text-muted-foreground hover:bg-white/10 hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -174,7 +174,7 @@ export function GuideCard({
                 type="button"
                 onClick={close}
                 aria-label="Close"
-                className="rounded-md p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white"
+                className="hit-44 relative rounded-md p-1.5 text-white/70 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>

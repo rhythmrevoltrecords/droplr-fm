@@ -241,7 +241,7 @@ export function ArtistProfileEditor({ mode, artistId, initial, statsUpdated, own
                   <div key={u + i} className="group relative aspect-square overflow-hidden rounded-lg ring-1 ring-white/10">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={u} alt={`Press photo ${i + 1}`} className="h-full w-full object-cover" />
-                    <button type="button" aria-label="Remove photo" onClick={() => set("pressPhotoUrls", v.pressPhotoUrls.filter((_, j) => j !== i))} className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-black/70 text-white hover:bg-black">
+                    <button type="button" aria-label="Remove photo" onClick={() => set("pressPhotoUrls", v.pressPhotoUrls.filter((_, j) => j !== i))} className="hit-44 absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-black/70 text-white hover:bg-black">
                       <X className="h-4 w-4" />
                     </button>
                     <a href={u} target="_blank" rel="noreferrer" className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-xs text-white opacity-0 transition group-hover:opacity-100">Open</a>

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { after } from "next/server";
-import { bioAddress, indexNowOn, pingIndexNow, releaseAddress } from "@/lib/indexnow-server";
+import { bioAddress, indexNowOn, pingIndexNow } from "@/lib/indexnow-server";
 import { apiUser } from "@/lib/auth";
 import { bioSchema } from "@/lib/bio";
 import { storedOrder } from "@/lib/bio-sections";
