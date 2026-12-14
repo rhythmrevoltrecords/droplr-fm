@@ -8,6 +8,8 @@
 
 export const MIN_PASSWORD = 10;
 export const MAX_PASSWORD = 200;
+/** bcrypt only reads the first 72 bytes, so anything after that would be silently ignored. */
+export const MAX_PASSWORD_BYTES = 72;
 
 /**
  * Words people build passwords from. Matched after the password is lower-cased, stripped of
@@ -68,6 +70,7 @@ export function isCommonPassword(pw: string, email?: string | null): boolean {
 export function passwordProblem(pw: string, email?: string | null): string | null {
   if (pw.length < MIN_PASSWORD) return `Password must be at least ${MIN_PASSWORD} characters`;
   if (pw.length > MAX_PASSWORD) return "Password is too long";
+  if (new TextEncoder().encode(pw).length > MAX_PASSWORD_BYTES) return `Password is too long (${MAX_PASSWORD_BYTES} characters at most, fewer with emoji or accents)`;
   const local = email?.split("@")[0]?.toLowerCase() ?? "";
   if (local.length >= 4 && pw.toLowerCase().includes(local)) return "Password can't contain your email name";
   if (/^(.)\1+$/.test(pw)) return "Password can't be one repeated character";

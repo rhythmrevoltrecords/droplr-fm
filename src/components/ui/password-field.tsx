@@ -1,7 +1,7 @@
 "use client";
 import { Eye, EyeOff, Wand2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { isCommonPassword, MIN_PASSWORD, passwordScore, suggestPassword } from "@/lib/password-rules";
+import { isCommonPassword, MAX_PASSWORD, MAX_PASSWORD_BYTES, MIN_PASSWORD, passwordScore, suggestPassword } from "@/lib/password-rules";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -97,7 +97,7 @@ export function PasswordField({ id, name, mode, required, autoFocus, value, onCh
           type={shown ? "text" : "password"}
           required={required}
           minLength={isNew ? MIN_PASSWORD : undefined}
-          maxLength={200}
+          maxLength={isNew ? MAX_PASSWORD_BYTES : MAX_PASSWORD}
           autoFocus={autoFocus}
           autoComplete={isNew ? "new-password" : "current-password"}
           autoCapitalize="off"
