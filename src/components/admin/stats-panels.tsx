@@ -43,7 +43,7 @@ export function StatCards({ stats, gate }: { stats: Stats; gate?: GateStats | nu
     : [
         { label: "Views", value: fmtNum(stats.views) },
         { label: "Clicks", value: fmtNum(stats.clicks) },
-        { label: "CTR", value: pct(stats.clicks, stats.views) },
+        { label: "Click rate", value: pct(Math.min(stats.clickers, stats.viewers), stats.viewers) },
         { label: "Pre-saves", value: fmtNum(stats.presaves) },
         { label: "Conv. rate", value: pct(stats.presaves, stats.views) },
       ];
@@ -114,10 +114,10 @@ export function AnalyticsPanels({ stats, showArtists = false, perLink = false, g
           <CardHeader><CardTitle>Performance by source</CardTitle></CardHeader>
           <CardContent className="px-2">
             <Table>
-              <THead><TR><TH>Source</TH><TH className="text-right">Views</TH><TH className="text-right">Clicks</TH><TH className="hidden text-right sm:table-cell">CTR</TH>{!gate && <TH className="text-right">Pre-saves</TH>}</TR></THead>
+              <THead><TR><TH>Source</TH><TH className="text-right">Views</TH><TH className="text-right">Clicks</TH><TH className="hidden text-right sm:table-cell">Click rate</TH>{!gate && <TH className="text-right">Pre-saves</TH>}</TR></THead>
               <TBody>
                 {stats.bySource.map((s) => (
-                  <TR key={s.source}><TD className="max-w-[9rem] truncate font-medium">{s.source}</TD><TD className="text-right tabular-nums">{fmtNum(s.views)}</TD><TD className="text-right tabular-nums">{fmtNum(s.clicks)}</TD><TD className="hidden text-right tabular-nums sm:table-cell">{pct(s.clicks, s.views)}</TD>{!gate && <TD className="text-right tabular-nums">{fmtNum(s.presaves)}</TD>}</TR>
+                  <TR key={s.source}><TD className="max-w-[9rem] truncate font-medium">{s.source}</TD><TD className="text-right tabular-nums">{fmtNum(s.views)}</TD><TD className="text-right tabular-nums">{fmtNum(s.clicks)}</TD><TD className="hidden text-right tabular-nums sm:table-cell">{pct(Math.min(s.clickers, s.viewers), s.viewers)}</TD>{!gate && <TD className="text-right tabular-nums">{fmtNum(s.presaves)}</TD>}</TR>
                 ))}
                 {!stats.bySource.length && <TR><TD colSpan={5} className="py-8 text-center text-muted-foreground">No traffic yet</TD></TR>}
               </TBody>

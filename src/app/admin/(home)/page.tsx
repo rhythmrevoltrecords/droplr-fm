@@ -77,7 +77,7 @@ export default async function AdminHome(
     labelName: r.organization.name,
     timezone: r.organization.timezone,
     variants: r.linkVariants.map((v) => ({ slug: v.slug })),
-    totals: grantedTotals.get(r.id) ?? { views: 0, clicks: 0, presaves: 0 },
+    totals: grantedTotals.get(r.id) ?? { views: 0, clicks: 0, presaves: 0, viewers: 0, clickers: 0 },
   }));
   const org = user.organization;
   const location = (org.locationLabel || "Local").toUpperCase();
@@ -98,30 +98,6 @@ export default async function AdminHome(
             : <>Welcome to droplr.fm. Paste a Spotify link to create your first release, then invite artists from <Link className="underline" href="/admin/artists">Roster</Link>.</>}
         </Card>
       )}
-      {dueWork.length > 0 && (
-        <Card className="border-violet-500/30 bg-violet-500/5 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-sm font-medium">
-              {dueWork.length === 1 ? "One thing on a release plan is due" : `${dueWork.length} things on release plans are due`}
-            </div>
-            <Link href={`/admin/releases/${dueWork[0].releaseId}?tab=promo`} className="text-sm text-violet-400 underline">
-              Open the plan
-            </Link>
-          </div>
-          <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-            {dueWork.slice(0, 4).map((t) => (
-              <li key={`${t.releaseId}-${t.key}`} className="flex flex-wrap items-baseline gap-x-2">
-                <Link href={`/admin/releases/${t.releaseId}?tab=promo`} className="text-foreground hover:underline">{t.title}</Link>
-                <span className="text-xs">{t.releaseTitle}</span>
-                {t.assignee !== "both" && <Badge variant="secondary">{t.assignee === "artist" ? "Artist" : "Label"}</Badge>}
-                {t.overdue && <Badge variant="secondary">overdue</Badge>}
-              </li>
-            ))}
-            {dueWork.length > 4 && <li className="text-xs">and {dueWork.length - 4} more</li>}
-          </ul>
-        </Card>
-      )}
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Releases</h1>
@@ -138,10 +114,38 @@ export default async function AdminHome(
         </div>
       </div>
 
+      {dueWork.length > 0 && (
+        <Card className="border-violet-500/30 bg-violet-500/[0.06] p-0">
+          <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-4 sm:px-5">
+            <h2 className="text-sm font-semibold">
+              {dueWork.length === 1 ? "1 thing due on a release plan" : `${dueWork.length} things due on release plans`}
+            </h2>
+            <Link href={`/admin/releases/${dueWork[0].releaseId}?tab=promo`} className="shrink-0 text-sm font-medium text-violet-400 hover:text-violet-300">
+              Open the plan
+            </Link>
+          </div>
+          <ul className="divide-y divide-border/60 text-sm">
+            {dueWork.slice(0, 4).map((t) => (
+              <li key={`${t.releaseId}-${t.key}`}>
+                <Link href={`/admin/releases/${t.releaseId}?tab=promo`} className="flex items-baseline gap-3 px-4 py-2.5 hover:bg-violet-500/[0.06] sm:px-5">
+                  <span className="min-w-0 flex-1">
+                    <span className="text-foreground">{t.title}</span>
+                    <span className="ml-2 text-xs text-muted-foreground">{t.releaseTitle}{t.assignee !== "both" ? ` · ${t.assignee === "artist" ? "Artist" : "Label"}` : ""}</span>
+                  </span>
+                  {t.overdue && <span className="shrink-0 text-xs font-medium text-rose-300">Overdue</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {dueWork.length > 4 && <p className="border-t border-border/60 px-4 py-2.5 text-xs text-muted-foreground sm:px-5">and {dueWork.length - 4} more</p>}
+        </Card>
+      )}
+
+
       {!releases.length && <GuideSlot guide="walkthrough" />}
 
       {/* Phones: one card per release (a 9-column table is unreadable at 390px). */}
-      <div className="space-y-3 md:hidden">
+      <div className="grid gap-3 md:grid-cols-2 xl:hidden">
         {releaseRows.map((r) => {
           const t = totals.get(r.id)!;
           return (
@@ -159,7 +163,7 @@ export default async function AdminHome(
                 </div>
               </Link>
               <dl className="mt-3 grid grid-cols-4 gap-1 border-t pt-3 text-center">
-                {[["Views", fmtNum(t.views)], ["Clicks", fmtNum(t.clicks)], ["CTR", pct(t.clicks, t.views)], ["Pre-saves", fmtNum(t.presaves)]].map(([k, v]) => (
+                {[["Views", fmtNum(t.views)], ["Clicks", fmtNum(t.clicks)], ["Click rate", pct(Math.min(t.clickers, t.viewers), t.viewers)], ["Pre-saves", fmtNum(t.presaves)]].map(([k, v]) => (
                   <div key={k}><dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>
                 ))}
               </dl>
@@ -169,10 +173,10 @@ export default async function AdminHome(
         {!releaseRows.length && <Card className="py-10 text-center text-sm text-muted-foreground">No releases yet.</Card>}
       </div>
 
-      <Card className="hidden p-0 md:block">
+      <Card className="hidden p-0 xl:block">
         <Table>
           <THead>
-            <TR><TH>Release</TH><TH>Artist</TH><TH>Date ({location})</TH><TH>Public link</TH><TH>Status</TH><TH className="text-right">Views</TH><TH className="text-right">Clicks</TH><TH className="text-right">CTR</TH><TH className="text-right">Pre-saves</TH></TR>
+            <TR><TH>Release</TH><TH>Artist</TH><TH>Date ({location})</TH><TH>Public link</TH><TH>Status</TH><TH className="text-right">Views</TH><TH className="text-right">Clicks</TH><TH className="text-right" title="Share of visitors who tapped a store link">Click rate</TH><TH className="text-right">Pre-saves</TH></TR>
           </THead>
           <TBody>
             {releaseRows.map((r) => {
@@ -196,7 +200,7 @@ export default async function AdminHome(
                   <TD>{isReleased(r.releaseDate) ? <Badge variant="success">Live</Badge> : <Badge variant="warning">Pre-save</Badge>}</TD>
                   <TD className="text-right tabular-nums">{fmtNum(t.views)}</TD>
                   <TD className="text-right tabular-nums">{fmtNum(t.clicks)}</TD>
-                  <TD className="text-right tabular-nums">{pct(t.clicks, t.views)}</TD>
+                  <TD className="text-right tabular-nums">{pct(Math.min(t.clickers, t.viewers), t.viewers)}</TD>
                   <TD className="text-right tabular-nums">{fmtNum(t.presaves)}</TD>
                 </TR>
               );
@@ -213,7 +217,7 @@ export default async function AdminHome(
             <Link href="/admin/downloads" className="text-sm text-muted-foreground hover:text-foreground hover:underline">All downloads</Link>
           </div>
 
-          <div className="space-y-3 md:hidden">
+          <div className="grid gap-3 md:grid-cols-2 xl:hidden">
             {gateRows.map((r) => {
               const t = totals.get(r.id)!;
               return (
@@ -237,7 +241,7 @@ export default async function AdminHome(
             })}
           </div>
 
-          <Card className="hidden p-0 md:block">
+          <Card className="hidden p-0 xl:block">
             <Table>
               <THead>
                 <TR><TH>Download</TH><TH>Artist</TH><TH>Public link</TH><TH>Status</TH><TH className="text-right">Views</TH><TH className="text-right">Got the file</TH></TR>

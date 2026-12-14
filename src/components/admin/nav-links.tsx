@@ -5,21 +5,22 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-type Item = { href: string; label: string; /** data-tour hook for the first-login walkthrough. */ tour?: string; /**
-   * Kept out of the desktop bar below 2xl so it never wraps. MobileNav ignores this and shows
-   * every item.
-   *
-   * Only for items that genuinely have another way in. "The address bar" is not one: the
-   * installed app has no address bar, which is the same reason /platform is in this nav at all.
-   * Integrations sat here for weeks reachable by nothing at all on a 1440px laptop — the
-   * settings jump list, which this comment claimed was the other way in, did not link it, so
-   * SoundCloud and the Mailchimp sync were invisible to the person who built them. Anything
-   * marked `wide` must be linked from the settings jump list; scripts/test-nav.ts enforces it.
-   */ wide?: boolean;
+type Item = { href: string; label: string; /** data-tour hook for the first-login walkthrough. */ tour?: string;
   /** Phone tab bar: one of the four sections that sit on the bar. Everything else goes in More. */
   tab?: boolean;
-  /** Phone More sheet: the small labelled group this section sits in. */
+  /** The small labelled group this section sits in: a heading in the sidebar and in the phone's More sheet. Tab sections have none and sit at the top. */
   group?: string };
+
+/** Sections in display order, bucketed by `group` in order of first appearance; ungrouped (the tab sections) first. */
+function grouped(items: Item[]): [string, Item[]][] {
+  const out: [string, Item[]][] = [["", []]];
+  for (const n of items) {
+    const g = n.group ?? "";
+    const hit = out.find(([k]) => k === g);
+    if (hit) hit[1].push(n); else out.push([g, [n]]);
+  }
+  return out.filter(([, list]) => list.length);
+}
 
 /** The nav item for this page: the longest href the path starts with (so /admin/settings/billing is Billing, not Settings). */
 function activeHref(nav: Item[], path: string) {
@@ -37,12 +38,42 @@ export function ScrollActiveIntoView({ children, className }: { children: React.
   return <div ref={ref} className={className}>{children}</div>;
 }
 
-export function DesktopNav({ nav }: { nav: Item[] }) {
+/**
+ * Laptop and desktop: every section in a left sidebar, in the same groups as the phone's More sheet.
+ * Seventeen sections never fit one top bar (it wrapped "Fan emails" and "Log out" onto two lines),
+ * so nothing is hidden by width any more: every section is always one click away.
+ */
+export function SidebarNav({ nav }: { nav: Item[] }) {
   const active = activeHref(nav, usePathname());
   return (
-    <nav className="hidden items-center gap-0.5 text-[13px] lg:text-sm md:flex">
-      {nav.map((n) => (
-        <Link key={n.href} href={n.href} data-tour={n.tour} aria-current={active === n.href ? "page" : undefined} className={cn("rounded-md px-2.5 py-1.5 hover:bg-secondary hover:text-foreground", n.wide && "hidden 2xl:inline-flex", active === n.href ? "bg-secondary text-foreground" : "text-muted-foreground")}>{n.label}</Link>
+    <nav aria-label="Sections" className="flex-1 overflow-y-auto overscroll-contain px-3 pb-4 text-sm">
+      {grouped(nav).map(([g, list]) => (
+        <section key={g || "main"} aria-label={g || undefined} className={g ? "mt-5" : "mt-1"}>
+          {g && <h2 className="px-3 pb-1.5 text-xs font-medium text-muted-foreground">{g}</h2>}
+          <ul className="space-y-0.5">
+            {list.map((n) => {
+              const Icon = iconFor(n.href);
+              const on = active === n.href;
+              return (
+                <li key={n.href}>
+                  <Link
+                    href={n.href}
+                    data-tour={n.tour}
+                    data-active={on}
+                    aria-current={on ? "page" : undefined}
+                    className={cn(
+                      "group flex h-9 items-center gap-3 rounded-lg px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500",
+                      on ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                    )}
+                  >
+                    <Icon className={cn("h-[18px] w-[18px] shrink-0", on ? "text-violet-400" : "text-muted-foreground group-hover:text-foreground")} strokeWidth={on ? 2.25 : 1.75} aria-hidden />
+                    <span className="truncate">{n.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ))}
     </nav>
   );
@@ -80,7 +111,7 @@ const iconFor = (href: string) => ICONS[href] ?? Settings;
  * Phones: a bottom tab bar with the four sections used most, plus More. More opens a bottom sheet
  * with every other section as a grouped icon grid (hub and spoke, a few small labelled groups).
  * Every section in the nav is reachable here: the `tab` ones on the bar, the rest in the sheet.
- * The desktop bar above is untouched.
+ * Tablets get this too; the sidebar starts at lg.
  */
 export function MobileNav({ nav }: { nav: Item[] }) {
   const path = usePathname();
@@ -96,7 +127,7 @@ export function MobileNav({ nav }: { nav: Item[] }) {
     <>
       <nav
         aria-label="Sections"
-        className="no-print fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       >
         <ul className="mx-auto grid max-w-md grid-cols-5">
           {tabs.map((n) => {
@@ -178,15 +209,10 @@ function MoreSheet({ items, active, onClose, returnFocus }: { items: Item[]; act
     if (dy > DRAG_CLOSE_PX || v > 0.6) close();
   };
 
-  const groups: [string, Item[]][] = [];
-  for (const n of items) {
-    const g = n.group ?? "More";
-    const hit = groups.find(([k]) => k === g);
-    if (hit) hit[1].push(n); else groups.push([g, [n]]);
-  }
+  const groups = grouped(items).map(([g, list]) => [g || "More", list] as [string, Item[]]);
 
   return (
-    <div className="no-print fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className="no-print fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div aria-hidden className={cn("absolute inset-0 bg-black/55", leaving ? "scrim-out" : "scrim-in")} onClick={close} />
       <div
         ref={panelRef}

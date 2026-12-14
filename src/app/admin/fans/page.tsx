@@ -101,7 +101,7 @@ export default async function FansPage(props: { searchParams: Promise<{ q?: stri
 
       <GuideSlot guide="superfans" />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6">
         {[
           { label: "Fans", value: summary.total, hint: "unique emails", href: "/admin/fans" },
           { label: "Opted in to news", value: summary.news, hint: "you can email about anything", href: "/admin/fans?show=news" },

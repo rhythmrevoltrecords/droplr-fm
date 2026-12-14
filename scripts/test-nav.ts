@@ -8,10 +8,11 @@
  * Mailchimp sync were therefore unreachable in the UI on a 1440px laptop — which is most laptops,
  * including the one droplr is built on. It shipped, it was never noticed, and nothing failed.
  *
- * Two guarantees, both cheap and both source-level:
+ * The hiding is gone: on a laptop every section is in the sidebar (no width rule can drop one),
+ * and on a phone the tab bar plus More sheet show them all. These checks keep it that way:
  *   1. Every nav item points at a route that exists.
- *   2. Every `wide` item is linked from the settings jump list, so hiding it hides a shortcut
- *      rather than the only door.
+ *   2. The sidebar renders every item, with no width-based hiding.
+ *   3. The settings jump list still links Integrations and Billing as a second way in.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -30,9 +31,9 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 const layout = read("src/app/admin/layout.tsx");
 const settings = read("src/app/admin/settings/page.tsx");
 
-/** { href, label, wide } for each entry in the nav array. */
+/** { href, label } for each entry in the nav array. */
 const items = [...layout.matchAll(/\{\s*href:\s*"(\/[^"]*)"\s*,\s*label:\s*"([^"]+)"([^}]*)\}/g)]
-  .map((m) => ({ href: m[1], label: m[2], wide: /wide:\s*true/.test(m[3]) }));
+  .map((m) => ({ href: m[1], label: m[2] }));
 
 check("the nav array was found and parsed", items.length >= 8, `${items.length} items`);
 check("every item has a label", items.every((i) => i.label.trim().length > 0));
@@ -50,38 +51,25 @@ function routeExists(href: string) {
 }
 for (const i of items) check(`${i.href} is a real route`, routeExists(i.href));
 
-// ---- the one that would have caught it -----------------------------------
+// ---- nothing is hidden by width ------------------------------------------
 
-/**
- * /platform is exempt by design: it is spread in only for platform admins, and linking it from
- * the settings page everyone sees would advertise the console's existence to every account.
- * Keep this exemption to exactly one href.
- */
-const WIDE_EXEMPT = ["/platform"];
-const wide = items.filter((i) => i.wide && !WIDE_EXEMPT.includes(i.href));
-check("something is still marked wide", wide.length > 0, "if nothing is, delete the flag and this check");
-for (const i of wide) {
-  check(`${i.href} is hidden on a laptop, so the settings page must link it`,
-    settings.includes(`"${i.href}"`),
-    "no other way in: the installed app has no address bar");
+const navLinks = read("src/components/admin/nav-links.tsx");
+check("no nav item is marked wide any more", !/\bwide\s*:/.test(layout) && !/\bwide\s*:/.test(read("src/app/dashboard/layout.tsx")));
+const sidebarFn = navLinks.slice(navLinks.indexOf("export function SidebarNav"), navLinks.indexOf("const ICONS"));
+check("SidebarNav exists in nav-links.tsx", sidebarFn.length > 100);
+check("the sidebar renders every item (grouped, no filter)", /grouped\(nav\)/.test(sidebarFn) && !/nav\.filter/.test(sidebarFn) && !/2xl:/.test(sidebarFn));
+check("the shell shows the sidebar from lg and the tab bar below it",
+  /SidebarNav nav=\{nav\}/.test(read("src/components/admin/app-shell.tsx")) && /lg:hidden/.test(navLinks.slice(navLinks.indexOf("export function MobileNav"))));
+for (const href of ["/admin/settings/integrations", "/admin/settings/billing"]) {
+  check(`the settings page still links ${href}`, settings.includes(`"${href}"`));
 }
 
-// /platform is deliberately exempt: it is spread in conditionally for platform admins only and
-// must not be advertised in the settings page everyone sees. Assert that exemption stays narrow.
-check("/platform is the only wide item allowed to be unlinked",
-  !settings.includes('"/platform"') && layout.includes("isPlatformAdminUser(user)"));
+check("/platform is not advertised on the settings page", !settings.includes('"/platform"'));
 check("/platform is only in the nav for a platform admin",
   /isPlatformAdminUser\(user\)\s*\?\s*\[\{\s*href:\s*"\/platform"/.test(layout));
 
-// ---- the mobile nav must not inherit the hiding --------------------------
-
-// Both live in nav-links.tsx: the desktop bar honours `wide`, MobileNav must not.
-const navLinks = read("src/components/admin/nav-links.tsx");
-check("the desktop bar hides wide items below 2xl", navLinks.includes("hidden 2xl:inline-flex"));
 const mobileFn = navLinks.slice(navLinks.indexOf("export function MobileNav"));
 check("MobileNav exists in nav-links.tsx", mobileFn.length > 0);
-check("the mobile nav ignores wide and shows every item", !/\bwide\b/.test(mobileFn),
-  "a phone has no room problem and no address bar");
 
 // ---- the phone tab bar and More sheet ------------------------------------
 
