@@ -221,7 +221,7 @@ export default function Landing() {
               heading={<h2 className="sc-display" id="sc-h-price"><span className="sc-l">Start on</span> <span className="sc-l">the free plan.</span></h2>}
               pill="Yearly: two months free"
               foot="AUD, tax included. No per-release fees. Free needs no card. Cancel paid plans any time."
-              labelFoot={<>Bigger catalogue? Enterprise is a conversation: <a href={`mailto:${CONTACT.hello}?subject=droplr.fm%20Enterprise`}>{CONTACT.hello}</a>.</>}
+              labelFoot={<>Bigger catalogue? Enterprise is a conversation: <a href="/contact?need=label">get in touch</a>.</>}
             />
           </div>
         </section>

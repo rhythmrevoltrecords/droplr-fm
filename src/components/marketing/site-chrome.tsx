@@ -80,6 +80,7 @@ export function SiteFooter() {
           <Link href="/pricing" className={link}>Pricing</Link>
           <Link href="/demo/demo-track" className={link}>Demo</Link>
           <Link href="/roadmap" className={link}>Roadmap</Link>
+          <Link href="/contact" className={link}>Contact</Link>
         </div>
         <div className={col}>
           <p className={head}>Resources</p>
