@@ -1033,6 +1033,28 @@ async function main() {
     check("the walkthrough is dismissed per login, and needs one", tourAnon.status === 401 && tourOwn.status === 200 && !!aAfter?.tourDoneAt && !bAfter?.tourDoneAt, `${tourAnon.status}/${tourOwn.status}`);
     const tourAgain = await http(ownerA, "POST", "/api/tour", { done: false });
     check("you can ask for the walkthrough again", tourAgain.status === 200 && !(await prisma.user.findUnique({ where: { id: A.owner.id } }))?.tourDoneAt);
+    console.log("\n15b2. Visualiser favourite presets");
+    {
+      const favAnonGet = await http(null, "GET", "/api/visualiser/favourites");
+      const favAnonPut = await http(null, "PUT", "/api/visualiser/favourites", { favs: ["x"] });
+      check("favourites need a login", favAnonGet.status === 401 && favAnonPut.status === 401, `${favAnonGet.status}/${favAnonPut.status}`);
+      const put = await http(ownerA, "PUT", "/api/visualiser/favourites", { favs: ["  Geiss - Spiral  ", "Geiss - Spiral", "", "Martin - Glassball"] });
+      const putJ = JSON.parse(put.text || "{}");
+      const storedA = (await prisma.user.findUnique({ where: { id: A.owner.id }, select: { visualiserFavs: true } }))?.visualiserFavs;
+      check("your favourites are saved cleaned up", put.status === 200 && JSON.stringify(putJ.favs) === JSON.stringify(["Geiss - Spiral", "Martin - Glassball"]) && JSON.stringify(storedA) === JSON.stringify(putJ.favs), `${put.status} ${put.text.slice(0, 80)}`);
+      const getA = JSON.parse((await http(ownerA, "GET", "/api/visualiser/favourites")).text || "{}");
+      const getB = await http(ownerB, "GET", "/api/visualiser/favourites");
+      const storedB = (await prisma.user.findUnique({ where: { id: B.owner.id }, select: { visualiserFavs: true } }))?.visualiserFavs;
+      check("they come back for you, and only you", getA.favs?.length === 2 && getB.status === 200 && JSON.parse(getB.text).favs.length === 0 && storedB?.length === 0, getB.text.slice(0, 80));
+      const junk = await http(ownerA, "PUT", "/api/visualiser/favourites", { favs: "Geiss" });
+      const stillA = (await prisma.user.findUnique({ where: { id: A.owner.id }, select: { visualiserFavs: true } }))?.visualiserFavs;
+      check("a malformed list is refused and changes nothing", junk.status === 400 && stillA?.length === 2, String(junk.status));
+      const forged = await fetch(BASE + "/api/visualiser/favourites", { method: "PUT", headers: { cookie: ownerA.cookie, "content-type": "application/json", origin: "https://evil.example" }, body: JSON.stringify({ favs: [] }), redirect: "manual" });
+      const afterForged = (await prisma.user.findUnique({ where: { id: A.owner.id }, select: { visualiserFavs: true } }))?.visualiserFavs;
+      check("another site can't overwrite them with your cookie", forged.status === 403 && afterForged?.length === 2, String(forged.status));
+      const cleared = await http(ownerA, "PUT", "/api/visualiser/favourites", { favs: [] });
+      check("un-starring everything clears them", cleared.status === 200 && (await prisma.user.findUnique({ where: { id: A.owner.id }, select: { visualiserFavs: true } }))?.visualiserFavs.length === 0);
+    }
     const epkOwn = await http(ownerA, "GET", `/admin/artists/${(await prisma.artist.findFirst({ where: { organizationId: A.org.id } }))?.id}/epk`);
     const epkCross = await http(ownerB, "GET", `/admin/artists/${(await prisma.artist.findFirst({ where: { organizationId: A.org.id } }))?.id}/epk`);
     check("a press kit is only visible to its own label", epkOwn.status === 200 && epkCross.status === 404, `${epkOwn.status}/${epkCross.status}`);

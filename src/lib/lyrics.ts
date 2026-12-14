@@ -31,7 +31,6 @@ export const LYRIC_LINE_HOLD_MS = 7000;
 /** Two files whose lengths differ by more than this are not the same master. */
 export const TRACK_MATCH_TOLERANCE_MS = 1000;
 
-// eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F​-‏‪-‮⁦-⁩]/g;
 
 /** One line as it will be stored: no control or direction characters, single spaces, trimmed. */

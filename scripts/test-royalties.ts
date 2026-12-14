@@ -50,6 +50,7 @@ const page = async (path: string, as?: string) => { const r = await fetch(`${BAS
 function pureChecks() {
   console.log("\n1. Shares and money (pure)");
   check("percent to basis points", percentToBps("33.33") === 3333 && percentToBps("50") === 5000 && percentToBps("0.5") === 50 && percentToBps("100") === 10000);
+  check("messy percentages are accepted and cleaned", percentToBps("50%") === 5000 && percentToBps(" 33.5 % ") === 3350 && percentToBps("25.") === 2500);
   check("bad percentages are refused", percentToBps("100.01") === null && percentToBps("1.234") === null && percentToBps("-5") === null && percentToBps("abc") === null);
   check("basis points read back", bpsToPercent(3333) === "33.33" && bpsToPercent(3330) === "33.3" && bpsToPercent(3305) === "33.05" && bpsToPercent(5000) === "50");
   const p = (name: string, share: string, email: string | null = `${name.toLowerCase()}@example.com`, role = "artist") => ({ name, share, email, role });

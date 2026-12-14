@@ -11,6 +11,7 @@ import { sealLegacyReportTokens } from "../../src/lib/report";
 import { reencryptStale } from "../../src/lib/key-rotation";
 import { hashLegacyWithdrawTokens } from "../../src/lib/contest-server";
 import { confirmLegacyNewsTicks, sendQueuedConfirmations } from "../../src/lib/news-confirm";
+import { sweepContactLeads } from "../../src/lib/contact-server";
 
 // Every 15 minutes: find releases with work due somewhere in the world (store scans before/after release,
 // Spotify saves at each fan's local release moment, release-day emails at the label's hour in each fan's timezone)
@@ -68,6 +69,10 @@ export default async () => {
     .then((n) => n && console.info("[release-check] news ticks under the old wording confirmed", n))
     .catch((e) => console.error("[release-check] legacy news ticks", e));
 
+  // Contact enquiries that stopped halfway after leaving an email: tell the team once.
+  await sweepContactLeads(deadline)
+    .then((n) => n && console.info("[release-check] unfinished enquiries sent to the team", n))
+    .catch((e) => console.error("[release-check] contact sweep", e));
   // Confirmation emails an account's daily ceiling held back: sent now if there is room.
   await sendQueuedConfirmations(deadline)
     .then((n) => n && console.info("[release-check] queued confirmations sent", n))

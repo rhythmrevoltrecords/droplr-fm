@@ -338,7 +338,7 @@ export function LyricsCard(props: LyricsCardProps) {
                         key={i}
                         data-line={i}
                         className={cn(
-                          "flex items-center gap-2 rounded-md px-2 py-1 text-sm",
+                          "flex items-center gap-2 rounded-[6px] px-2 py-1 text-sm",
                           playingLine === i && "bg-violet-500/15",
                           props.editable && mode === "timing" && cursor === i && "ring-1 ring-violet-500/60",
                         )}

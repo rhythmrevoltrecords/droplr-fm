@@ -37,18 +37,8 @@ export function ShowcaseMotion() {
 
     const mm = gsap.matchMedia(root);
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      root.classList.add("sc-rv-ready");
-      ScrollTrigger.batch(root.querySelectorAll(".sc-rv"), {
-        start: "top 88%",
-        once: true,
-        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, overwrite: true }),
-      });
-      return () => {
-        root.classList.remove("sc-rv-ready");
-        gsap.set(root.querySelectorAll(".sc-rv"), { clearProps: "all" });
-      };
-    });
+    // Sections used to fade up as they scrolled into view (.sc-rv). Removed: on a page this long it
+    // read as a template, and the content is the same without it.
 
     mm.add("(min-width: 1000px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)", () => {
       root.classList.add("sc-tour-on");
@@ -58,7 +48,7 @@ export function ShowcaseMotion() {
       const warn = q("[data-sc-warn]", sl);
       const caps = comp.querySelectorAll(".sc-cap");
       const ch = Array.from(root.querySelectorAll<HTMLElement>(".sc-chapter"));
-      const stage = q("[data-sc-stage]"), hero = q("[data-sc-hero]"), note = q("[data-sc-note]"), light = q(".sc-light");
+      const stage = q("[data-sc-stage]"), hero = q("[data-sc-hero]"), note = q("[data-sc-note]");
 
       const vh = () => window.innerHeight;
       // In the hero state the composition sits low, peeking under the headline.
@@ -91,7 +81,6 @@ export function ShowcaseMotion() {
         .fromTo(comp, { y: heroY }, { y: 0, duration: 1.4 }, 0)
         .to(sl, { x: -440, rotationY: 12, z: -120, duration: 1.4 }, 0)
         .to(em, { x: 460, rotationY: -12, z: -120, duration: 1.4 }, 0)
-        .to(light, { scale: 1.15, duration: 1.4 }, 0)
         .to(caps, { autoAlpha: 0, duration: 0.5 }, 1.1)
       // 2. pre-save becomes the subject
         .to(ps, { x: spot, z: 0, duration: 1.2 }, 1.6)

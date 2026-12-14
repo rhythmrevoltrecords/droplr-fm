@@ -234,7 +234,7 @@ export function GlassLink({
       href={href}
       data-track={track ? platform : undefined}
       data-kind={kind}
-      className="glass group flex items-center gap-3 rounded-2xl p-2.5 pr-3 transition hover:bg-white/[0.12] active:scale-[0.99]"
+      className="glass group flex items-center gap-3 rounded-2xl p-2.5 pr-3 transition hover:bg-white/[0.12] motion-safe:active:scale-[0.97]"
     >
       <PlatformIcon platform={platform} icon={icon} iconUrl={iconUrl} />
       <span className="flex-1 truncate font-medium">{label || m.name}</span>

@@ -61,12 +61,12 @@ export function SocialIcons({
               aria-label={s.label}
               title={s.label}
               style={style}
-              className={`grid place-items-center transition hover:scale-110 ${shape} ${iconStyle === "plain" ? "text-white/85 hover:text-white" : ""} ${solidDefault ? (light ? "bg-[#0a0a0a] text-white" : "bg-white text-black") : ""}`}
+              className={`group hit-44 relative grid place-items-center transition ${shape} ${iconStyle === "plain" ? "text-white/85 hover:text-white" : ""} ${solidDefault ? (light ? "bg-[#0a0a0a] text-white" : "bg-white text-black") : ""}`}
             >
               {logo ? (
-                <svg viewBox="0 0 24 24" className={framed ? "h-[18px] w-[18px]" : "h-[22px] w-[22px]"} fill="currentColor" aria-hidden focusable="false"><path d={logo.path} /></svg>
+                <svg viewBox="0 0 24 24" className={`transition-transform group-hover:scale-110 ${framed ? "h-[18px] w-[18px]" : "h-[22px] w-[22px]"}`} fill="currentColor" aria-hidden focusable="false"><path d={logo.path} /></svg>
               ) : (
-                <span className="text-sm font-bold" aria-hidden>{s.label[0]}</span>
+                <span className="text-sm font-bold transition-transform group-hover:scale-110" aria-hidden>{s.label[0]}</span>
               )}
             </a>
           </li>
