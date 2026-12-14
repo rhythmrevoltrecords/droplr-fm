@@ -113,7 +113,7 @@ export function ReleaseCreateForm({ artists, defaultDate, locationLabel = "Brisb
             <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://open.spotify.com/album/… or spotify:album:…" />
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input value={upcIn} onChange={(e) => setUpcIn(e.target.value)} placeholder="UPC, e.g. 701508333538" inputMode="numeric" />
-              <Input value={isrcIn} onChange={(e) => setIsrcIn(e.target.value)} placeholder="ISRC, e.g. QZDA82600001" />
+              <Input value={isrcIn} onChange={(e) => setIsrcIn(e.target.value)} placeholder="ISRC, e.g. QZDA82600001" autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
               <Button onClick={resolve} disabled={busy || (!url && !upcIn && !isrcIn)} className="shrink-0">{busy ? <Loader2 className="animate-spin" /> : <Wand2 />} Resolve</Button>
             </div>
           </CardContent>

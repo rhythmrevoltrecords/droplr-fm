@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
+import { PasswordField } from "@/components/ui/password-field";
 
 async function post(url: string, body?: unknown) {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
@@ -30,9 +31,9 @@ export function ChangePasswordForm({ minLength }: { minLength: number }) {
   return (
     <form onSubmit={submit} className="max-w-md space-y-4">
       {/* Hidden username helps password managers update the right entry */}
-      <div className="space-y-2"><Label htmlFor="current">Current password</Label><Input id="current" type="password" autoComplete="current-password" required value={v.current} onChange={(e) => setV({ ...v, current: e.target.value })} /></div>
-      <div className="space-y-2"><Label htmlFor="new">New password</Label><Input id="new" type="password" autoComplete="new-password" minLength={minLength} required value={v.next} onChange={(e) => setV({ ...v, next: e.target.value })} /></div>
-      <div className="space-y-2"><Label htmlFor="confirm">Confirm new password</Label><Input id="confirm" type="password" autoComplete="new-password" minLength={minLength} required value={v.confirm} onChange={(e) => setV({ ...v, confirm: e.target.value })} /></div>
+      <div className="space-y-2"><Label htmlFor="current">Current password</Label><PasswordField id="current" mode="signin" required value={v.current} onChange={(current) => setV((cur) => ({ ...cur, current }))} /></div>
+      <div className="space-y-2"><Label htmlFor="new">New password</Label><PasswordField id="new" mode="new" required value={v.next} onChange={(next) => setV((cur) => ({ ...cur, next }))} confirmId="confirm" /></div>
+      <div className="space-y-2"><Label htmlFor="confirm">Confirm new password</Label><Input id="confirm" type="password" autoComplete="new-password" minLength={minLength} required value={v.confirm} onChange={(e) => { const confirm = e.target.value; setV((cur) => ({ ...cur, confirm })); }} /></div>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={busy}>{busy && <Loader2 className="animate-spin" />} Change password</Button>
         {msg && <span role="status" className={msg.ok ? "text-sm text-emerald-400" : "text-sm text-red-400"}>{msg.text}</span>}

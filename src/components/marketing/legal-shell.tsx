@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT, LEGAL, LEGAL_DOCS, operatorLine, type LegalSlug } from "@/lib/legal";
+import { CONTACT, LEGAL, LEGAL_DOC_UPDATED, LEGAL_DOCS, operatorLine, type LegalSlug } from "@/lib/legal";
 import { cn } from "@/lib/utils";
 import { MarketingShell } from "./site-chrome";
 
@@ -12,7 +12,7 @@ export function LegalShell({ slug, toc, children, contact = "hello" }: { slug: L
     <MarketingShell>
       <div className="container grid grid-cols-[minmax(0,1fr)] gap-10 py-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:py-16">
         <aside className="lg:sticky lg:top-20 lg:self-start">
-          <nav aria-label="Legal documents" className="flex gap-1 overflow-x-auto pb-2 text-sm lg:flex-col lg:overflow-visible lg:pb-0">
+          <nav aria-label="Legal documents" className="flex gap-1 overflow-x-auto pb-2 text-sm lg:flex-col lg:overflow-visible lg:pb-0 snap-x snap-mandatory [&>*]:snap-start">
             <Link href="/legal" className="shrink-0 rounded-md px-3 py-1.5 text-muted-foreground hover:bg-white/5 hover:text-foreground">All policies</Link>
             {LEGAL_DOCS.map((d) => (
               <Link
@@ -28,7 +28,7 @@ export function LegalShell({ slug, toc, children, contact = "hello" }: { slug: L
         </aside>
 
         <article className="min-w-0 max-w-3xl">
-          <p className="text-sm text-muted-foreground">Last updated {LEGAL.updated}</p>
+          <p className="text-sm text-muted-foreground">Last updated {LEGAL_DOC_UPDATED[slug] ?? LEGAL.updated}</p>
           <h1 className="mt-2 text-balance text-3xl font-bold tracking-tight sm:text-4xl">{doc.title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">A service provided by {operatorLine}. {LEGAL.address}.</p>
 

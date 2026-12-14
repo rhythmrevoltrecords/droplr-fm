@@ -79,7 +79,7 @@ export function BillingPlans({
               role="radio"
               aria-checked={interval === i}
               onClick={() => setBillingInterval(i)}
-              className={cn("rounded-md px-3 py-1.5 capitalize", interval === i ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground")}
+              className={cn("rounded-[7px] px-3 py-1.5 capitalize", interval === i ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               {i}
             </button>
@@ -135,7 +135,7 @@ export function BillingPlans({
                 ) : next ? (
                   <Button variant="outline" className="w-full" disabled>Starts {scheduledChange!.date}</Button>
                 ) : p.tier === "enterprise" ? (
-                  <Button asChild variant="outline" className="w-full"><a href={`mailto:${CONTACT.hello}?subject=droplr.fm%20Enterprise`}>Contact us</a></Button>
+                  <Button asChild variant="outline" className="w-full"><a href="/contact?need=label">Contact us</a></Button>
                 ) : p.tier === "free" ? (
                   subscribed && !scheduledChange ? <ManageBillingButton label="Cancel in billing portal" /> : null
                 ) : subscribed ? (

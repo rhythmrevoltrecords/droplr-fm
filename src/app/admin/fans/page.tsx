@@ -111,7 +111,7 @@ export default async function FansPage(props: { searchParams: Promise<{ q?: stri
           { label: "Imported", value: impSummary.total, hint: `${fmtNum(impSummary.mailable)} can be emailed`, href: "/admin/fans?show=imported" },
         ].map((t) => {
           const card = (
-            <Card key={t.label} className={`p-4${t.href ? " transition-colors hover:border-violet-500/40" : ""}`}>
+            <Card key={t.label} className={`p-4${t.href ? " hover:border-violet-500/40" : ""}`}>
               <div className="text-xs uppercase tracking-wide text-muted-foreground">{t.label}</div>
               <div className="mt-1 text-2xl font-semibold tabular-nums">{fmtNum(t.value)}</div>
               <div className="text-xs text-muted-foreground">{t.hint}</div>

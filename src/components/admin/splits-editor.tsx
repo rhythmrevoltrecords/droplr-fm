@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { bpsToPercent, percentToBps, ROLE_LABEL, ROLES, SPLIT_LIMITS, TOTAL_BPS, type PartyState, type Role } from "@/lib/royalties";
+import { RollingNumber } from "@/components/ui/rolling-number";
 
 export type SplitRow = { id?: string; name: string; email: string; role: Role; share: string; state?: PartyState; note?: string | null };
 
@@ -94,13 +95,13 @@ export function SplitsEditor({ releaseId, initial, version, exists, canCreate }:
           {rows.map((r, i) => (
             <li key={r.id ?? `new-${i}`} className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[1.2fr_1.4fr_1fr_6rem_auto] sm:items-end">
               <div className="space-y-1"><label htmlFor={`sp-n-${i}`} className="text-xs text-muted-foreground">Name</label><input id={`sp-n-${i}`} maxLength={SPLIT_LIMITS.name} value={r.name} onChange={(e) => set(i, { name: e.target.value })} className={field} /></div>
-              <div className="space-y-1"><label htmlFor={`sp-e-${i}`} className="text-xs text-muted-foreground">Email{r.role === "label" ? " (optional)" : ""}</label><input id={`sp-e-${i}`} type="email" value={r.email} onChange={(e) => set(i, { email: e.target.value })} className={field} /></div>
+              <div className="space-y-1"><label htmlFor={`sp-e-${i}`} className="text-xs text-muted-foreground">Email{r.role === "label" ? " (optional)" : ""}</label><input id={`sp-e-${i}`} type="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={r.email} onChange={(e) => set(i, { email: e.target.value })} className={field} /></div>
               <div className="space-y-1">
                 <label htmlFor={`sp-r-${i}`} className="text-xs text-muted-foreground">Role</label>
                 <select id={`sp-r-${i}`} value={r.role} onChange={(e) => set(i, { role: e.target.value as Role })} className={field}>{ROLES.map((x) => <option key={x} value={x}>{ROLE_LABEL[x]}</option>)}</select>
               </div>
               <div className="space-y-1"><label htmlFor={`sp-s-${i}`} className="text-xs text-muted-foreground">Share %</label><input id={`sp-s-${i}`} inputMode="decimal" value={r.share} onChange={(e) => set(i, { share: e.target.value })} className={`${field} tabular-nums`} /></div>
-              <button type="button" onClick={() => { setRows((rs) => rs.filter((_, j) => j !== i)); setDirty(true); }} disabled={rows.length === 1} aria-label={`Remove ${r.name || "this person"}`} className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:text-red-400 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button>
+              <button type="button" onClick={() => { setRows((rs) => rs.filter((_, j) => j !== i)); setDirty(true); }} disabled={rows.length === 1} aria-label={`Remove ${r.name || "this person"}`} className="hit-44 relative grid h-10 w-10 place-items-center rounded-[6px] text-muted-foreground hover:text-red-400 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button>
               {r.state && !dirty && (
                 <p className={`text-xs sm:col-span-5 ${STATE[r.state].cls}`}>{STATE[r.state].text}{r.state === "disputed" && r.note ? `: "${r.note}"` : ""}</p>
               )}
@@ -109,7 +110,7 @@ export function SplitsEditor({ releaseId, initial, version, exists, canCreate }:
         </ol>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" size="sm" disabled={rows.length >= SPLIT_LIMITS.parties} onClick={() => { setRows((rs) => [...rs, { name: "", email: "", role: "producer", share: "0" }]); setDirty(true); }}><Plus /> Add a person</Button>
-          <span className={`text-sm tabular-nums ${total === TOTAL_BPS ? "text-emerald-400" : "text-amber-400"}`} aria-live="polite">Total {bpsToPercent(total)}%{total === TOTAL_BPS ? "" : " (has to be 100%)"}</span>
+          <span className={`text-sm tabular-nums ${total === TOTAL_BPS ? "text-emerald-400" : "text-amber-400"}`} aria-live="polite">Total <RollingNumber value={total} format={bpsToPercent} />%{total === TOTAL_BPS ? "" : " (has to be 100%)"}</span>
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t pt-4">
           <Button type="button" onClick={save} disabled={busy !== null || !dirty || total !== TOTAL_BPS}>{busy === "save" ? "Saving…" : "Save"}</Button>

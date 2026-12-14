@@ -15,6 +15,7 @@ const toc = [
   { id: "use", title: "How we use it" },
   { id: "bases", title: "Legal bases (EU and UK)" },
   { id: "embeds", title: "Videos embedded from YouTube" },
+  { id: "visualiser", title: "The visualiser" },
   { id: "share", title: "Who we share it with" },
   { id: "overseas", title: "Where it's stored and overseas disclosure" },
   { id: "security", title: "Security and data breaches" },
@@ -85,7 +86,7 @@ export default function PrivacyPage() {
         </ul>
 
         <h3>From visitors</h3>
-        <p>Pages you visit on droplr.fm and the same kind of technical information as above. If you join the waitlist, your email address and when you joined; we use it only to tell you when droplr.fm opens and delete it on request. We don&apos;t run advertising pixels on the droplr.fm marketing site.</p>
+        <p>Pages you visit on droplr.fm and the same kind of technical information as above. If you join the waitlist, your email address and when you joined; we use it only to tell you when droplr.fm opens and delete it on request. If you use the contact form at droplr.fm/contact, we keep what you choose to tell us: what you need help with, your answers, your name and email address, and the page you came from. Each answer is saved as you give it, so if you leave before sending and you&apos;ve already given your email address, we may still read what you wrote and reply. We use it only to answer you. We don&apos;t run advertising pixels on the droplr.fm marketing site.</p>
       </Section>
 
       <Section {...s("how")}>
@@ -143,6 +144,10 @@ export default function PrivacyPage() {
         <p>What Google does with what it receives is governed by its own privacy policy, not ours, and we have no access to it. If you would rather no YouTube request happened at all, a content blocker or your browser&apos;s third-party content settings will stop the embed loading, and the rest of the page works without it.</p>
       </Section>
 
+      <Section {...s("visualiser")}>
+        <p>The Revolt Visualiser at droplr.fm/visualiser runs in your browser. The audio, images, video and lyrics you load into it are never uploaded to us, and we keep no projects or exports. If you&apos;re signed in, it reads your plan&apos;s name, to remove the watermark on paid plans, and saves the names of any MilkDrop presets you mark as favourites to your account so they follow you to other browsers. They&apos;re deleted with your account. Its lyric tool runs a speech model on your device, downloaded from droplr.fm; your track still isn&apos;t uploaded. The <Link href="/legal/visualiser">Visualiser Terms &amp; Privacy</Link> page has the detail.</p>
+      </Section>
+
       <Section {...s("share")}>
         <p>We share personal information only as needed to run droplr.fm:</p>
         <div className="overflow-x-auto">
@@ -190,6 +195,7 @@ export default function PrivacyPage() {
           <li><strong>Feedback conversations</strong>: kept while your account is open so we have the history of what you asked, and deleted with the account within 90 days of closure.</li>
           <li><strong>Invites and referral records</strong>: kept while they can still be used and for our records of how an account was created; deleted with the account.</li>
           <li><strong>How you found droplr.fm</strong>: kept with the account and deleted with it.</li>
+          <li><strong>Contact form enquiries</strong>: kept for 12 months from when you start the enquiry, then deleted automatically, whether or not you sent it. Ask us and we&apos;ll delete yours sooner.</li>
           <li><strong>Imported fan contacts</strong>: kept until the label deletes them, closes its account (deleted within 90 days of closure), or you ask to be removed. If you unsubscribe we keep your address marked as unsubscribed so that label can&apos;t email you through droplr.fm again.</li>
           <li><strong>Contest entries and votes</strong>: kept while the contest exists, because an entry is also the record of what its entrant declared. Deleted when the label deletes the release or the contest, when it closes its account (within 90 days of closure), or when you ask us to remove your entry. Withdrawing an entry keeps the row but takes it out of the contest and off the public page; ask us if you want it deleted outright. A contest that has entries can&apos;t be deleted by the label by accident.</li>
           <li><strong>Billing records</strong>: kept for as long as tax law requires, generally five years in Australia.</li>

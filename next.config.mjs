@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Lint runs as its own step (npm run lint), never inside the Netlify build: a lint rule should
+  // never be the reason a deploy fails.
+  eslint: { ignoreDuringBuilds: true },
   // next/image is only used for local logo files (release covers use plain <img> with remote URLs),
   // so optimisation stays on: the 2736px wordmark is resized per device instead of shipping 378KB.
   // AVIF dropped: the AVIF encode path in Next 14's image optimizer is a DoS risk (fixed upstream in a later major).
@@ -10,6 +13,11 @@ const nextConfig = {
     return [
       { source: "/terms", destination: "/legal/terms", permanent: true },
       { source: "/privacy", destination: "/legal/privacy", permanent: true },
+      // The visualiser is a static app in public/visualiser, served at /visualiser/ (the trailing
+      // slash matters: its asset paths are relative). On Netlify the CDN answers /visualiser and
+      // /visualiser/ itself before Next runs (301 to the slash, then the folder's index.html), so
+      // there is deliberately no /visualiser rule here: with trailingSlash off it would loop.
+      { source: "/visualizer", destination: "/visualiser/", permanent: false },
     ];
   },
   async headers() {
@@ -28,7 +36,8 @@ const nextConfig = {
       "media-src 'self' blob: https:",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
-      "frame-src https://www.youtube-nocookie.com https://w.soundcloud.com https://*.facebook.com",
+      // 'self': the Visualiser tab frames /visualiser (same origin; /visualiser allows only that).
+      "frame-src 'self' https://www.youtube-nocookie.com https://w.soundcloud.com https://*.facebook.com",
       "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
@@ -56,6 +65,33 @@ const nextConfig = {
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
       { source: "/app/manifest.webmanifest", headers: [{ key: "Content-Type", value: "application/manifest+json" }, { key: "Cache-Control", value: "public, max-age=3600" }] },
       // No page can be framed (clickjacking): X-Frame-Options above, frame-ancestors in the policy.
+      //
+      // The visualiser (public/visualiser) is the one exception, and it comes LAST so its values
+      // replace the ones above for these paths. It is a static app that renders entirely in the
+      // browser and needs what no other page does: 'unsafe-eval' (MilkDrop presets compile their
+      // equations with new Function), blob: workers for the
+      // video encoder, and frame-ancestors 'self' so the Visualiser tab can frame it. Nothing on
+      // these paths reads session data except /api/visualiser/entitlement, which is outside them.
+      {
+        source: "/visualiser/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self' data:",
+            "img-src 'self' data: blob:",
+            "media-src 'self' blob:",
+            "connect-src 'self' blob: data:",
+            "worker-src 'self' blob:",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'self'",
+          ].join("; ") },
+        ],
+      },
     ];
   },
   serverExternalPackages: ["@prisma/client", "bcryptjs", "sharp", "@netlify/blobs", "web-push"],

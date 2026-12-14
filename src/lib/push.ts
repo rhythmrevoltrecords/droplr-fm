@@ -1,6 +1,6 @@
 // Web Push (VAPID) for the installable dashboard app. Relative imports only: also bundled into Netlify functions.
 // Env: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (secret), VAPID_SUBJECT (mailto: or https: contact).
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { prisma } from "./db";
 
 export type PushKind = "milestones" | "releaseLive" | "promoPlan" | "agreements" | "feedback" | "referrals";
