@@ -26,15 +26,39 @@ export function statsRange(raw: string | undefined, maxDays: number): StatsRange
  * link labels -- are release concepts, and a bio page asking for them would get a struct that is
  * half structurally zero. The tables are shared; the questions are not.
  */
+/** A release's raw counts plus the people behind them: `viewers` and `clickers` count each visitor once. */
+export type ReleaseTotals = { views: number; clicks: number; presaves: number; viewers: number; clickers: number };
+
+/**
+ * Distinct visitors per release for one table. A visitor is the visitor-id cookie, else the hashed
+ * network address, else the row itself (so an anonymous row still counts as one person, never zero).
+ */
+async function distinctVisitors(table: "PageView" | "ClickEvent", releaseIds: string[], since?: Date) {
+  const ids = Prisma.join(releaseIds);
+  const t = Prisma.raw(`"${table}"`);
+  const rows = since
+    ? await prisma.$queryRaw<{ r: string; n: bigint }[]>`SELECT "releaseId" AS r, COUNT(DISTINCT COALESCE("anonId", "ipHash", "id"))::bigint AS n FROM ${t} WHERE "releaseId" IN (${ids}) AND "createdAt" >= ${since} GROUP BY 1`
+    : await prisma.$queryRaw<{ r: string; n: bigint }[]>`SELECT "releaseId" AS r, COUNT(DISTINCT COALESCE("anonId", "ipHash", "id"))::bigint AS n FROM ${t} WHERE "releaseId" IN (${ids}) GROUP BY 1`;
+  return new Map(rows.map((x) => [x.r, Number(x.n)]));
+}
+
+/**
+ * Click rate: the share of visitors who tapped at least one store link. Counting taps over views
+ * gave 150% or 350% whenever a fan tapped two stores, which read as broken. This can't pass 100%.
+ */
+export const clickRate = (clickers: number, viewers: number) => (viewers ? Math.min(1, clickers / viewers) : 0);
+
 export async function releaseTotals(releaseIds: string[]) {
-  if (!releaseIds.length) return new Map<string, { views: number; clicks: number; presaves: number }>();
-  const [views, clicks, presaves] = await Promise.all([
+  const map = new Map<string, ReleaseTotals>();
+  if (!releaseIds.length) return map;
+  const [views, clicks, presaves, viewers, clickers] = await Promise.all([
     prisma.pageView.groupBy({ by: ["releaseId"], where: { releaseId: { in: releaseIds } }, _count: { _all: true } }),
     prisma.clickEvent.groupBy({ by: ["releaseId"], where: { releaseId: { in: releaseIds } }, _count: { _all: true } }),
     prisma.preSave.groupBy({ by: ["releaseId"], where: { releaseId: { in: releaseIds } }, _count: { _all: true } }),
+    distinctVisitors("PageView", releaseIds),
+    distinctVisitors("ClickEvent", releaseIds),
   ]);
-  const map = new Map<string, { views: number; clicks: number; presaves: number }>();
-  for (const id of releaseIds) map.set(id, { views: 0, clicks: 0, presaves: 0 });
+  for (const id of releaseIds) map.set(id, { views: 0, clicks: 0, presaves: 0, viewers: viewers.get(id) ?? 0, clickers: clickers.get(id) ?? 0 });
   views.forEach((v) => { if (v.releaseId) map.get(v.releaseId)!.views = v._count._all; });
   clicks.forEach((v) => { if (v.releaseId) map.get(v.releaseId)!.clicks = v._count._all; });
   presaves.forEach((v) => { if (v.releaseId) map.get(v.releaseId)!.presaves = v._count._all; });
@@ -45,7 +69,7 @@ export async function getStats(releaseIds: string[], days: StatsRange = 30, time
   const tz = isValidTimeZone(timeZone) ? timeZone : DEFAULT_TZ;
   const since = new Date(Date.now() - days * 86400_000);
   const empty = {
-    views: 0, clicks: 0, presaves: 0, emailClicks: 0, ctr: 0, conv: 0, byPlatform: [], byLink: [] as { key: string; platform: string; label: string | null; clicks: number }[], bySource: [], byCountry: [], byArtist: [],
+    views: 0, clicks: 0, presaves: 0, viewers: 0, clickers: 0, emailClicks: 0, ctr: 0, conv: 0, byPlatform: [], byLink: [] as { key: string; platform: string; label: string | null; clicks: number }[], bySource: [], byCountry: [], byArtist: [],
     daily: [] as { date: string; views: number; clicks: number; presaves: number }[],
     heat: { views: emptyGrid(), presaves: emptyGrid() }, byDevice: [] as { device: string; views: number }[], byListenOn: [] as { platform: string; presaves: number }[], insights: [] as Insight[],
   };
@@ -67,12 +91,19 @@ export async function getStats(releaseIds: string[], days: StatsRange = 30, time
     prisma.clickEvent.groupBy({ by: ["releaseId"], where: w, _count: { _all: true } }),
   ]);
 
-  const sourceMap = new Map<string, { source: string; views: number; clicks: number; presaves: number }>();
+  const people = (table: "PageView" | "ClickEvent") => prisma.$queryRaw<{ n: bigint }[]>`SELECT COUNT(DISTINCT COALESCE("anonId", "ipHash", "id"))::bigint AS n FROM ${Prisma.raw(`"${table}"`)} WHERE "releaseId" IN (${Prisma.join(releaseIds)}) AND "createdAt" >= ${since}`;
+  const peopleBySource = (table: "PageView" | "ClickEvent") => prisma.$queryRaw<{ s: string | null; n: bigint }[]>`SELECT "source" AS s, COUNT(DISTINCT COALESCE("anonId", "ipHash", "id"))::bigint AS n FROM ${Prisma.raw(`"${table}"`)} WHERE "releaseId" IN (${Prisma.join(releaseIds)}) AND "createdAt" >= ${since} GROUP BY 1`;
+  const [[viewerRow], [clickerRow], srcViewers, srcClickers] = await Promise.all([people("PageView"), people("ClickEvent"), peopleBySource("PageView"), peopleBySource("ClickEvent")]);
+  const viewers = Number(viewerRow?.n ?? 0), clickers = Number(clickerRow?.n ?? 0);
+
+  const sourceMap = new Map<string, { source: string; views: number; clicks: number; presaves: number; viewers: number; clickers: number }>();
   const src = (s: string | null) => {
     const k = s ?? "direct";
-    if (!sourceMap.has(k)) sourceMap.set(k, { source: k, views: 0, clicks: 0, presaves: 0 });
+    if (!sourceMap.has(k)) sourceMap.set(k, { source: k, views: 0, clicks: 0, presaves: 0, viewers: 0, clickers: 0 });
     return sourceMap.get(k)!;
   };
+  srcViewers.forEach((r) => (src(r.s).viewers += Number(r.n)));
+  srcClickers.forEach((r) => (src(r.s).clickers += Number(r.n)));
   srcViews.forEach((r) => (src(r.source).views += r._count._all));
   srcClicks.forEach((r) => (src(r.source).clicks += r._count._all));
   srcPresaves.forEach((r) => (src(r.source).presaves += r._count._all));
@@ -154,8 +185,10 @@ export async function getStats(releaseIds: string[], days: StatsRange = 30, time
     views,
     clicks,
     presaves,
+    viewers,
+    clickers,
     emailClicks,
-    ctr: views ? clicks / views : 0,
+    ctr: clickRate(clickers, viewers),
     conv: views ? presaves / views : 0,
     byPlatform,
     byLink,

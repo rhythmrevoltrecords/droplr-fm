@@ -66,7 +66,7 @@ export default async function ArtistDashboard(props: { searchParams: Promise<{ d
                     {isReleased(r.releaseDate) ? <Badge variant="success">Live</Badge> : <Badge variant="warning">Out {formatInTz(r.releaseDate, user.organization.timezone, { dateStyle: "medium" })}</Badge>}
                   </div>
                   <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                    <span>{fmtNum(t.views)} views</span><span>{fmtNum(t.clicks)} clicks</span><span>{pct(t.clicks, t.views)} CTR</span><span>{fmtNum(t.presaves)} pre-saves</span>
+                    <span>{fmtNum(t.views)} views</span><span>{fmtNum(t.clicks)} clicks</span><span>{pct(Math.min(t.clickers, t.viewers), t.viewers)} click rate</span><span>{fmtNum(t.presaves)} pre-saves</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {links.map((l) => <CopyButton key={l.label} value={l.url} label={l.label} />)}

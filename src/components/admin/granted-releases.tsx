@@ -18,7 +18,7 @@ export type GrantedRelease = {
   labelName: string;
   timezone: string;
   variants: { slug: string }[];
-  totals: { views: number; clicks: number; presaves: number };
+  totals: { views: number; clicks: number; presaves: number; viewers: number; clickers: number };
 };
 
 /**
@@ -61,7 +61,7 @@ export function GrantedReleases({ releases }: { releases: GrantedRelease[] }) {
                 <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                   <span>{fmtNum(r.totals.views)} views</span>
                   <span>{fmtNum(r.totals.clicks)} clicks</span>
-                  <span>{pct(r.totals.clicks, r.totals.views)} CTR</span>
+                  <span>{pct(Math.min(r.totals.clickers, r.totals.viewers), r.totals.viewers)} click rate</span>
                   <span>{fmtNum(r.totals.presaves)} pre-saves</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
