@@ -104,7 +104,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
-    "@netlify/functions": "6.1.2",
+    "@netlify/functions": "7.0.0",
     "@netlify/plugin-nextjs": "5.16.11",
     "@types/node": "26.6.12",
     "@types/pg": "^8.23.1",
