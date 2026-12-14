@@ -29,6 +29,9 @@ for (const pw of fine) check(`"${pw}" is not flagged as common`, !isCommonPasswo
 
 check("the server refuses a common password", passwordProblem("Password123!", "x@y.com") !== null);
 check("the server refuses one under the minimum", passwordProblem("a".repeat(MIN_PASSWORD - 1)) !== null);
+check("the server refuses one bcrypt would cut short (over 72 bytes)", passwordProblem("Zq8#vL2!mW".repeat(8)) !== null);
+check("72 bytes is still accepted", passwordProblem("Zq8#vL2!mW".repeat(7) + "k9") === null);
+check("multi-byte characters count as bytes", passwordProblem("Zq8#vL2!mW" + "é".repeat(32)) !== null);
 check("the server accepts a long phrase", passwordProblem("night shift lowlight", "x@y.com") === null);
 check("the server refuses the email's own name", passwordProblem("ototomusic99", "ototomusic@x.com") !== null);
 
