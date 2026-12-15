@@ -54,8 +54,12 @@ export function encrypt(plain: string) {
 
 function open(buf: Buffer, body: string) {
   const [iv, tag, ct] = body.split(".");
-  const decipher = createDecipheriv("aes-256-gcm", buf, Buffer.from(iv, "base64"));
-  decipher.setAuthTag(Buffer.from(tag, "base64"));
+  // Full 16-byte tags only: without authTagLength Node accepts tags as short as 4 bytes,
+  // which makes forging a ciphertext a 2^32 guess instead of 2^128.
+  const tagBuf = Buffer.from(tag ?? "", "base64");
+  if (tagBuf.length !== 16) throw new Error("Encrypted value has a bad auth tag");
+  const decipher = createDecipheriv("aes-256-gcm", buf, Buffer.from(iv, "base64"), { authTagLength: 16 });
+  decipher.setAuthTag(tagBuf);
   return Buffer.concat([decipher.update(Buffer.from(ct, "base64")), decipher.final()]).toString("utf8");
 }
 
