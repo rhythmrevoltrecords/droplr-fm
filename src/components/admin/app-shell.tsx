@@ -43,7 +43,7 @@ export function AppShell({ user, nav, children, billingHref, accountHref, feedba
   );
   const logout = <form method="post" action="/api/auth/logout"><button className="text-muted-foreground hover:text-foreground">Log out</button></form>;
   return (
-    <div className={cn(themeClass(org.themePreference), "relative isolate min-h-dvh bg-background text-foreground max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pl-60", org.dashboardGlow !== false && "glow-on")}>
+    <div className={cn(themeClass(org.themePreference), "relative isolate min-h-dvh bg-background text-foreground max-lg:pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pl-60", org.dashboardGlow !== false && "glow-on")}>
       {org.dashboardGlow !== false && <DashboardGlow accent={org.accentColor} />}
       {/* Laptop and up: every section in a sidebar, the account at its foot. */}
       <aside
