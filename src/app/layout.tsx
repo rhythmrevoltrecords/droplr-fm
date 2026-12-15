@@ -21,7 +21,12 @@ export const viewport: Viewport = { themeColor: "#09090b", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`dark ${GeistSans.variable}`} style={{ ["--font-sans" as string]: "var(--font-geist-sans)" }}>
-      <body className="min-h-dvh font-sans">{children}</body>
+      <body className="min-h-dvh font-sans">
+        {children}
+        {/* Veska Analytics: cookieless visit counts for droplr.fm's own pages only (never label pages or the dashboard).
+            A plain async tag, so it doesn't wait for the app to load. */}
+        <script async src="/va.js" data-site="droplr.fm" data-only="/,/pricing,/learn,/blog,/tools,/roadmap,/signup,/demo,/docs,/legal,/contact,/join" />
+      </body>
     </html>
   );
 }

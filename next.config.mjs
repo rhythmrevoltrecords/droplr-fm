@@ -26,12 +26,13 @@ const nextConfig = {
     // policy limits the HOSTS scripts, frames and connections can come from — a pasted id or a
     // tampered row can't pull in a script from anywhere else — rather than stopping inline script.
     // Images are any https host: release covers and icons are labels' own remote URLs.
+    // The Supabase host in connect-src is Veska Analytics (public/va.js), droplr.fm's own cookieless visit counter.
     // Adding a third-party embed or pixel means adding its host here; test:csp loads every page type
     // in a browser and fails on any violation.
     const csp = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://connect.facebook.net https://analytics.tiktok.com https://*.tiktok.com https://www.googletagmanager.com https://*.google-analytics.com",
-      "connect-src 'self' https://*.facebook.com https://*.facebook.net https://*.tiktok.com https://*.tiktokw.us https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com",
+      "connect-src 'self' https://owsrkemlkijznqpzfvrc.supabase.co https://*.facebook.com https://*.facebook.net https://*.tiktok.com https://*.tiktokw.us https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com",
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob: https:",
       "style-src 'self' 'unsafe-inline'",
@@ -83,7 +84,7 @@ const nextConfig = {
             "font-src 'self' data:",
             "img-src 'self' data: blob:",
             "media-src 'self' blob:",
-            "connect-src 'self' blob: data:",
+            "connect-src 'self' blob: data: https://owsrkemlkijznqpzfvrc.supabase.co",
             "worker-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'self'",
