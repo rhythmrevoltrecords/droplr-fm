@@ -7,6 +7,10 @@
 <meta name="description" content="Make audio-reactive music visualisers, lyric videos and promo clips in your browser. MilkDrop presets, 3D styles, shader effects, beat-synced cuts and MP4 export for Reels, TikTok, YouTube and venue LED screens.">
 <meta property="og:title" content="Revolt Visualiser · by droplr.fm">
 <meta property="og:description" content="Free music visualiser maker: MilkDrop, 3D, effects, lyrics and MP4 export in your browser.">
+<meta property="og:image" content="https://droplr.fm/visualiser/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#08070c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -213,8 +217,8 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
       <div class="body">
         <div class="line"><button class="btn" id="aBtn">Load audio</button><span class="file" id="aName">WAV, MP3, AIFF, FLAC or M4A</span></div>
         <input type="file" id="aIn" accept="audio/*,.flac,.aiff,.aif" class="hide">
-        <div class="row two"><span>Title</span><input type="text" data-k="title"></div>
-        <div class="row two"><span>Artist</span><input type="text" data-k="artist"></div>
+        <div class="row two"><span>Title</span><input type="text" data-k="title" aria-label="Title"></div>
+        <div class="row two"><span>Artist</span><input type="text" data-k="artist" aria-label="Artist"></div>
         <p class="note" id="stInfo"></p>
       </div>
     </details>
@@ -465,7 +469,7 @@ details.sub:not([open])>summary::after{transform:rotate(45deg) translateY(-2px)}
         </select></div>
         <div id="customSize" class="row two hide"><span>Custom (px)</span><div class="line" style="margin:0;flex-wrap:nowrap;align-items:center;gap:6px"><input type="number" data-k="customW" min="64" max="3840" step="2" aria-label="Custom width in pixels"><span>×</span><input type="number" data-k="customH" min="64" max="3840" step="2" aria-label="Custom height in pixels"></div></div>
         <div class="row two"><span>Frame rate</span><select data-k="fps"><option value="30">30 fps</option><option value="60">60 fps</option></select></div>
-        <div class="row two"><span>Start at (s)</span><input type="number" data-k="clipStart" min="0" step=".01"></div>
+        <div class="row two"><span>Start at (s)</span><input type="number" data-k="clipStart" min="0" step=".01" aria-label="Start at (seconds)"></div>
         <div class="chips" id="drops" style="margin:4px 0 8px"></div>
         <div class="row two"><span>Length</span><div class="chips" id="lens"></div></div>
         <p class="note" style="margin-top:10px">Also export in:</p>
