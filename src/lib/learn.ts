@@ -246,7 +246,7 @@ export const GUIDES: Guide[] = [
       { label: "Spotify — Marquee and Showcase eligibility", url: "https://support.spotify.com/us/artists/article/creating-a-marquee-showcase-campaign/" },
       { label: "Spotify — Discovery Mode", url: "https://support.spotify.com/us/artists/article/using-discovery-mode-in-spotify-for-artists/" },
       { label: "Apple Music for Artists", url: "https://artists.apple.com/promote/" },
-      { label: "YouTube — Official Artist Channel", url: "https://support.google.com/youtube/answer/7336634" },
+      { label: "YouTube — Official Artist Channel", url: "https://support.google.com/youtube/answer/7336634?hl=en" },
     ],
   },
   {
