@@ -123,7 +123,7 @@ export default function Landing() {
       <main className="sc" data-sc-root>
         {/* 1. Hero and the three pieces */}
         <section className="sc-scene" id="product" aria-labelledby="sc-h-hero">
-          <div className="sc-stage" data-sc-stage>
+          <div className="sc-stage sc-lit" data-sc-stage>
 
             <div className="sc-hero" data-sc-hero>
               <h1 className="sc-display" id="sc-h-hero"><span className="sc-l">Pre-save to</span> <span className="sc-l">release <em>day.</em></span></h1>
@@ -188,7 +188,7 @@ export default function Landing() {
         </section>
 
         {/* 2. Fans stay yours */}
-        <section className="sc-block" aria-labelledby="sc-h-fans">
+        <section className="sc-block sc-lit" aria-labelledby="sc-h-fans">
           <div className="sc-wrap sc-split">
             <div>
               <h2 className="sc-display" id="sc-h-fans"><span className="sc-l">Your fans</span> <span className="sc-l">stay</span> <span className="sc-l">yours.</span></h2>
@@ -262,7 +262,7 @@ export default function Landing() {
         </section>
 
         {/* 5. Close. The design's "Live on droplr" strip is left out: there are no real cover images for it in the repo. */}
-        <section className="sc-close" aria-labelledby="sc-h-close">
+        <section className="sc-close sc-lit" aria-labelledby="sc-h-close">
           <div className="sc-wrap">
             <h2 className="sc-display" id="sc-h-close"><span className="sc-l">Set up</span> <span className="sc-l">your next</span> <span className="sc-l">release.</span></h2>
             <p className="sc-lede">
