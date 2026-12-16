@@ -53,6 +53,53 @@
 .sc-hint { color: var(--sc-ink-3); font-size: 14px; margin: 0; }
 .sc-hint a { color: #fff; font-weight: 600; }
 
+/* ---------- grounds ----------
+   Lit, not flat black. Every ground is plain radial gradients (no blur filter, nothing animated),
+   painted on the section box behind its content, never inside the 3D pieces (that is what cut the
+   purple wedge across the phone, b3c4cf0). Tones come from the cover art: violet, rose, and a cool
+   blue so it isn't one purple smear. A static grain tile sits on the lit parts only, so the dark
+   gradients don't band. */
+.sc {
+  --sc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* The whole page sits on a deep plum wash, so even the plain stretches read as a colour. */
+  background:
+    radial-gradient(120% 60% at 50% 0%, #1a1230 0%, #130e22 30%, #0d0a17 60%, transparent 85%),
+    radial-gradient(90% 50% at 100% 55%, rgba(76, 54, 150, .16) 0%, rgba(76, 54, 150, .06) 45%, transparent 75%),
+    radial-gradient(80% 45% at 0% 78%, rgba(160, 52, 112, .12) 0%, rgba(160, 52, 112, .04) 45%, transparent 75%),
+    var(--sc-bg);
+}
+.sc-lit { position: relative; isolation: isolate; }
+.sc-lit::before, .sc-lit::after { content: ""; position: absolute; pointer-events: none; z-index: -1; }
+.sc-lit::after { background-image: var(--sc-grain); background-size: 160px; opacity: .07; mix-blend-mode: soft-light; }
+
+/* Hero: a stage light behind the three pieces, a halo behind the headline, a floor bounce under
+   the phones. Pinned with the stage in tour mode, so the light stays put while the pieces move. */
+.sc-stage.sc-lit::before, .sc-stage.sc-lit::after { left: 50%; top: 0; width: max(100%, 1500px); height: min(100%, 1250px); transform: translateX(-50%); }
+.sc-stage.sc-lit::before {
+  background:
+    radial-gradient(34% 22% at 50% 8%, rgba(167, 139, 250, .30) 0%, rgba(167, 139, 250, .14) 40%, rgba(167, 139, 250, .04) 70%, transparent 100%),
+    radial-gradient(26% 30% at 50% 66%, rgba(222, 84, 140, .42) 0%, rgba(190, 70, 150, .22) 35%, rgba(130, 50, 150, .08) 65%, transparent 100%),
+    radial-gradient(30% 34% at 33% 62%, rgba(108, 72, 210, .46) 0%, rgba(96, 64, 190, .22) 40%, rgba(80, 52, 160, .06) 70%, transparent 100%),
+    radial-gradient(30% 34% at 68% 60%, rgba(64, 98, 224, .34) 0%, rgba(64, 98, 224, .15) 40%, rgba(64, 98, 224, .04) 70%, transparent 100%),
+    radial-gradient(60% 18% at 50% 96%, rgba(120, 80, 220, .20) 0%, rgba(120, 80, 220, .06) 50%, transparent 100%);
+}
+.sc-stage.sc-lit::after { -webkit-mask-image: radial-gradient(55% 60% at 50% 55%, #000 30%, transparent 80%); mask-image: radial-gradient(55% 60% at 50% 55%, #000 30%, transparent 80%); }
+
+/* Fans: light from the right, behind the table. */
+.sc-block.sc-lit::before, .sc-block.sc-lit::after { inset: -15% -15% -15% 20%; }
+.sc-block.sc-lit::before { background: radial-gradient(50% 55% at 56% 44%, rgba(108, 72, 210, .40) 0%, rgba(108, 72, 210, .18) 40%, rgba(64, 98, 224, .06) 70%, transparent 100%), radial-gradient(30% 35% at 74% 66%, rgba(222, 84, 140, .14) 0%, transparent 100%); }
+.sc-block.sc-lit::after { -webkit-mask-image: radial-gradient(45% 50% at 56% 44%, #000, transparent); mask-image: radial-gradient(45% 50% at 56% 44%, #000, transparent); }
+
+/* Close: a wide corner-to-centre glow, five stops so no ring shows. */
+.sc-close.sc-lit::before, .sc-close.sc-lit::after { inset: 0; }
+.sc-close.sc-lit::before {
+  background:
+    radial-gradient(50% 60% at 50% 70%, rgba(167, 139, 250, .30) 0%, rgba(140, 100, 230, .18) 30%, rgba(110, 72, 200, .08) 55%, rgba(90, 60, 170, .02) 80%, transparent 100%),
+    radial-gradient(35% 45% at 30% 85%, rgba(222, 84, 140, .20) 0%, rgba(222, 84, 140, .06) 50%, transparent 100%),
+    radial-gradient(35% 45% at 72% 85%, rgba(64, 98, 224, .18) 0%, rgba(64, 98, 224, .05) 50%, transparent 100%);
+}
+.sc-close.sc-lit::after { -webkit-mask-image: radial-gradient(55% 65% at 50% 75%, #000, transparent); mask-image: radial-gradient(55% 65% at 50% 75%, #000, transparent); }
+
 /* ---------- scene (hero + tour) ---------- */
 .sc-scene { position: relative; overflow-x: clip; }
 .sc-stage { position: relative; padding-top: clamp(112px, 13vh, 132px); }
@@ -282,6 +329,8 @@
   .sc-close { padding-top: 88px; padding-bottom: 72px; }
 }
 @media (max-width: 420px) { .sc-compwrap { --s: .55; } }
+/* Phones: the hero light is drawn at 1500px wide on desktop; on a phone that pushes the side lights off screen. */
+@media (max-width: 700px) { .sc-stage.sc-lit::before, .sc-stage.sc-lit::after { width: 180%; } .sc-block.sc-lit::before, .sc-block.sc-lit::after { inset: -10% -30%; } }
 
 @media (prefers-reduced-motion: reduce) {
   .sc *, .sc *::before, .sc *::after { transition-duration: .01ms !important; animation: none !important; scroll-behavior: auto !important; }
