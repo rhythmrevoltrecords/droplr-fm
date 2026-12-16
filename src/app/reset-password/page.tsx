@@ -21,7 +21,7 @@ export default async function ResetPasswordPage(props: { searchParams: Promise<{
 
   if (!valid) {
     return (
-      <AuthShell title="This link has expired" subtitle="Reset links work once and expire after 60 minutes. Request a new one.">
+      <AuthShell title="This link has expired" subtitle="Reset links work once, expire after 60 minutes, and only the link in your newest reset email works. Request a new one.">
         <Button asChild className="w-full"><Link href="/forgot-password">Send a new link</Link></Button>
       </AuthShell>
     );
