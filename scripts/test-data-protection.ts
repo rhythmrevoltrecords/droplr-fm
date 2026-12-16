@@ -126,6 +126,15 @@ async function main() {
       process.env.ENCRYPTION_KEY_PREVIOUS = A;
       check("with ENCRYPTION_KEY_PREVIOUS set, old and pre-id values open", decrypt(underA) === "secret-a" && decrypt(legacyVal) === "secret-old");
       check("both are marked for re-encryption, a new one isn't", needsReencrypt(underA) && needsReencrypt(legacyVal) && !needsReencrypt(encrypt("x")));
+      {
+        const fresh = encrypt("tag-check");
+        const [head, body] = [fresh.slice(0, fresh.lastIndexOf(":") + 1), fresh.slice(fresh.lastIndexOf(":") + 1)];
+        const [iv, tag, ct] = body.split(".");
+        const short = `${head}${iv}.${Buffer.from(tag, "base64").subarray(0, 4).toString("base64")}.${ct}`;
+        let refused = false;
+        try { decrypt(short); } catch { refused = true; }
+        check("a value with a cut-down (4-byte) GCM tag is refused", refused);
+      }
 
       process.env.JWT_SECRET = "old-secret-old-secret-old-secret-xx"; delete process.env.JWT_SECRET_PREVIOUS;
       const oldJwt = await signToken({ t: 1 }, "1h", "unsub");
