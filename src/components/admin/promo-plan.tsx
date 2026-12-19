@@ -1,5 +1,5 @@
 "use client";
-import { Check, Clock, ExternalLink, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Check, Clock, ExternalLink, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -267,7 +267,7 @@ function AddTask({ releaseId, releaseDay, count, onAdded }: { releaseId: string;
                   {ASSIGNEES.map((a) => <option key={a} value={a}>{ASSIGNEE_LABEL[a]}</option>)}
                 </select>
               </span>
-              <Button type="submit" disabled={busy || !title.trim()}><Plus /> Add task</Button>
+              <Button type="submit" disabled={busy || !title.trim()}>{busy ? <Loader2 className="animate-spin" /> : <Plus />} Add task</Button>
               {err && <p role="alert" className="text-sm text-red-400">{err}</p>}
             </div>
           </form>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AuthShell } from "@/components/marketing/auth-shell";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input, Label } from "@/components/ui/input";
 import { CONTACT } from "@/lib/legal";
 import { NOINDEX } from "@/lib/seo";
@@ -26,7 +27,7 @@ export default async function ForgotPasswordPage(props: { searchParams: Promise<
       <form method="post" action="/api/auth/forgot" className="space-y-4">
         <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" required autoComplete="email" autoFocus /></div>
         {searchParams.error && <p className="text-sm text-red-400">Enter a valid email address.</p>}
-        <Button className="w-full" type="submit">Send reset link</Button>
+        <SubmitButton className="w-full" pendingLabel="Sending…">Send reset link</SubmitButton>
       </form>
       <p className="mt-4 text-center text-sm text-muted-foreground">Remembered it? <Link className="text-foreground underline" href="/login">Log in</Link></p>
     </AuthShell>

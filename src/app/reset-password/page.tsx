@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AuthShell } from "@/components/marketing/auth-shell";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input, Label } from "@/components/ui/input";
 import { MIN_PASSWORD } from "@/lib/auth";
 import { sha256 } from "@/lib/crypto";
@@ -34,7 +35,7 @@ export default async function ResetPasswordPage(props: { searchParams: Promise<{
         <div className="space-y-2"><Label htmlFor="confirm">Confirm new password</Label><Input id="confirm" name="confirm" type="password" minLength={MIN_PASSWORD} required autoComplete="new-password" /></div>
         <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters. A short phrase is easier to remember than symbols.</p>
         {searchParams.error && searchParams.error !== "invalid" && <p className="text-sm text-red-400">{searchParams.error}</p>}
-        <Button className="w-full" type="submit">Save new password</Button>
+        <SubmitButton className="w-full" pendingLabel="Saving…">Save new password</SubmitButton>
       </form>
     </AuthShell>
   );
