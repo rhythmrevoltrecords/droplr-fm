@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AuthShell } from "@/components/marketing/auth-shell";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Label } from "@/components/ui/input";
 import { prisma } from "@/lib/db";
 import { sha256 } from "@/lib/crypto";
@@ -53,7 +54,7 @@ export default async function InvitePage(
             <li>You can end the link whenever you want.</li>
           </ul>
           {searchParams.error && <p className="text-sm text-red-400">{searchParams.error}</p>}
-          <Button className="w-full" type="submit">Accept</Button>
+          <SubmitButton className="w-full" pendingLabel="Accepting…">Accept</SubmitButton>
         </form>
       </AuthShell>
     );
@@ -69,7 +70,7 @@ export default async function InvitePage(
           <span>I agree to the <Link className="text-foreground underline" href="/legal/terms" target="_blank">Terms of Service</Link> and <Link className="text-foreground underline" href="/legal/privacy" target="_blank">Privacy Policy</Link>.</span>
         </label>
         {searchParams.error && <p className="text-sm text-red-400">{searchParams.error}</p>}
-        <Button className="w-full" type="submit">Open my dashboard</Button>
+        <SubmitButton className="w-full" pendingLabel="Setting up…">Open my dashboard</SubmitButton>
       </form>
     </AuthShell>
   );

@@ -1,4 +1,6 @@
 "use client";
+
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -132,7 +134,7 @@ export function AgreementForm({ id, initial, artists, releases }: { id?: string;
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={busy || !v.title.trim()}>{id ? "Save" : "Add agreement"}</Button>
+        <Button type="submit" disabled={busy || !v.title.trim()}>{busy && <Loader2 className="animate-spin" />} {id ? "Save" : "Add agreement"}</Button>
         {saved && <span role="status" className="text-sm text-emerald-400">Saved</span>}
         {err && <p role="alert" className="text-sm text-red-400">{err}</p>}
         {id && <button type="button" onClick={remove} className="ml-auto text-sm text-muted-foreground hover:text-red-400">Delete record</button>}

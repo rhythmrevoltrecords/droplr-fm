@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { GuideSlot } from "@/components/admin/guide-slot";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
@@ -144,7 +145,7 @@ export default async function FansPage(props: { searchParams: Promise<{ q?: stri
               <form method="get" className="mb-4 flex gap-3">
                 <input type="hidden" name="show" value="imported" />
                 <Input name="q" defaultValue={filter.q} placeholder="Search email" aria-label="Search email" />
-                <Button type="submit" variant="outline">Search</Button>
+                <SubmitButton variant="outline">Search</SubmitButton>
               </form>
               {impRows.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">Nothing imported yet.</p>
@@ -187,7 +188,7 @@ export default async function FansPage(props: { searchParams: Promise<{ q?: stri
             <form method="get" className="flex gap-3">
               <input type="hidden" name="show" value="pages" />
               <Input name="q" defaultValue={filter.q} placeholder="Search email" aria-label="Search email" />
-              <Button type="submit" variant="outline">Search</Button>
+              <SubmitButton variant="outline">Search</SubmitButton>
             </form>
             {capRows.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
@@ -246,7 +247,7 @@ export default async function FansPage(props: { searchParams: Promise<{ q?: stri
               <option value="news">News opt-ins only</option>
               <option value="unsub">Unsubscribed ({fmtNum(summary.unsubscribed)})</option>
             </Select>
-            <div className="flex gap-2"><Button type="submit" variant="secondary">Apply</Button>{(filter.q || filter.news || filter.unsubscribed || filter.country || filter.listenOn) && <Button asChild variant="ghost"><Link href="/admin/fans">Clear</Link></Button>}</div>
+            <div className="flex gap-2"><SubmitButton variant="secondary">Apply</SubmitButton>{(filter.q || filter.news || filter.unsubscribed || filter.country || filter.listenOn) && <Button asChild variant="ghost"><Link href="/admin/fans">Clear</Link></Button>}</div>
           </form>
         </CardContent>
       </Card>

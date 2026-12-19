@@ -2,6 +2,7 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { AuthShell } from "@/components/marketing/auth-shell";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input, Label } from "@/components/ui/input";
 import { signupsOpen } from "@/lib/launch";
 import { CONTACT } from "@/lib/legal";
@@ -33,7 +34,7 @@ function InviteOnly({ searchParams }: { searchParams: SP }) {
         {searchParams.code && <p className="text-sm text-amber-400">That invite link has expired, been used up or been switched off. Ask the person who sent it for a new one, or join the waitlist.</p>}
         {searchParams.closed && <p className="text-sm text-amber-400">That email doesn&apos;t have an early-access invite yet. Join the waitlist, or email {CONTACT.hello}.</p>}
         <p className="text-xs text-muted-foreground">We&apos;ll only use this to tell you when droplr.fm opens. <Link href="/legal/privacy" className="underline">Privacy</Link></p>
-        <Button className="w-full" type="submit">Request early access</Button>
+        <SubmitButton className="w-full" pendingLabel="Sending…">Request early access</SubmitButton>
       </form>
       <p className="mt-4 text-center text-sm text-muted-foreground">
         Have an invite? <Link className="text-foreground underline" href="/signup?invite=1">Create your account</Link> · <Link className="text-foreground underline" href="/login">Log in</Link>
@@ -109,7 +110,7 @@ export default async function SignupPage(props: { searchParams: Promise<SP> }) {
           <span>I agree to the <Link className="text-foreground underline" href="/legal/terms" target="_blank">Terms of Service</Link> and <Link className="text-foreground underline" href="/legal/privacy" target="_blank">Privacy Policy</Link>, including the <Link className="text-foreground underline" href="/legal/data-processing" target="_blank">Data Processing Terms</Link> for fan data.</span>
         </label>
         {searchParams.error && <p className="text-sm text-red-400">{searchParams.error}</p>}
-        <Button className="w-full" type="submit">{kind === "artist" ? "Create artist account" : "Create label account"}</Button>
+        <SubmitButton className="w-full" pendingLabel="Creating your account…">{kind === "artist" ? "Create artist account" : "Create label account"}</SubmitButton>
       </form>
       <p className="mt-4 text-center text-sm text-muted-foreground">Have an account? <Link className="text-foreground underline" href="/login">Log in</Link></p>
     </AuthShell>

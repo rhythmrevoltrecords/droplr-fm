@@ -1,7 +1,7 @@
 import { CONTACT } from "@/lib/legal";
 import Link from "next/link";
 import { AuthShell } from "@/components/marketing/auth-shell";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input, Label } from "@/components/ui/input";
 import { ctaCopy } from "@/lib/launch";
 import { NOINDEX } from "@/lib/seo";
@@ -30,7 +30,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ error?:
         ) : searchParams.error ? (
           <p className="text-sm text-red-400">Wrong email or password.</p>
         ) : null}
-        <Button className="w-full" type="submit">Log in</Button>
+        <SubmitButton className="w-full" pendingLabel="Logging in…">Log in</SubmitButton>
       </form>
       <p className="mt-4 text-center text-sm text-muted-foreground">New label? <Link className="text-foreground underline" href="/signup">{ctaCopy().open ? "Start free" : "Request early access"}</Link></p>
     </AuthShell>

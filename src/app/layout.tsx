@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
+import { NavProgress } from "@/components/nav-progress";
 import { SITE_DESCRIPTION as DESCRIPTION, SITE_TITLE as TITLE, seoIndexable } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`dark ${GeistSans.variable}`} style={{ ["--font-sans" as string]: "var(--font-geist-sans)" }}>
       <body className="min-h-dvh font-sans">
+        <NavProgress />
         {children}
         {/* Veska Analytics: cookieless visit counts for droplr.fm's own pages only (never label pages or the dashboard).
             A plain async tag, so it doesn't wait for the app to load. */}
