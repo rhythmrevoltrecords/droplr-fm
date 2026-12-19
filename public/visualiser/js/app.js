@@ -24,7 +24,7 @@ const DEF = {style:'halo',c1:'#1ed760',c2:'#a5f230',bg:'#08070c',sens:1.2,sharp:
   bgDim:.55,bgBlur:.3,logoMode:'circle',logoPos:'inside',logoX:.5,logoY:.5,logoSize:.2,logoInSize:1,logoOpacity:1,logoBeat:true,logoKey:'off',logoKeyC:'#00ff00',logoThr:.12,logoSoft:.6,size:'1080x1920',customW:1280,customH:720,fps:'30',clipStart:0,clipLen:0,
   milkOn:false,milkPreset:'',milkFavOnly:false,milkCycle:'0',milkEvery:'b8',milkBlendT:2,milkOpacity:1,milkMix:'source-over',
   ovKey:true,ovKeyC:'#00ff00',ovThr:.35,ovSoft:.15,ovScale:1,ovOpacity:1,ovLayer:'below',
-  lyricsOn:true,lyricStyle:'line',lyricAnim:'fade',lyricExit:'match',lyricAnimSpeed:1,lyricBeat:false,lyricCase:'follow',lyricY:.5,lyricFont:'',lyricB:false,lyricI:false,lyricU:false,titleB:false,titleI:false,titleU:false,lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
+  lyricsOn:true,lyricStyle:'line',lyricAnim:'fade',lyricExit:'match',lyricAnimSpeed:1,lyricBeat:false,lyricCase:'follow',keepMark:false,lyricY:.5,lyricFont:'',lyricB:false,lyricI:false,lyricU:false,titleB:false,titleI:false,titleU:false,lyricSize:1,lrc:'',lyLang:'en',lyClipOnly:false,milkSeed:Math.floor(Math.random()*1e9),
   haloColors:'rainbow',haloLayers:7,dust:0,showTime:false,bgMirror:'off',bgDrift:false,title3d:false,introText:'none',introLogo:'none',introDur:1.2,fadeIn:false,fadeOut:false,fadeInLen:.8,fadeOutLen:.8,fadeAudio:true,
   lotPos:'center',lotScale:.5,lotOpacity:1,lotSpeed:1,lotBeat:true,lotLayer:'above',lotX:0,lotY:0,lotTiming:'all',lotStart:0,lotLen:0,lotFade:.3,lotLoop:true,
   ovX:0,ovY:0,ovTiming:'all',ovStart:0,ovLen:0,ovFade:.3,
@@ -48,9 +48,10 @@ const STYLES = [
   ['tunnel','Tunnel','<rect x="2" y="1" width="24" height="18" rx="2"/><rect x="8" y="5" width="12" height="10" rx="1"/>'],
   ['sphere','Sphere','<circle cx="14" cy="10" r="8"/><ellipse cx="14" cy="10" rx="8" ry="3"/><ellipse cx="14" cy="10" rx="3" ry="8"/>', 1],
   ['terrain','Terrain','<path d="M1 16l5-5 4 3 5-8 5 6 3-2 4 6"/><path d="M1 19h26"/>', 1],
+  ['highway','Highway','<path d="M11 2L4 19M17 2l7 17M14 4v2M14 9v3M14 15v3"/>', 1],
   ['coin','Coin','<ellipse cx="14" cy="10" rx="6" ry="8"/><path d="M14 2c2 0 3 4 3 8s-1 8-3 8"/>', 1],
   ['none','None','<path d="M6 4l16 12M22 4L6 16"/>']];
-const IS3D = s => s === 'sphere' || s === 'terrain' || s === 'coin';
+const IS3D = s => s === 'sphere' || s === 'terrain' || s === 'coin' || s === 'highway';
 // Font pickers are filled from js/fonts.js before the settings are applied to them.
 document.querySelector('select[data-k=font]').innerHTML = fontOptions();
 document.querySelector('select[data-k=lyricFont]').innerHTML = fontOptions('<option value="">Same as the title font</option>');
@@ -387,7 +388,8 @@ function renderAll(t, dt, exporting){
   fxT = t; flashT = st ? lastCutTime('drops', t, st) : -1e9;
   const src = fx.ok ? fx.run(comp, fxParams(), t) : comp;
   ox.drawImage(src, 0, 0);
-  if(!ENT.unlimited) watermark(ox, W, H, u);
+  // Free always carries the mark; a paid plan can choose to keep it.
+  if(!ENT.unlimited || S.keepMark) watermark(ox, W, H, u);
 }
 // A logo placed on the video itself: a corner, an edge, the centre, or anywhere (Custom).
 const LOGO_SPOTS = {center: [.5, .5], tl: [0, 0], tc: [.5, 0], tr: [1, 0], ml: [0, .5], mr: [1, .5], bl: [0, 1], bc: [.5, 1], br: [1, 1]};
@@ -706,8 +708,9 @@ function planUI(){
   const el = $('planLine'); if(!el) return;
   const top = EMBED ? ' target="_top"' : '';
   if(ENT.studio) el.textContent = 'Your studio copy: no limits.';
-  else if(ENT.unlimited) el.textContent = `Unlocked with your droplr ${ENT.plan} plan: up to 4K, no mark.`;
+  else if(ENT.unlimited) el.textContent = `Unlocked with your droplr ${ENT.plan} plan: up to 4K, no mark unless you keep it.`;
   else el.innerHTML = `Free: exports up to 720p with a small \u201cPowered by droplr.fm\u201d mark. <a${top} href="${ENT.signedIn ? '/admin/settings/billing' : (onDroplr ? '/signup' : 'https://droplr.fm/signup')}">${ENT.signedIn ? 'Upgrade your droplr plan' : 'Get droplr'}</a> to remove it and unlock 1080p and 4K${ENT.signedIn ? '' : `, or <a${top} href="${onDroplr ? '/login' : 'https://droplr.fm/login'}">sign in</a>`}.`;
+  $('keepMarkRow').classList.toggle('hide', !ENT.unlimited);
   const [W, H] = dims(), [w2, h2] = capSize(W, H);
   $('sizeNote').textContent = w2 !== W ? `Exports at ${w2} \u00d7 ${h2} on Free.` : S.size === 'custom' && (W !== +S.customW || H !== +S.customH) ? `Exports at ${W} \u00d7 ${H} (even numbers, 4K max).` : '';
 }
