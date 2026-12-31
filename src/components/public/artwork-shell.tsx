@@ -2,7 +2,7 @@ import Image from "next/image";
 import { SITE_URL } from "@/lib/env";
 import { platformMeta } from "@/lib/platforms";
 import { posterFill, readableTextOn } from "@/lib/bio-themes";
-import { fanPalette, titleSize } from "@/lib/fan-palette";
+import { fanPalette, fanTones, titleSize } from "@/lib/fan-palette";
 import { BLUR_PREVIEW_PX } from "@/lib/page-look";
 import { cn } from "@/lib/utils";
 import { Pixels } from "./pixels";
@@ -27,6 +27,7 @@ export type ShellPixels = { meta: string | null; tiktok: string | null; ga4: str
 
 export function ArtworkPageShell({
   accentColor,
+  imageUrl,
   children,
   footer,
   pixels,
@@ -45,8 +46,8 @@ export function ArtworkPageShell({
    * scrolls; on a phone they simply come first.
    */
   hero?: React.ReactNode;
-  /** Kept for callers; the background is painted from accentColor only (no blurred artwork copy). */
-  imageUrl?: string;
+  /** The artwork. Only the looks that build the page out of it (Big cover, Street) paint it here. */
+  imageUrl: string;
   accentColor: string | null | undefined;
   children: React.ReactNode;
   footer?: React.ReactNode;
@@ -88,19 +89,26 @@ export function ArtworkPageShell({
   const wash = glowColor || accent;
   const dark = fanPalette(wash, "dark", buttonColor);
   const light = fanPalette(wash, "light", buttonColor);
+  const { tones, loud } = fanTones(wash);
+  const ground = posterFill(loud);
   // Poster fills its buttons solid, so the chosen colour is darkened or lightened until small
   // text clears 4.5:1 on it — the same correction the accent already gets. The glass themes use
   // the raw colour at low alpha, where the page behind it dominates the contrast.
   const fill = buttonColor ? posterFill(buttonColor) : null;
   return (
     <main
-      className={cn("fan relative overflow-clip bg-black text-white", preview ? "h-full w-full" : "fan-live min-h-dvh", !glow && "fan-flat", themed && `shell-theme-${theme}`, skin, textColor && "page-ink")}
+      className={cn("fan relative overflow-clip bg-black text-white", preview ? "h-full w-full" : "fan-live min-h-dvh", !glow && "fan-flat", bg && "fan-has-bg", themed && `shell-theme-${theme}`, skin, textColor && "page-ink")}
       style={{
         ["--shell-accent" as string]: accent,
         ...Object.fromEntries([...dark.sky.map((c, i) => [`--d${i}`, c]), ...light.sky.map((c, i) => [`--l${i}`, c])]),
         ["--d-cta" as string]: dark.cta,
         ["--d-cta-ink" as string]: dark.ctaInk,
         ["--l-cta" as string]: light.cta,
+        ...Object.fromEntries(tones.map((c, i) => [`--t${i}`, c])),
+        ["--loud" as string]: ground,
+        ["--loud-ink" as string]: readableTextOn(ground),
+        ["--cover" as string]: `url(${JSON.stringify(imageUrl)})`,
+        ...(fill ? { ["--picked" as string]: fill, ["--picked-ink" as string]: readableTextOn(fill) } : {}),
         ["--shell-ink" as string]: readableTextOn(fill ?? posterFill(accent)),
         ["--shell-fill" as string]: fill ?? posterFill(accent),
         // Only set when the page chose a colour, so `var(--bubble, …)` falls back to each

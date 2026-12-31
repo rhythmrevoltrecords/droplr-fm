@@ -1,7 +1,7 @@
 import { bioSkinClass, bioThemeHasGlow, bioThemeIsLight } from "@/lib/bio-themes";
 import { resolveLook, type IconStyle, type PageLook } from "@/lib/page-look";
 import type { PublicTheme } from "./artwork-shell";
-import { bioFontClass } from "./bio-fonts";
+import { bioFontClass, themeFaceClass } from "./bio-fonts";
 
 /**
  * Everything a public page needs from its look: the ArtworkPageShell props, the glow colour for the
@@ -25,7 +25,7 @@ export function lookShell(look: Partial<PageLook> | null | undefined, theme: Pub
   return {
     shell: {
       theme: shellTheme,
-      skin: `${bioSkinClass(l.theme)} ${bioFontClass(l.font)}`,
+      skin: `${bioSkinClass(l.theme)} ${bioFontClass(l.font)} ${themeFaceClass(l.theme, l.font)}`,
       glow: glowOn && bioThemeHasGlow(l.theme),
       glowColor,
       background: l.background,

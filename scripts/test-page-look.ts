@@ -20,7 +20,7 @@ const read = (f: string) => readFileSync(join(import.meta.dirname, "..", f), "ut
 
 console.log("1. The look values");
 check("a full look parses", pageLookSchema.safeParse({ theme: "poster", font: "serif", buttonColor: "#FF6B00", backgroundColor: "#112233", backgroundUrl: "" }).success);
-check("an unknown theme is refused", !pageLookSchema.safeParse({ theme: "neon" }).success);
+check("an unknown theme is refused", !pageLookSchema.safeParse({ theme: "not-a-look" }).success);
 check("a colour that isn't #rrggbb is refused", !pageLookSchema.safeParse({ buttonColor: "red" }).success && !pageLookSchema.safeParse({ backgroundColor: "#12" }).success);
 check("an extra field is refused, not ignored", !pageLookSchema.safeParse({ theme: "mono", title: "renamed" }).success);
 const cleared = lookUpdate({ theme: "", font: null, buttonColor: "" });
@@ -34,7 +34,7 @@ check("setting a colour clears the image", colour.backgroundUrl === null && colo
 check("a page with nothing set is not custom", !hasCustomLook({}) && !hasCustomLook({ theme: null, font: null }) && !resolveLook({}).custom);
 check("…and resolves to the bio defaults", resolveLook({}).theme === "midnight" && resolveLook({}).font === "clean" && resolveLook({}).background === null);
 check("one field set makes it custom", hasCustomLook({ buttonColor: "#ff6b00" }));
-check("a junk stored value falls back to the default theme", resolveLook({ theme: "neon" }).theme === "midnight");
+check("a junk stored value falls back to the default theme", resolveLook({ theme: "not-a-look" }).theme === "midnight");
 
 console.log("1b. Text, glow and icons");
 check("text, glow and icon fields parse", pageLookSchema.safeParse({ textColor: "#FFD166", glowColor: "#06D6A0", iconStyle: "solid", iconColor: "#101820" }).success);
@@ -97,7 +97,7 @@ check("a release still gets its pre-save cards", /"Conv\. rate"/.test(panels) &&
 
 
 console.log("3c. Page mode (light, dark, system)");
-check("an unknown or empty mode is dark", pageModeOf(null) === "dark" && pageModeOf("neon") === "dark" && pageModeOf("system") === "system");
+check("an unknown or empty mode is dark", pageModeOf(null) === "dark" && pageModeOf("not-a-look") === "dark" && pageModeOf("system") === "system");
 const lr2 = read("src/app/api/admin/releases/[id]/look/route.ts");
 check("the mode is outside the paid check", /const \{ socialIcons, pageMode, [^}]*\.\.\.lookInput \} = parsed\.data;/.test(lr2) && /setsSomething = Object\.values\(data\)/.test(lr2));
 const prNow = read("src/components/public/public-route.tsx");

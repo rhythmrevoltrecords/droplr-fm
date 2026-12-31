@@ -1,0 +1,255 @@
+/* ---------------------------------------------------------------------------
+   The twelve looks with a world of their own (lib/bio-themes).
+
+   Every page has the same markup, so each look is a set of answers to the same
+   questions: what is the ground, how is the cover shown, what are the buttons
+   made of, how do the headlines sound. The shared rules come first and read
+   variables; each look then sets the variables and adds only its own shapes.
+
+     --ink            text on the page itself
+     --panel, --pink  link buttons and forms, and the text on them
+     --cta, --cta-ink the main button
+     --ts, --hs       headline and heading size against the default face
+
+   Colours come from the cover: --s0..3 (deep), --t0..3 (bright, dark text),
+   --loud / --loud-ink (one strong flat colour). A colour the owner picks for
+   their buttons arrives as --picked / --picked-ink and replaces the panel.
+   --------------------------------------------------------------------------- */
+.fan-x { --ink: #fff; --panel: rgb(255 255 255 / .08); --pink: #fff; --r: 16px; --ts: 1; --hs: 1; }
+.fan-x:where(.shell-theme-light) { --ink: #0a0a0a; --panel: #fff; --pink: #0a0a0a; }
+.fan-x:not(.page-ink) { color: var(--ink); }
+.fan-x:not(.page-ink) .text-white { color: var(--ink); }
+.fan-x:not(.page-ink) [class*="text-white/"] { color: color-mix(in srgb, var(--ink) 86%, transparent); }
+.fan-x .glass {
+  background-image: none; background-color: var(--picked, var(--panel)); color: var(--picked-ink, var(--pink));
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-radius: var(--r);
+}
+.fan-x .glass::before { display: none; }
+.fan-x.fan-x .glass :is(.text-white, [class*="text-white/"]) { color: inherit; }
+.fan-x.fan-x .glass [class*="text-white/"] { opacity: .88; }
+.fan-x .glass { --chip: color-mix(in srgb, currentColor 13%, transparent); --field: color-mix(in srgb, currentColor 9%, transparent); }
+.fan-x.fan-x .fan-field.fan-field { color: inherit; border-radius: calc(var(--r) * .8); }
+.fan-x.fan-x .fan-cta.fan-cta { border-radius: calc(var(--r) * .8); }
+/* On a colour the owner picked, the main button flips to the text colour so it can't blend in. */
+.fan-x.fan-x .glass .fan-cta.fan-cta { background-color: var(--picked-ink, var(--cta)) !important; color: var(--picked, var(--cta-ink)) !important; }
+.fan-x .fan-choice, .fan-x .fan-chip { border-radius: calc(var(--r) * .7); }
+.fan-x .fan-pill { border-radius: calc(var(--r) * .7); }
+.fan-x .fan-cover-img { -webkit-mask-image: none; mask-image: none; border-radius: 0; box-shadow: none; }
+.fan-x .fan-words { margin-top: 1.5rem; }
+.fan-own .fan-title { font-family: var(--face); font-size: calc(var(--title) * var(--ts)); font-weight: var(--fw, 400); font-stretch: normal; letter-spacing: 0; line-height: 1; }
+.fan-own :is(.fan-heading, .fan-digits) { font-family: var(--face); font-weight: var(--fw, 400); font-stretch: normal; letter-spacing: 0; }
+.fan-own .fan-heading { font-size: calc(1.25rem * var(--hs)); }
+.fan-own .fan-digits { font-size: calc(2.1rem * var(--hs)); }
+
+/* Pictures with a caption keep square enough corners for the words, however round the buttons are. */
+.fan-x .glass.overflow-hidden { border-radius: min(var(--r), 24px); }
+/* What shows past the sticky layer when a phone bounces at the end of the page. */
+.fan-x:is(.bio-skin-flyer, .bio-skin-ticket) { background-color: var(--loud); }
+.fan-x.bio-skin-street { background-color: #2c2c2c; } .fan-x.bio-skin-neon { background-color: #08080a; } .fan-x.bio-skin-gothic { background-color: #000; }
+.fan-x.bio-skin-gallery { background-color: #dfe3e5; } .fan-x.bio-skin-chrome { background-color: #f3f5f7; } .fan-x.bio-skin-jelly { background-color: color-mix(in srgb, var(--t0) 40%, #fff); }
+
+/* ---- Big cover: the picture is the page. It stays put and the words scroll up over it on their own
+   solid ground, so nothing is ever read against the photo. */
+.bio-skin-bigcover { --r: 22px; --panel: rgb(255 255 255 / .1); --ts: 1.06; }
+.fan-x.bio-skin-bigcover .fan-sky { background: var(--cover) center / cover; }
+.bio-skin-bigcover :is(.fan-cover, .fan-avatar) { height: 25rem; margin: 0; padding: 0; max-width: none; background: none; }
+.bio-skin-bigcover.fan-live :is(.fan-cover, .fan-avatar) { height: 52svh; }
+.bio-skin-bigcover :is(.fan-cover, .fan-avatar) img { opacity: 0; height: 100%; box-shadow: none; }
+.bio-skin-bigcover .fan-page::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; bottom: 0; top: 19rem; transform: translateX(-50%); background: linear-gradient(transparent, color-mix(in srgb, var(--s0) 82%, transparent) 7rem, var(--s0) 13rem); }
+.bio-skin-bigcover.fan-live .fan-page::before { top: calc(52svh - 5rem); }
+.bio-skin-bigcover .fan-page { isolation: isolate; }
+.bio-skin-bigcover .fan-words { margin-top: 0; }
+.bio-skin-bigcover .fan-hero > .mt-6 { margin-top: 0; }
+
+/* ---- Vinyl: the cover is a sleeve and the record is half out of it. Links read as a track list. */
+.bio-skin-vinyl { --r: 14px; --ts: .9; --hs: .88; }
+.bio-skin-vinyl .fan-cover { position: relative; margin: 0; padding-right: 25%; }
+.bio-skin-vinyl .fan-cover-img { position: relative; z-index: 1; border-radius: 3px; box-shadow: 10px 14px 30px -8px rgb(0 0 0 / .6); }
+.bio-skin-vinyl .fan-cover::before, .bio-skin-vinyl .fan-cover::after { content: ""; position: absolute; border-radius: 50%; aspect-ratio: 1; }
+.bio-skin-vinyl .fan-cover::before {
+  width: 71%; left: 39.5%; top: 50%; margin-top: -35.5%;
+  background: conic-gradient(from 20deg, transparent 0 6%, rgb(255 255 255 / .22) 11%, transparent 17% 52%, rgb(255 255 255 / .16) 60%, transparent 67%), repeating-radial-gradient(circle, #0b0b0c 0 1.5px, #202023 2.5px 3px);
+  box-shadow: 0 16px 34px -10px rgb(0 0 0 / .65);
+}
+.bio-skin-vinyl .fan-cover::after { width: 25%; left: 62.5%; top: 50%; margin-top: -12.5%; background: radial-gradient(circle, #0b0b0c 0 7%, transparent 8%), linear-gradient(var(--t0) 50%, var(--t1) 50%); }
+.bio-skin-vinyl .fan-body li > .glass { background: var(--picked, none); border-radius: var(--picked-r, 0); padding-inline: 0; box-shadow: 0 1px rgb(255 255 255 / .2); }
+.bio-skin-vinyl .fan-body li + li { margin-top: 0; }
+.bio-skin-vinyl .fan-body li > .glass { padding-block: .7rem; }
+.bio-skin-vinyl .fan-avatar { border-radius: 50%; padding: 26px; max-width: 220px; background: repeating-radial-gradient(circle, #0b0b0c 0 1.5px, #242427 2.5px 3px); }
+
+/* ---- Flyer: title first and as big as it goes, on one flat loud colour with a printed dot fade. */
+.bio-skin-flyer { --r: 0px; --ts: 1.72; --hs: 1.2; --panel: #0a0a0a; --pink: #fff; --cta: var(--loud); --cta-ink: var(--loud-ink); }
+.fan-x.bio-skin-flyer:not(.fan-has-bg) { --ink: var(--loud-ink); }
+.fan-x.bio-skin-flyer .fan-sky { background: radial-gradient(circle, color-mix(in srgb, var(--loud-ink) 26%, var(--loud)) 32%, transparent 34%) 0 0 / 9px 9px, var(--loud); }
+.fan-x.bio-skin-flyer .fan-sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--loud) 46%, transparent 160%); }
+.bio-skin-flyer .grain, .bio-skin-ticket .grain, .bio-skin-gallery .grain, .bio-skin-chrome .grain, .bio-skin-arcade .grain { display: none; }
+.bio-skin-flyer .fan-hero { display: flex; flex-direction: column; }
+.bio-skin-flyer .fan-words { order: -1; margin: 0 0 1.5rem; }
+.bio-skin-flyer .fan-cover { margin: 0 -1.25rem; }
+.bio-skin-flyer .fan-title { text-transform: uppercase; line-height: .98; }
+.bio-skin-flyer .fan-chip { background: none; padding: 0 .6rem; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.bio-skin-flyer .fan-avatar { background: none; padding: 0; }
+
+/* ---- Street: the cover fly-posted across a whole wall, one fresh copy on top. */
+.bio-skin-street { --r: 2px; --ts: .98; --hs: .95; --panel: #f3f3f1; --pink: #101010; --cta: #101010; --cta-ink: #fff; }
+.fan-x.bio-skin-street .fan-sky { background: linear-gradient(rgb(8 8 8 / .58), rgb(8 8 8 / .7)), var(--cover) 0 0 / 11.5rem; filter: grayscale(1) contrast(1.15); }
+.bio-skin-street .fan-cover { margin: .5rem .35rem 0; transform: rotate(-2.2deg); }
+.bio-skin-street .fan-cover-img { border: 9px solid #f3f3f1; box-shadow: 0 20px 34px -12px rgb(0 0 0 / .8); }
+.bio-skin-street .fan-words { margin-top: 2rem; }
+.bio-skin-street .fan-title { color: var(--t0); transform: rotate(-1.5deg); transform-origin: left; }
+.bio-skin-street.page-ink .fan-title { color: inherit; }
+.bio-skin-street .glass { box-shadow: 0 8px 16px -8px rgb(0 0 0 / .8); }
+.bio-skin-street .fan-body li:nth-child(odd) > .glass { transform: rotate(-.7deg); }
+.bio-skin-street .fan-body li:nth-child(even) > .glass { transform: rotate(.6deg) translateX(3px); }
+.bio-skin-street .fan-avatar { border-radius: 2px; padding: 8px; background: #f3f3f1; transform: rotate(-3deg); }
+.bio-skin-street .fan-avatar img { border-radius: 0; box-shadow: none; }
+
+/* ---- Neon: a lit sign on a dark wall. The halo is the point here, so it is allowed to be one. */
+.bio-skin-neon { --r: 18px; --ts: 1.16; --hs: 1.06; --panel: rgb(0 0 0 / .42); --glow: color-mix(in srgb, var(--t0) 75%, transparent); }
+.fan-x.bio-skin-neon .fan-sky { background: radial-gradient(90% 40% at 50% 46%, color-mix(in srgb, var(--s1) 90%, transparent), transparent), repeating-linear-gradient(0deg, rgb(0 0 0 / .34) 0 2px, transparent 2px 26px), #08080a; }
+.fan-x.bio-skin-neon.fan-flat { --glow: transparent; }
+.bio-skin-neon .fan-cover { margin: 0; padding: 7px; border-radius: 26px; border: 3px solid #fff; box-shadow: 0 0 5px var(--t0), 0 0 26px var(--glow), inset 0 0 5px var(--t0), inset 0 0 20px var(--glow); }
+.bio-skin-neon .fan-cover-img { border-radius: 16px; }
+.fan-x.bio-skin-neon:not(.page-ink) .fan-title { color: #fff; }
+.bio-skin-neon .fan-title { text-shadow: 0 0 3px var(--t0), 0 0 14px var(--t0), 0 0 38px var(--glow); }
+.bio-skin-neon .fan-words { text-align: center; }
+.bio-skin-neon .fan-words ul { justify-content: center; margin-inline: auto; }
+.bio-skin-neon .glass { box-shadow: inset 0 0 0 1.5px var(--tube, var(--t0)), 0 0 14px -3px var(--tube, var(--t0)), inset 0 0 14px -5px var(--tube, var(--t0)); }
+.bio-skin-neon .fan-body li:nth-child(3n+2) { --tube: var(--t1); } .bio-skin-neon .fan-body li:nth-child(3n) { --tube: var(--t2); }
+.bio-skin-neon .fan-avatar { background: none; border: 3px solid #fff; box-shadow: 0 0 5px var(--t0), 0 0 26px var(--glow), inset 0 0 5px var(--t0); }
+
+/* ---- Disco: arcs of the cover's colours sweeping round the corner, and a button in each. */
+.bio-skin-disco { --r: 999px; --ts: 1.12; --hs: 1.02; --panel: rgb(255 255 255 / .1); }
+.fan-x.bio-skin-disco .fan-sky {
+  background: radial-gradient(circle at 100% 0, var(--s0) 0 13rem, var(--t0) 13.1rem 15.2rem, var(--t1) 15.3rem 17.4rem, var(--t2) 17.5rem 19.6rem, var(--t3) 19.7rem 21.8rem, transparent 21.9rem),
+    radial-gradient(circle at 0 100%, var(--t3) 0 3rem, var(--t2) 3.1rem 5rem, var(--t1) 5.1rem 7rem, var(--t0) 7.1rem 9rem, transparent 9.1rem), var(--s0);
+}
+/* A profile page has words where a release has its cover, so the arcs pull back into the corner. */
+.fan-x.bio-skin-disco:has(.fan-avatar) .fan-sky { background: radial-gradient(circle at 100% 0, var(--s0) 0 1.4rem, var(--t0) 1.5rem 2.9rem, var(--t1) 3rem 4.4rem, var(--t2) 4.5rem 5.9rem, var(--t3) 6rem 7.4rem, transparent 7.5rem), var(--s0); }
+.bio-skin-disco .fan-cover { margin: 0; }
+.bio-skin-disco .fan-cover-img { border-radius: 7rem 1.5rem 7rem 1.5rem; box-shadow: 0 26px 44px -18px rgb(0 0 0 / .7); }
+.bio-skin-disco :is(form, section, div).glass, .bio-skin-disco .fan-clock { border-radius: 30px; background-color: var(--picked, color-mix(in srgb, var(--s1) 55%, var(--s0))); }
+.bio-skin-disco .fan-body li > .glass { background-color: var(--picked, var(--tone, var(--t0))); color: var(--picked-ink, #0a0a0a); }
+.bio-skin-disco .fan-body li:nth-child(4n+2) { --tone: var(--t1); } .bio-skin-disco .fan-body li:nth-child(4n+3) { --tone: var(--t2); } .bio-skin-disco .fan-body li:nth-child(4n) { --tone: var(--t3); }
+.bio-skin-disco .fan-pill { background-color: var(--t0); color: #0a0a0a; }
+.bio-skin-disco .fan-avatar { background: conic-gradient(var(--t0) 25%, var(--t1) 0 50%, var(--t2) 0 75%, var(--t3) 0); padding: 9px; }
+
+/* ---- Ticket: hero and body are one stub, notched where they meet, with a barcode at the foot. */
+.bio-skin-ticket { --r: 10px; --ts: 1.5; --hs: 1.2; --fw: 800; --stub: #f7f7f5; --panel: #0a0a0a0f; --cta: #0a0a0a; --cta-ink: #fff; --ink: #0a0a0a; }
+.fan-x.bio-skin-ticket .fan-sky { background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--loud-ink) 7%, transparent) 14px 28px), var(--loud); }
+.bio-skin-ticket .fan-hero { padding: 1rem 1rem 1.6rem; background: var(--stub); border-radius: 18px 18px 0 0;
+  -webkit-mask: radial-gradient(circle 13px at 0 100%, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle 13px at 0 100%, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) 100% 0 / 51% 100% no-repeat; }
+.bio-skin-ticket .fan-body { position: relative; margin-top: -1px; padding: 0 1rem 1.25rem; background: var(--stub); border-radius: 0 0 18px 18px;
+  -webkit-mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 0, transparent 97%, #000) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 0, transparent 97%, #000) 100% 0 / 51% 100% no-repeat; }
+.bio-skin-ticket .fan-body::before { content: ""; position: absolute; top: -1px; left: 22px; right: 22px; border-top: 2px dashed rgb(10 10 10 / .35); }
+.bio-skin-ticket .fan-body::after { content: ""; display: block; height: 3.4rem; margin-top: 1.75rem; background: repeating-linear-gradient(90deg, #0a0a0a 0 2px, transparent 2px 5px, #0a0a0a 5px 9px, transparent 9px 11px, #0a0a0a 11px 12px, transparent 12px 17px, #0a0a0a 17px 20px, transparent 20px 23px); }
+.bio-skin-ticket .fan-cover { margin: 0; }
+.bio-skin-ticket .fan-cover-img { border-radius: 8px; }
+.bio-skin-ticket .fan-title { text-transform: uppercase; line-height: .9; }
+.bio-skin-ticket .fan-page > :last-child:not(.fan-body) { color: var(--loud-ink); }
+.fan-x.bio-skin-ticket:not(.page-ink) .fan-page > :last-child [class*="text-white/"] { color: var(--loud-ink); }
+.fan-x.bio-skin-ticket.fan-has-bg:not(.page-ink) .fan-page > :last-child [class*="text-white/"] { color: #0a0a0a; }
+
+/* ---- Chrome: brushed page, polished parts. Every shape is lit from the same place. */
+.bio-skin-chrome { --r: 999px; --ts: .66; --hs: .78; --cta: #15171b; --cta-ink: #fff; --metal: linear-gradient(180deg, #fff 0%, #eef1f4 30%, #dfe4ea 66%, #a9b1bd 78%, #d3d9e0 86%, #fff 100%); }
+.fan-x.bio-skin-chrome .fan-sky { background: linear-gradient(155deg, #f6f8fa 0%, color-mix(in srgb, var(--l1) 60%, #c3cad4) 30%, #eef1f4 46%, color-mix(in srgb, var(--l2) 60%, #b4bcc8) 68%, #f3f5f7 100%); }
+.fan-x.bio-skin-chrome.fan-flat .fan-sky { background: linear-gradient(155deg, #f6f8fa, #c3cad4 30%, #eef1f4 46%, #b4bcc8 68%, #f3f5f7); }
+.bio-skin-chrome .fan-cover { margin: 0; padding: 10px; border-radius: 34px; background: var(--metal); box-shadow: 0 22px 40px -18px rgb(20 26 40 / .5), inset 0 1px 0 #fff, inset 0 -2px 3px rgb(20 26 40 / .3); }
+.bio-skin-chrome .fan-cover-img { border-radius: 24px; }
+.bio-skin-chrome .fan-title { line-height: 1.12; }
+.bio-skin-chrome .glass { background-image: var(--picked-metal, var(--metal)); box-shadow: 0 10px 20px -12px rgb(20 26 40 / .55), inset 0 1px 0 #fff, inset 0 -1px 2px rgb(20 26 40 / .3); }
+.bio-skin-chrome :is(form, section, div).glass { border-radius: 30px; background-image: none; background-color: var(--picked, rgb(255 255 255 / .62)); }
+.bio-skin-chrome .fan-chip { background-color: rgb(255 255 255 / .55); }
+.bio-skin-chrome .fan-avatar { background: var(--metal); padding: 9px; box-shadow: 0 18px 32px -16px rgb(20 26 40 / .6); }
+
+/* ---- Jelly: fat, wet shapes in a different flavour each, that squash when pressed. */
+.bio-skin-jelly { --r: 30px; --ts: 1.12; --hs: 1.05; --cta: #0a0a0a; --cta-ink: #fff; }
+.fan-x.bio-skin-jelly .fan-sky { background: radial-gradient(60% 40% at 95% 30%, var(--t1), transparent), radial-gradient(70% 45% at 0% 70%, var(--t2), transparent), color-mix(in srgb, var(--t0) 45%, #fff); }
+.fan-x.bio-skin-jelly.fan-flat .fan-sky { background: color-mix(in srgb, var(--t0) 35%, #fff); }
+.bio-skin-jelly .fan-cover { margin: 0; }
+.bio-skin-jelly .fan-cover-img { border-radius: 52px; border: 9px solid #fff; box-shadow: 0 24px 40px -20px rgb(40 0 60 / .5); }
+.bio-skin-jelly .glass { background-color: var(--picked, #fff); box-shadow: inset 0 -7px 10px -4px rgb(40 0 60 / .16), inset 0 5px 5px -2px #fff, 0 12px 20px -14px rgb(40 0 60 / .6); transition: transform .35s cubic-bezier(.16,1,.3,1); }
+.bio-skin-jelly .fan-body li > .glass { background-color: var(--picked, var(--tone, var(--t0))); }
+.bio-skin-jelly .fan-body li:nth-child(4n+2) { --tone: var(--t1); } .bio-skin-jelly .fan-body li:nth-child(4n+3) { --tone: var(--t2); } .bio-skin-jelly .fan-body li:nth-child(4n) { --tone: var(--t3); }
+.bio-skin-jelly .fan-body li > .glass { --chip: rgb(255 255 255 / .55); }
+.bio-skin-jelly a.glass:active { transform: scale(1.03, .92); }
+.bio-skin-jelly .fan-avatar { background: #fff; padding: 9px; }
+
+/* ---- Arcade: stepped corners cut on a 5px grid, and buttons with a lip that sinks. */
+.bio-skin-arcade { --r: 0px; --ts: 1.14; --hs: 1.08; --fw: 600; --px: 5px; --panel: color-mix(in srgb, var(--s1) 70%, var(--s0)); --step: polygon(0 calc(var(--px)*2), var(--px) calc(var(--px)*2), var(--px) var(--px), calc(var(--px)*2) var(--px), calc(var(--px)*2) 0, calc(100% - var(--px)*2) 0, calc(100% - var(--px)*2) var(--px), calc(100% - var(--px)) var(--px), calc(100% - var(--px)) calc(var(--px)*2), 100% calc(var(--px)*2), 100% calc(100% - var(--px)*2), calc(100% - var(--px)) calc(100% - var(--px)*2), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)*2) calc(100% - var(--px)), calc(100% - var(--px)*2) 100%, calc(var(--px)*2) 100%, calc(var(--px)*2) calc(100% - var(--px)), var(--px) calc(100% - var(--px)), var(--px) calc(100% - var(--px)*2), 0 calc(100% - var(--px)*2)); }
+.fan-x.bio-skin-arcade .fan-sky { background: conic-gradient(rgb(255 255 255 / .045) 25%, transparent 0 50%, rgb(255 255 255 / .045) 0 75%, transparent 0) 0 0 / 40px 40px, var(--s0); }
+.bio-skin-arcade .fan-cover { margin: 0; padding: 10px; background: var(--t0); clip-path: var(--step); }
+.bio-skin-arcade .fan-cover-img { clip-path: var(--step); }
+.fan-x.bio-skin-arcade:not(.page-ink) .fan-title { color: var(--t0); }
+.bio-skin-arcade .fan-title { text-shadow: 4px 4px 0 var(--s1); }
+.bio-skin-arcade .glass { clip-path: var(--step); }
+.bio-skin-arcade .fan-body li > .glass { background-color: var(--picked, var(--tone, var(--t0))); color: var(--picked-ink, #0a0a0a); box-shadow: inset 0 -7px 0 rgb(0 0 0 / .26), inset 0 5px 0 rgb(255 255 255 / .35); padding-block: .65rem .95rem; padding-inline: .9rem; }
+.bio-skin-arcade .fan-body li:nth-child(3n+2) { --tone: var(--t1); } .bio-skin-arcade .fan-body li:nth-child(3n) { --tone: var(--t2); }
+.bio-skin-arcade a.glass:active { transform: translateY(5px); box-shadow: inset 0 -2px 0 rgb(0 0 0 / .26); }
+.fan-x.bio-skin-arcade .platform-icon { border-radius: 0; }
+.bio-skin-arcade :is(.fan-cta, .fan-field).fan-cta, .bio-skin-arcade .fan-field { clip-path: var(--step); }
+.bio-skin-arcade .fan-avatar { border-radius: 0; background: var(--t0); clip-path: var(--step); padding: 10px; }
+.bio-skin-arcade .fan-avatar img { border-radius: 0; clip-path: var(--step); box-shadow: none; }
+
+/* ---- Gothic: everything drained to black and silver, the title doing all the shouting. */
+.bio-skin-gothic { --r: 0px; --ts: 1.75; --hs: 1.45; --panel: #000; --cta: #e9e9ec; --cta-ink: #000; }
+.fan-x.bio-skin-gothic .fan-sky { background: radial-gradient(100% 40% at 50% 55%, #26262a, transparent), #000; }
+.bio-skin-gothic .fan-cover-img { filter: grayscale(1) contrast(1.18); -webkit-mask-image: linear-gradient(#000 90%, transparent); mask-image: linear-gradient(#000 90%, transparent); }
+.bio-skin-gothic .fan-words { text-align: center; margin-top: .5rem; }
+.bio-skin-gothic .fan-words ul { justify-content: center; margin-inline: auto; }
+.bio-skin-gothic .fan-title { line-height: .86; }
+.bio-skin-gothic .glass { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55), inset 0 0 0 4px #000, inset 0 0 0 5px rgb(255 255 255 / .28); }
+.bio-skin-gothic .fan-body li > .glass { padding: .8rem; }
+.bio-skin-gothic .fan-pill { box-shadow: none; background: none; }
+.bio-skin-gothic .fan-body .platform-icon { background-color: transparent !important; color: #fff !important; box-shadow: none !important; }
+.bio-skin-gothic .fan-body .glass:not([style]) .platform-icon { color: var(--picked-ink, #fff) !important; }
+.bio-skin-gothic .fan-avatar { background: linear-gradient(140deg, #fff, #55555c 40%, #d8d8dd); padding: 3px; }
+.bio-skin-gothic .fan-avatar img { filter: grayscale(1) contrast(1.18); }
+
+/* ---- Gallery: a lit wall, a framed print, a small placard. The cover is the only colour. */
+.bio-skin-gallery { --r: 0px; --ts: .92; --hs: 1; --fw: 500; --panel: transparent; --cta: #0a0a0a; --cta-ink: #fff; }
+.fan-x.bio-skin-gallery .fan-sky { background: radial-gradient(75% 45% at 50% 22%, #fff, transparent), linear-gradient(#eceff0, #dfe3e5); }
+.bio-skin-gallery .fan-cover { margin: 1.25rem 1.4rem 0; padding: 1.5rem; background: #fff; border: 7px solid #17181a; box-shadow: 0 34px 44px -22px rgb(20 26 34 / .5), 0 4px 8px rgb(20 26 34 / .18), inset 0 2px 7px rgb(20 26 34 / .28); }
+.bio-skin-gallery .fan-words { margin-top: 2.75rem; }
+.bio-skin-gallery .fan-title { line-height: 1.02; letter-spacing: -.015em; }
+.bio-skin-gallery .fan-body li > .glass { box-shadow: 0 1px rgb(10 10 10 / .22); padding-inline: 0; }
+.bio-skin-gallery .fan-body li + li { margin-top: 0; }
+.bio-skin-gallery .fan-body li > .glass { padding-block: .8rem; }
+.bio-skin-gallery :is(form, section, div).glass { background-color: var(--picked, #fff); box-shadow: 0 10px 24px -18px rgb(20 26 34 / .6); }
+.bio-skin-gallery .fan-pill { padding: 0; height: auto; }
+.bio-skin-gallery li .fan-chip { background: none; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+.bio-skin-gallery .fan-avatar { border-radius: 0; background: #fff; padding: 16px; border: 6px solid #17181a; box-shadow: 0 26px 34px -20px rgb(20 26 34 / .5); }
+.bio-skin-gallery .fan-avatar img { border-radius: 0; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .bio-skin-gallery li a:hover > .fan-chip, .bio-skin-flyer li a:hover > .fan-chip { background: none; color: inherit; text-decoration-thickness: 3px; } }
+
+/* A list row whose owner picked a button colour needs its padding back on the looks that go bare. */
+.fan-x[style*="--picked:"]:is(.bio-skin-vinyl, .bio-skin-gallery) .fan-body li > .glass { padding-inline: .7rem; }
+
+/* ---- Movement: one thing per look, and only where the look is about it. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fan-pull { from { transform: translateX(-34%); } }
+  @keyframes fan-spin { to { rotate: 1turn; } }
+  @keyframes fan-strike { 0%, 12%, 20%, 34% { opacity: .35; } 8%, 16%, 27%, 40% { opacity: 1; } }
+  .bio-skin-vinyl.fan-live .fan-cover::before { animation: fan-pull 1.1s cubic-bezier(.16,1,.3,1); }
+  .bio-skin-vinyl.fan-live .fan-cover::after { animation: fan-pull 1.1s cubic-bezier(.16,1,.3,1), fan-spin 7s linear infinite; }
+  .bio-skin-neon.fan-live .fan-title { animation: fan-strike 1.1s linear; }
+}
+
+/* ---- Wider than a phone. */
+@media (min-width: 640px) {
+  .fan-live.bio-skin-flyer .fan-cover { margin: 0; }
+}
+@media (min-width: 1024px) {
+  .fan-live.bio-skin-ticket .fan-split { grid-template-columns: minmax(0, 25rem) minmax(0, 28rem); justify-content: center; }
+  .fan-live.bio-skin-ticket .fan-hero { position: static; align-self: stretch; }
+  .fan-live.bio-skin-ticket :is(.fan-hero, .fan-body) { border-radius: 18px; padding: 1.5rem; }
+  .fan-live.bio-skin-ticket .fan-body::before { top: 22px; bottom: 22px; left: -1px; right: auto; border-top: 0; border-left: 2px dashed rgb(10 10 10 / .35); }
+  .fan-live.bio-skin-ticket .fan-hero { -webkit-mask-image: radial-gradient(circle 13px at 100% 0, transparent 97%, #000), radial-gradient(circle 13px at 100% 100%, transparent 97%, #000); mask-image: radial-gradient(circle 13px at 100% 0, transparent 97%, #000), radial-gradient(circle 13px at 100% 100%, transparent 97%, #000); -webkit-mask-size: 100% 51%; mask-size: 100% 51%; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .fan-live.bio-skin-ticket .fan-body { -webkit-mask-image: radial-gradient(circle 13px at 0 0, transparent 97%, #000), radial-gradient(circle 13px at 0 100%, transparent 97%, #000); mask-image: radial-gradient(circle 13px at 0 0, transparent 97%, #000), radial-gradient(circle 13px at 0 100%, transparent 97%, #000); -webkit-mask-size: 100% 51%; mask-size: 100% 51%; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .fan-live.bio-skin-bigcover .fan-page::before { top: 0; background: linear-gradient(90deg, transparent 15%, var(--s0) 62%), linear-gradient(0deg, var(--s0) 12%, color-mix(in srgb, var(--s0) 84%, transparent) 44%, transparent 72%); }
+  .fan-live.bio-skin-bigcover :is(.fan-cover, .fan-avatar) { height: 50vh; }
+  .fan-x.fan-live.bio-skin-disco .fan-sky { background: radial-gradient(circle at 0 0, var(--s0) 0 24rem, var(--t0) 24.1rem 27rem, var(--t1) 27.1rem 30rem, var(--t2) 30.1rem 33rem, var(--t3) 33.1rem 36rem, transparent 36.1rem), var(--s0); }
+  .fan-x.fan-live.bio-skin-disco:has(.fan-avatar) .fan-sky { background: radial-gradient(circle at 0 0, var(--s0) 0 5rem, var(--t0) 5.1rem 7rem, var(--t1) 7.1rem 9rem, var(--t2) 9.1rem 11rem, var(--t3) 11.1rem 13rem, transparent 13.1rem), var(--s0); }
+}

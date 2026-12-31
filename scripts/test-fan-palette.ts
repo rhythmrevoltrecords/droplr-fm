@@ -4,8 +4,8 @@
  * What this defends: a page is coloured by whatever artwork someone uploads, so readability can't be
  * checked by eye. Every accent in a 216-colour sweep has to leave the text and the button readable.
  */
-import { fanPalette, titleSize } from "../src/lib/fan-palette";
-import { contrastRatio } from "../src/lib/bio-themes";
+import { fanPalette, fanTones, titleSize } from "../src/lib/fan-palette";
+import { contrastRatio, posterFill, readableTextOn } from "../src/lib/bio-themes";
 
 let passed = 0;
 const failures: string[] = [];
@@ -36,6 +36,17 @@ for (const c of sweep) {
   worst.ctaLight = Math.min(worst.ctaLight, contrastRatio(rgb(l.cta), WHITE));
 }
 for (const [k, v] of Object.entries(worst)) check(`${k}: every accent clears 4.5:1 (worst ${v.toFixed(2)})`, v >= 4.5);
+
+let tone = 99, loud = 99;
+for (const c of sweep) {
+  const { tones, loud: l } = fanTones(c);
+  // Small print on a tone is near-black at 88%, on the darkest part of an Arcade button's face.
+  for (const t of tones) tone = Math.min(tone, contrastRatio(over(INK, 0.88, rgb(t)), rgb(t)));
+  const ground = posterFill(l), ink = readableTextOn(ground) === "#ffffff" ? WHITE : INK;
+  loud = Math.min(loud, contrastRatio(ink, rgb(ground)));
+}
+check(`tones: near-black text clears 4.5:1 on every one (worst ${tone.toFixed(2)})`, tone >= 4.5);
+check(`loud: the page colour always has a text colour that clears 4.5:1 (worst ${loud.toFixed(2)})`, loud >= 4.5);
 
 const spread = (h: string) => { const c = rgb(h); return Math.max(...c) - Math.min(...c); };
 check("a grey cover gets a grey page, not an invented colour", fanPalette("#777777", "dark").sky.every((c) => spread(c) <= 2));

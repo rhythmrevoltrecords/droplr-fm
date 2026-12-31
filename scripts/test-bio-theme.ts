@@ -45,7 +45,7 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 /** Strip comments before scanning source: test-close learned this the hard way, by matching its own prose. */
 const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
-const css = code(read("src/app/globals.css"));
+const css = code(read("src/app/globals.css") + read("src/app/fan-themes.css"));
 const form = code(read("src/components/admin/bio-form.tsx"));
 const view = code(read("src/components/public/bio-view.tsx"));
 const shell = code(read("src/components/public/artwork-shell.tsx"));
@@ -56,7 +56,8 @@ const migration = read("prisma/migrations/20261025000000_bio_theme_font/migratio
 
 // ---- the catalogue -------------------------------------------------------
 
-check("there are four themes", BIO_THEMES.length === 4, String(BIO_THEMES.length));
+check("there are sixteen looks", BIO_THEMES.length === 16, String(BIO_THEMES.length));
+check("the ids already stored on pages still exist", ["midnight", "paper", "mono", "poster"].every((id) => bioThemeOf(id) === id));
 check("there are four fonts", BIO_FONTS.length === 4, String(BIO_FONTS.length));
 check("theme ids are unique", new Set(BIO_THEME_IDS).size === BIO_THEME_IDS.length);
 check("font ids are unique", new Set(BIO_FONT_IDS).size === BIO_FONT_IDS.length);
@@ -75,7 +76,7 @@ check("every blurb is one short line", [...BIO_THEMES, ...BIO_FONTS].every((x) =
 
 // ---- unknown values fall back, they don't render nothing -----------------
 
-for (const bad of ["", "   ", "MIDNIGHT", "neon", "../etc", "null", "undefined"]) {
+for (const bad of ["", "   ", "MIDNIGHT", "not-a-look", "../etc", "null", "undefined"]) {
   check(`theme ${JSON.stringify(bad)} falls back to the default`, bioThemeOf(bad) === DEFAULT_BIO_THEME, bioThemeOf(bad));
   check(`font ${JSON.stringify(bad)} falls back to the default`, bioFontOf(bad) === DEFAULT_BIO_FONT, bioFontOf(bad));
 }
@@ -136,15 +137,16 @@ check("a malformed accent falls back to droplr purple", posterFill("rebeccapurpl
 
 // ---- behaviour flags -----------------------------------------------------
 
-check("paper is the only light theme", BIO_THEME_IDS.filter((id) => bioThemeIsLight(id)).join() === "paper");
-check("mono is the only theme without the glow", BIO_THEME_IDS.filter((id) => !bioThemeHasGlow(id)).join() === "mono");
+check("paper is still light and mono still has no glow", bioThemeIsLight("paper") && !bioThemeHasGlow("mono"));
+check("the light looks", BIO_THEME_IDS.filter((id) => bioThemeIsLight(id)).sort().join() === "chrome,gallery,jelly,paper,ticket");
 check("the default theme keeps the signature dark glow", !bioThemeIsLight(DEFAULT_BIO_THEME) && bioThemeHasGlow(DEFAULT_BIO_THEME));
 
 // ---- the CSS exists, and nothing in it is orphaned -----------------------
 
 // Midnight is the bare shell and Paper reuses shell-theme-light: neither needs its own block.
-const NEEDS_CSS = ["mono", "poster"];
-for (const id of NEEDS_CSS) check(`.${bioSkinClass(id as never)} has rules`, css.includes(`.${bioSkinClass(id as never)} `));
+const NEEDS_CSS = BIO_THEME_IDS.filter((id) => id !== "midnight" && id !== "paper");
+for (const id of NEEDS_CSS) check(`.bio-skin-${id} has rules`, css.includes(`.bio-skin-${id} `));
+check("every new look gets the shared rules", NEEDS_CSS.every((id) => ["mono", "poster"].includes(id) || bioSkinClass(id) === `bio-skin-${id} fan-x`));
 const orphans = [...css.matchAll(/\.bio-skin-([a-z0-9-]+)/g)].map((m) => m[1]).filter((id) => !BIO_THEME_IDS.includes(id as never));
 check("no bio-skin rule names a theme that no longer exists", orphans.length === 0, [...new Set(orphans)].join(", "));
 check("poster paints buttons from the adjusted fill, not the raw accent", /\.bio-skin-poster \.glass \{[^}]*var\(--shell-fill/.test(css));
@@ -208,7 +210,7 @@ check("the renderer turns the glow off for the theme that asks", view.includes("
 // renders that component. Both halves are checked: the pickers exist, and the form uses them.
 const lookFields = code(read("src/components/admin/page-look-fields.tsx"));
 check("the bio form renders the shared look pickers", form.includes("<PageLookFields"));
-check("the admin form offers every theme", BIO_THEMES.every(() => lookFields.includes("BIO_THEMES.map")));
+check("the admin form offers every theme", lookFields.includes("BIO_THEMES.map") && lookFields.includes("<LookThumb"));
 check("the admin form offers every font", lookFields.includes("BIO_FONTS.map"));
 check("each font option is rendered in its own font", lookFields.includes("bioFontClass(f.id)"));
 check("the live preview is given the chosen look", /theme: v\.theme, font: v\.font/.test(form));

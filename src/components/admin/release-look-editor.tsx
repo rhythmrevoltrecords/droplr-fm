@@ -110,7 +110,7 @@ export function ReleaseLookEditor({
             </div>
             <p className="text-xs text-muted-foreground">
               {hasCustomLook(look)
-                ? "Your look below decides this while it's set: Paper is light, the others are dark."
+                ? "Your look below decides this while it's set: each look is light or dark by design."
                 : "System follows each fan's phone setting."}
             </p>
           </div>
@@ -125,6 +125,7 @@ export function ReleaseLookEditor({
                   sampleButton={preview.kind === "download" ? "Download" : "Listen"}
                   fontNote="The preview is the real page. Changes go live when you hit Save."
                   glowDefault={glowDefault}
+                  cover={{ url: preview.data.coverUrl, subtitle: preview.data.artistName }}
                   socials={{ on: socialsOn, onChange: (on) => { setMsg(null); setSocialsOn(on); } }}
                 />
               </div>

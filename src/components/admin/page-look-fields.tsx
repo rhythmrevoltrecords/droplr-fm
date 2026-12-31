@@ -3,8 +3,9 @@ import { Loader2, Upload } from "lucide-react";
 import { bioFontClass } from "@/components/public/bio-fonts";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/input";
-import { BIO_FONTS, BIO_THEMES, readableTextOn, type BioFontId, type BioThemeId } from "@/lib/bio-themes";
+import { BIO_FONTS, BIO_THEMES, bioThemeHasGlow, bioThemeMeta, type BioFontId, type BioThemeId } from "@/lib/bio-themes";
 import { BLUR_LABELS, BLUR_LEVELS, ICON_STYLES, ICON_STYLE_LABELS, lookWarnings, themeInk, type BlurLevel, type IconStyle } from "@/lib/page-look";
+import { LookThumb } from "./look-thumb";
 import { useImageUpload } from "./image-crop-dialog";
 
 export type LookValues = { theme: BioThemeId; font: BioFontId; buttonColor: string; backgroundUrl: string; backgroundColor: string; textColor: string; glowColor: string; iconStyle: IconStyle; iconColor: string; backgroundBlur: BlurLevel };
@@ -17,12 +18,14 @@ export type LookValues = { theme: BioThemeId; font: BioFontId; buttonColor: stri
  * it always did.
  */
 export function PageLookFields({
-  value, onChange, accentPreview, sample, fontNote, sampleButton = "Listen", glowDefault, socials,
+  value, onChange, accentPreview, sample, fontNote, sampleButton = "Listen", glowDefault, socials, cover,
 }: {
   /** What the glow is when nothing is picked: the account's glow colour, or the colour from the artwork. */
   glowDefault: string;
   /** The "show social icons" switch, on pages where it belongs with the look (release and download pages). */
   socials?: { on: boolean; onChange: (on: boolean) => void };
+  /** The page's own picture, so every look is shown wearing it. */
+  cover: { url: string; circle?: boolean; subtitle?: string };
   value: LookValues;
   onChange: (patch: Partial<LookValues>) => void;
   /** The page's own colour, for the theme swatches and the button colour's starting point. */
@@ -51,28 +54,17 @@ export function PageLookFields({
         <Label>Look</Label>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {BIO_THEMES.map((t) => {
-            const card = t.swatch.card === "accent" ? accentPreview : t.swatch.card;
-            const ink = t.swatch.card === "accent" ? readableTextOn(accentPreview) : t.swatch.text;
             const on = value.theme === t.id;
             return (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => onChange({ theme: t.id })}
-                className={`rounded-xl border p-2 text-left transition ${on ? "border-primary ring-2 ring-primary/40" : "border-input hover:border-primary/50"}`}
-              >
-                <span className="block space-y-1 rounded-[6px] p-2" style={{ background: t.swatch.bg }}>
-                  <span className="mx-auto block h-5 w-5 rounded-full" style={{ background: accentPreview }} />
-                  {[0, 1].map((i) => (
-                    <span key={i} className="block px-1 py-[3px] text-[7px]" style={{ background: card, color: ink, borderRadius: t.id === "mono" ? 0 : 5 }}>
-                      {sampleButton}
-                    </span>
-                  ))}
+              <div key={t.id} className={`relative rounded-xl border p-1 transition ${on ? "border-primary ring-2 ring-primary/40" : "border-input hover:border-primary/50"}`}>
+                <LookThumb theme={t.id} imageUrl={cover.url} circle={cover.circle} subtitle={cover.subtitle} title={sample} accent={accentPreview} action={sampleButton} />
+                <span className="block px-1.5 pb-1.5 pt-2">
+                  <span className="block text-sm font-medium">{t.name}</span>
+                  <span className="block text-xs leading-snug text-muted-foreground">{t.blurb}</span>
                 </span>
-                <span className="mt-1.5 block text-xs font-medium">{t.name}</span>
-                <span className="block text-[11px] leading-snug text-muted-foreground">{t.blurb}</span>
-              </button>
+                {/* Over the picture rather than around it: the picture is made of real links and headings. */}
+                <button type="button" aria-pressed={on} aria-label={`${t.name}. ${t.blurb}`} onClick={() => onChange({ theme: t.id })} className="absolute inset-0 rounded-xl" />
+              </div>
             );
           })}
         </div>
@@ -118,8 +110,8 @@ export function PageLookFields({
           {value.buttonColor && <Button type="button" size="sm" variant="ghost" onClick={() => onChange({ buttonColor: "" })}>Clear</Button>}
         </div>
         <p className="text-xs text-muted-foreground">
-          One colour, four looks: the glassy themes tint their glass with it, Poster fills the buttons solid.
-          Poster darkens it if small text wouldn&apos;t read on it.
+          Midnight, Paper and Mono tint their buttons with it. Every other look fills them with it, and
+          darkens or lightens it if small text wouldn&apos;t read.
         </p>
       </div>
 
@@ -183,8 +175,8 @@ export function PageLookFields({
             />
           </label>
           {value.textColor && <Button type="button" size="sm" variant="ghost" onClick={() => onChange({ textColor: "" })}>Clear</Button>}
-          {value.theme === "mono" ? (
-            <span className="text-xs text-muted-foreground">Mono has no glow.</span>
+          {!bioThemeHasGlow(value.theme) ? (
+            <span className="text-xs text-muted-foreground">{bioThemeMeta(value.theme).name} has no glow.</span>
           ) : (
             <>
               <label className="flex items-center gap-2 text-muted-foreground">
@@ -202,7 +194,7 @@ export function PageLookFields({
           )}
         </div>
         {warnings.map((w) => <p key={w} className="text-xs text-amber-400">{w}</p>)}
-        <p className="text-xs text-muted-foreground">The glow starts as the colour from your picture. Poster keeps its button text black or white so it always reads.</p>
+        <p className="text-xs text-muted-foreground">The glow starts as the colour from your picture. Text on filled buttons stays black or white so it always reads.</p>
       </div>
 
       <div className="space-y-2 sm:col-span-2">
