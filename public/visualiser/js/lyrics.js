@@ -30,7 +30,7 @@ export function parseLRC(text){
 }
 export const plainLines = text => String(text).split(/\r?\n/).map(s => s.replace(/\[[^\]]*\]/g, '').replace(WSTAMP, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
 const stamp = t => { t = Math.max(0, t); const m = Math.floor(t/60), s = t - m*60; return `[${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}]`; };
-const wstamp = t => stamp(t).replace('[', '<').replace(']', '>');
+const wstamp = t => `<${stamp(t).slice(1, -1)}>`;
 // Word times are kept as enhanced LRC (<mm:ss.xx> word) so karaoke timing survives a save and reload.
 // A line's end is written as an empty timed line after it (skipped when the next line starts right away).
 export const toLRC = lines => lines.map((l, i) => {
