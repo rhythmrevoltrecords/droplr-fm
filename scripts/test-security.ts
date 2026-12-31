@@ -1338,7 +1338,7 @@ async function main() {
       check("a label can style its own release page, and nobody else can", own.status === 200 && cross.status === 404 && anon.status === 401 && afterCross?.theme === "poster" && afterCross?.font === "serif", `${own.status}/${cross.status}/${anon.status}/${afterCross?.theme}`);
 
       const outside = await http(ownerA, "PATCH", lookUrl, { backgroundUrl: "https://tracker.example.com/pixel.png" });
-      const junk = await http(ownerA, "PATCH", lookUrl, { theme: "neon", buttonColor: "red" });
+      const junk = await http(ownerA, "PATCH", lookUrl, { theme: "not-a-look", buttonColor: "red" });
       const extra = await http(ownerA, "PATCH", lookUrl, { title: "renamed" });
       const afterBad = await readLook();
       check("an outside background, a junk theme or an extra field is refused and writes nothing", outside.status === 400 && junk.status === 400 && extra.status === 400 && afterBad?.backgroundUrl === null && afterBad?.theme === "poster", `${outside.status}/${junk.status}/${extra.status}`);

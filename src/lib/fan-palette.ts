@@ -53,6 +53,25 @@ function toHex(L: number, C: number, h: number): string {
   }
 }
 
+/**
+ * Four bright, flat tones that sit together, all light enough for near-black text. The looks that
+ * paint solid colour (Disco, Arcade, Jelly) use these; `loud` is the strongest version of the
+ * cover's own colour, for a whole page of it.
+ */
+export function fanTones(accent: string | null | undefined): { tones: [string, string, string, string]; loud: string } {
+  const [L, C, h] = toOklch(accent || FALLBACK);
+  const k = Math.min(1, C / 0.06);
+  // Yellow only looks yellow when it is light; at the others' depth it goes olive.
+  const t = (l: number, c: number, turn: number) => {
+    const deg = (((h / TURN + turn) % 360) + 360) % 360;
+    return toHex(deg > 78 && deg < 128 ? Math.max(l, 0.87) : l, c * k, h + turn * TURN);
+  };
+  return {
+    tones: [t(0.74, 0.18, 0), t(0.79, 0.16, 32), t(0.77, 0.15, -36), t(0.8, 0.16, 66)],
+    loud: toHex(Math.min(0.88, Math.max(0.55, L)), Math.max(C, 0.19) * k, h),
+  };
+}
+
 const TURN = Math.PI / 180;
 
 /**

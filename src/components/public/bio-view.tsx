@@ -8,7 +8,7 @@ import type { BioSection } from "@/lib/bio-sections";
 import type { BioItem, MerchDisplay } from "@/lib/bio-items";
 import { SITE_URL } from "@/lib/env";
 import { ArtworkHero, ArtworkPageShell, GlassLink, ShellFooter, type PublicTheme, type ShellPixels } from "./artwork-shell";
-import { bioFontClass } from "./bio-fonts";
+import { bioFontClass, themeFaceClass } from "./bio-fonts";
 import { iconStyleOf } from "@/lib/page-look";
 import { BioVideo } from "./bio-video";
 import { SocialIcons, type SocialIcon } from "./social-icons";
@@ -115,7 +115,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
     <ArtworkPageShell
       preview={preview}
       theme={shellTheme}
-      skin={`${bioSkinClass(skin)} ${bioFontClass(font)}`}
+      skin={`${bioSkinClass(skin)} ${bioFontClass(font)} ${themeFaceClass(skin, font)}`}
       glow={glow.on && bioThemeHasGlow(skin)}
       glowColor={glowColor}
       buttonColor={page.buttonColor}

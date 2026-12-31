@@ -185,6 +185,7 @@ export function BioForm({
             onChange={(patch) => { setMsg(null); setV((x) => ({ ...x, ...patch })); }}
             accentPreview={accentPreview}
             sample={v.title || "Your name"}
+            cover={{ url: v.imageUrl || "/demo/avatar.svg", circle: true }}
             fontNote="The preview on the right is the real page. Changes save when you hit Save."
           />
 

@@ -6,12 +6,12 @@ import { BioView, type BioViewData } from "@/components/public/bio-view";
 import { GateView, type GateStepView } from "@/components/public/gate-view";
 import { ReleaseView } from "@/components/public/release-view";
 import type { SocialIcon } from "@/components/public/social-icons";
-import { BIO_THEMES, bioThemeOf, type BioThemeId } from "@/lib/bio-themes";
+import { BIO_THEMES, bioThemeIsLight, bioThemeOf, type BioThemeId } from "@/lib/bio-themes";
 import { sectionOrder } from "@/lib/bio-sections";
 import type { Enforcement } from "@/lib/gate-steps";
 
 /**
- * The public demo: every kind of page droplr makes, with made-up data, in each of the four looks.
+ * The public demo: every kind of page droplr makes, with made-up data, in every look.
  *
  * No database, no tracking, no real ids. Every page is rendered in its `demo` mode, so nothing links
  * out, counts a tap or submits anywhere. Dates are relative to "now", so they read the clock in the
@@ -101,7 +101,7 @@ export function DemoTrackView({ view, look, done, enforcement }: { view: DemoVie
     () => new Date(view === "presave" ? now + 5 * 86400_000 + 7 * 3600_000 : now - 3 * 86400_000).toISOString(),
     [view, now],
   );
-  const light = look === "paper";
+  const light = bioThemeIsLight(look);
   const chip = (on: boolean) => `rounded-full px-3 py-1.5 transition ${on ? "bg-white text-black" : "text-white/70 hover:text-white"}`;
 
   return (

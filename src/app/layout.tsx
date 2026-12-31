@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
+import "./fan-themes.css";
 import { NavProgress } from "@/components/nav-progress";
 import { SITE_DESCRIPTION as DESCRIPTION, SITE_TITLE as TITLE, seoIndexable } from "@/lib/seo";
 

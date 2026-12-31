@@ -2,13 +2,17 @@
  * Bio page looks. Pure module (no prisma, no next/font): the client form and the
  * server renderer both import it.
  *
- * Deliberately four themes and four fonts, not a style editor. Every combination
- * has to look deliberate without the artist knowing anything about design, so the
- * only choices on offer are ones that can't be made ugly. Adding a fifth needs a
- * reason, and the contrast numbers in scripts/test-bio-theme.ts have to be re-run.
+ * Four plain looks and twelve with a world of their own. Still not a style editor: each look is a
+ * finished page an artist picks whole, with its own way of showing the cover, its own headline face
+ * and its own buttons, and any cover has to come out readable in it (scripts/test-fan-palette.ts).
+ * A new one needs an entry here, a face in components/public/bio-fonts if it has one, and a block in
+ * app/fan-themes.css. Stored as the id, so never rename or remove an id.
  */
 
-export type BioThemeId = "midnight" | "paper" | "mono" | "poster";
+export type BioThemeId =
+  | "midnight" | "paper" | "mono" | "poster"
+  | "bigcover" | "vinyl" | "flyer" | "street" | "ticket" | "neon"
+  | "gallery" | "gothic" | "arcade" | "chrome" | "jelly" | "disco";
 export type BioFontId = "clean" | "serif" | "rounded" | "typewriter";
 
 export type BioThemeMeta = {
@@ -16,21 +20,37 @@ export type BioThemeMeta = {
   /** Shown on the picker tile. Plain words, no design jargon. */
   name: string;
   blurb: string;
-  /** Swatch colours for the picker tile. "accent" means "paint the artist's own colour here". */
-  swatch: { bg: string; card: string | "accent"; text: string };
+  /** Dark text on a light page. */
+  light?: boolean;
+  /** False when the look has no glow to switch off or recolour. */
+  glow?: boolean;
+  /** The colour the page's text sits on, or null when it comes from the cover and can't be known here. */
+  base: string | null;
 };
 
 export const BIO_THEMES: readonly BioThemeMeta[] = [
-  { id: "midnight", name: "Midnight", blurb: "Dark and glassy. The one most people keep.", swatch: { bg: "#0b0b10", card: "rgba(255,255,255,0.09)", text: "#ffffff" } },
-  { id: "paper", name: "Paper", blurb: "Light and clean, white buttons.", swatch: { bg: "#fafafa", card: "rgba(255,255,255,0.95)", text: "#0a0a0a" } },
-  { id: "mono", name: "Mono", blurb: "Flat black, square edges, no glow.", swatch: { bg: "#000000", card: "rgba(255,255,255,0.05)", text: "#ffffff" } },
-  { id: "poster", name: "Poster", blurb: "Big title, solid buttons in your own colour.", swatch: { bg: "#0b0b10", card: "accent", text: "#ffffff" } },
+  { id: "midnight", name: "Midnight", blurb: "Dark glass, coloured by your cover.", base: "#0b0b10" },
+  { id: "bigcover", name: "Big cover", blurb: "Your picture fills the screen. Best with a photo.", base: "#0b0b10" },
+  { id: "vinyl", name: "Vinyl", blurb: "Your cover as a sleeve, with the record sliding out.", base: "#0b0b10" },
+  { id: "flyer", name: "Flyer", blurb: "Huge title on a loud colour, like a rave flyer.", glow: false, base: null },
+  { id: "street", name: "Street", blurb: "Your cover pasted across a wall, over and over.", glow: false, base: null },
+  { id: "neon", name: "Neon", blurb: "Your title as a lit sign over a dark club.", base: "#0b0b10" },
+  { id: "disco", name: "Disco", blurb: "Bold stripes and warm, curvy lettering.", base: "#0b0b10" },
+  { id: "ticket", name: "Ticket", blurb: "The page is a ticket stub, barcode and all.", light: true, glow: false, base: "#f4f4f5" },
+  { id: "chrome", name: "Chrome", blurb: "Polished metal, very early 2000s.", light: true, base: "#dfe3e8" },
+  { id: "jelly", name: "Jelly", blurb: "Soft, squishy and bright.", light: true, base: "#f1e8f5" },
+  { id: "arcade", name: "Arcade", blurb: "Chunky pixels and buttons that press in.", base: "#0b0b10" },
+  { id: "gothic", name: "Gothic", blurb: "Black and white cover, old blackletter title.", glow: false, base: "#000000" },
+  { id: "gallery", name: "Gallery", blurb: "Your cover framed on a white wall.", light: true, glow: false, base: "#f0f2f3" },
+  { id: "paper", name: "Paper", blurb: "Light and clean, white buttons.", light: true, base: "#fafafa" },
+  { id: "mono", name: "Mono", blurb: "Flat black, square edges, no glow.", glow: false, base: "#000000" },
+  { id: "poster", name: "Poster", blurb: "Big title, solid buttons in your own colour.", base: "#0b0b10" },
 ] as const;
 
 export type BioFontMeta = { id: BioFontId; name: string; blurb: string };
 
 export const BIO_FONTS: readonly BioFontMeta[] = [
-  { id: "clean", name: "Clean", blurb: "Plain and modern." },
+  { id: "clean", name: "Clean", blurb: "The look's own headline, plain small text." },
   { id: "serif", name: "Classic", blurb: "Serif, a bit editorial." },
   { id: "rounded", name: "Friendly", blurb: "Soft and rounded." },
   { id: "typewriter", name: "Typewriter", blurb: "Monospaced, technical." },
@@ -58,18 +78,20 @@ export function bioThemeMeta(id: BioThemeId): BioThemeMeta {
   return BIO_THEMES.find((t) => t.id === id) ?? BIO_THEMES[0];
 }
 
-/** Paper is the existing light shell treatment, already shipped and already contrast-checked. */
 export function bioThemeIsLight(id: BioThemeId): boolean {
-  return id === "paper";
+  return !!bioThemeMeta(id).light;
 }
 
-/** Mono drops the accent wash entirely: the point of it is that nothing glows. */
+/** Looks that are flat by design have no glow, so the glow controls don't apply to them. */
 export function bioThemeHasGlow(id: BioThemeId): boolean {
-  return id !== "mono";
+  return bioThemeMeta(id).glow !== false;
 }
 
+const PLAIN: readonly BioThemeId[] = ["midnight", "paper", "mono", "poster"];
+
+/** fan-x marks the looks styled in app/fan-themes.css, which share one set of panel and ink rules. */
 export function bioSkinClass(id: BioThemeId): string {
-  return `bio-skin-${id}`;
+  return PLAIN.includes(id) ? `bio-skin-${id}` : `bio-skin-${id} fan-x`;
 }
 
 /**

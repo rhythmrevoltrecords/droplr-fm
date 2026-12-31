@@ -2,12 +2,12 @@
  * The look of a release, pre-save, smart link or download page: theme, font, button colour and
  * background. Pure module (zod only), shared by the Look tab, its API route and the public pages.
  *
- * The values are the bio page's, on purpose. One set of four themes and four fonts, contrast-checked
+ * The values are the bio page's, on purpose. One set of looks and fonts, contrast-checked
  * once in scripts/test-bio-theme.ts, and one skin stylesheet in globals.css. A release page that
  * invented its own options would need all of that again and would drift from the bio page.
  */
 import { z } from "zod";
-import { BIO_FONT_IDS, BIO_THEME_IDS, bioFontOf, bioThemeOf, contrastRatio, type BioFontId, type BioThemeId } from "./bio-themes";
+import { BIO_FONT_IDS, BIO_THEME_IDS, bioFontOf, bioThemeIsLight, bioThemeMeta, bioThemeOf, contrastRatio, type BioFontId, type BioThemeId } from "./bio-themes";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -117,14 +117,14 @@ export function resolveLook(r: Partial<PageLook>): {
   };
 }
 
-/** The text colour a theme uses when the owner hasn't picked one. Paper is the only light theme. */
-export const themeInk = (theme: string | null | undefined) => (theme === "paper" ? "#0a0a0a" : "#ffffff");
+/** The text colour a theme uses when the owner hasn't picked one. */
+export const themeInk = (theme: string | null | undefined) => (bioThemeIsLight(bioThemeOf(theme)) ? "#0a0a0a" : "#ffffff");
 
-/** The page colour text sits on, when droplr can know it. Null with an image behind: it can't tell. */
+/** The page colour text sits on, when droplr can know it. Null with an image or the cover's own colour behind: it can't tell. */
 export function pageBase(l: { theme?: string | null; backgroundUrl?: string | null; backgroundColor?: string | null }): string | null {
   if (l.backgroundUrl) return null;
   if (l.backgroundColor) return l.backgroundColor;
-  return l.theme === "paper" ? "#fafafa" : "#0b0b10";
+  return bioThemeMeta(bioThemeOf(l.theme)).base;
 }
 
 /**
@@ -134,7 +134,7 @@ export function pageBase(l: { theme?: string | null; backgroundUrl?: string | nu
 export function lookWarnings(l: Partial<PageLook>): string[] {
   if (!l.textColor) return [];
   const base = pageBase(l);
-  if (!base) return ["Your page has an image behind it, so droplr can't measure your text colour against it. Check the preview."];
+  if (!base) return [`${l.backgroundUrl ? "Your page has an image behind it" : "This look is coloured by your cover"}, so droplr can't measure your text colour against it. Check the preview.`];
   return hexContrast(l.textColor, base) < 4.5 ? ["Your text will be hard to read on this background."] : [];
 }
 
