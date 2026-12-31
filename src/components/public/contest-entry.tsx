@@ -94,9 +94,9 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
   if (state === "draft") return null;
 
   const Frame = ({ children }: { children: React.ReactNode }) => (
-    <section className="mt-7 rounded-2xl border border-white/15 bg-white/[0.04] p-5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: accent }}>Remix contest</p>
-      <h2 className="mt-1.5 text-lg font-semibold">{contest.headline}</h2>
+    <section className="glass mt-7 rounded-[28px] p-5">
+      <p className="text-sm text-white/85">Remix contest</p>
+      <h2 className="fan-heading mt-1">{contest.headline}</h2>
       {children}
     </section>
   );
@@ -110,7 +110,7 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
         {done.warnings.map((w) => (
           <p key={w.id} className="mt-2 text-sm text-amber-200">{w.message}</p>
         ))}
-        <p className="mt-3 text-xs text-white/50">
+        <p className="mt-3 text-xs text-white/85">
           Keep that email — the link in it is the only way to pull or change your entry. Nothing about your remix is
           stored here except the link you gave us.
         </p>
@@ -122,11 +122,11 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
     const showGallery = galleryVisible(window_) && contest.gallery.length > 0;
     return (
       <Frame>
-        <p className="mt-3 text-sm text-white/70">{closingMessage(window_)}</p>
+        <p className="mt-3 text-sm text-white/85">{closingMessage(window_)}</p>
         {state === "waiting" && window_.opensAt && (
-          <p className="mt-1 text-sm text-white/50">Opens {deadlineText(window_.opensAt, contest.timezone)}.</p>
+          <p className="mt-1 text-sm text-white/85">Opens {deadlineText(window_.opensAt, contest.timezone)}.</p>
         )}
-        {contest.brief && <p className="mt-3 whitespace-pre-line text-sm text-white/70">{contest.brief}</p>}
+        {contest.brief && <p className="mt-3 whitespace-pre-line text-sm text-white/85">{contest.brief}</p>}
         {showGallery && <Gallery contest={contest} accent={accent} />}
       </Frame>
     );
@@ -134,16 +134,16 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
 
   return (
     <Frame>
-      <p className="mt-2 text-sm text-white/60">
+      <p className="mt-2 text-sm text-white/85">
         {closingMessage(window_)}
         {contest.entryCount > 0 && ` ${contest.entryCount} ${contest.entryCount === 1 ? "entry" : "entries"} so far.`}
       </p>
       {/* "3 days left" is friendly; it is not something you can plan a weekend of work around, and it
           says nothing about whose Friday. The exact deadline, with its zone named, is the fact an
           entrant actually needs — especially one in another country. */}
-      <p className="mt-0.5 text-xs text-white/55">Closes {deadlineText(window_.closesAt, contest.timezone)}</p>
-      {contest.prize && <p className="mt-3 text-sm"><span className="text-white/50">Prize: </span>{contest.prize}</p>}
-      {contest.brief && <p className="mt-3 whitespace-pre-line text-sm text-white/70">{contest.brief}</p>}
+      <p className="mt-0.5 text-xs text-white/85">Closes {deadlineText(window_.closesAt, contest.timezone)}</p>
+      {contest.prize && <p className="mt-3 text-sm"><span className="text-white/85">Prize: </span>{contest.prize}</p>}
+      {contest.brief && <p className="mt-3 whitespace-pre-line text-sm text-white/85">{contest.brief}</p>}
       {contest.rulesUrl && (
         <a href={contest.rulesUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm underline decoration-white/30 underline-offset-2 hover:text-white">
           Full rules ↗
@@ -160,10 +160,10 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
             value={link}
             onChange={(e) => setLink(e.target.value)}
             placeholder="https://soundcloud.com/you/your-remix"
-            className="mt-1.5 h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2"
+            className="mt-1.5 fan-field h-[52px] w-full px-5 text-base focus:outline-none focus:ring-2"
             style={{ ["--tw-ring-color" as string]: accent }}
           />
-          <p className="mt-1.5 text-xs text-white/45">
+          <p className="mt-1.5 text-xs text-white/85">
             Upload it wherever you like and paste the link. {orgName} listens to it there — droplr never holds your audio.
           </p>
           {linkError && <p className="mt-1.5 text-sm text-red-300">{linkError}</p>}
@@ -178,7 +178,7 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
             <input
               id="ce-name" type="text" required maxLength={80} value={artistName}
               onChange={(e) => setArtistName(e.target.value)} placeholder="Your artist name"
-              className="mt-1.5 h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2"
+              className="mt-1.5 fan-field h-[52px] w-full px-5 text-base focus:outline-none focus:ring-2"
               style={{ ["--tw-ring-color" as string]: accent }}
             />
           </div>
@@ -187,24 +187,24 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
             <input
               id="ce-email" type="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} required autoComplete="email" inputMode="email" value={email}
               onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com"
-              className="mt-1.5 h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2"
+              className="mt-1.5 fan-field h-[52px] w-full px-5 text-base focus:outline-none focus:ring-2"
               style={{ ["--tw-ring-color" as string]: accent }}
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="ce-note" className="block text-sm font-semibold">Anything to say about it <span className="font-normal text-white/55">(optional)</span></label>
+          <label htmlFor="ce-note" className="block text-sm font-semibold">Anything to say about it <span className="font-normal text-white/85">(optional)</span></label>
           <textarea
             id="ce-note" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder="What you did with it, gear, whatever."
-            className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-base placeholder:text-white/40 focus:outline-none focus:ring-2"
+            className="mt-1.5 w-full fan-field fan-area px-5 py-3.5 text-base focus:outline-none focus:ring-2"
             style={{ ["--tw-ring-color" as string]: accent }}
           />
         </div>
 
-        <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/70">
-          <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-white" />
+        <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/85">
+          <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{DECLARATION_TEXT}</span>
         </label>
 
@@ -213,12 +213,11 @@ export function ContestEntry({ contest, orgName, accent }: { contest: ContestVie
         <button
           type="submit"
           disabled={busy || !!linkError}
-          className="h-12 w-full rounded-xl font-semibold text-black transition motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
-          style={{ backgroundColor: "#fff" }}
+          className="fan-cta h-[52px] w-full transition motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "Entering…" : "Enter my remix"}
         </button>
-        <p className="text-center text-xs text-white/55">
+        <p className="text-center text-xs text-white/85">
           {contest.maxPerEntrant === 1
             ? "One entry each. To change your link later, use the withdraw link in your confirmation email."
             : `Up to ${contest.maxPerEntrant} entries each. Your confirmation email is how you change or pull one.`}{" "}
@@ -278,7 +277,7 @@ function Gallery({ contest, accent }: { contest: ContestView; accent: string }) 
     <div className="mt-5 space-y-3 border-t border-white/10 pt-5">
       <p className="text-sm font-semibold">
         {contest.gallery.length} {contest.gallery.length === 1 ? "entry" : "entries"}
-        <span className="ml-2 font-normal text-white/50">
+        <span className="ml-2 font-normal text-white/85">
           {winner ? "The winner's at the top." : "Have a listen. Vote for the one you'd sign."}
         </span>
       </p>
@@ -304,7 +303,7 @@ function Gallery({ contest, accent }: { contest: ContestView; accent: string }) 
                   disabled={busy !== null}
                   aria-pressed={mine}
                   aria-label={mine ? `Your vote is on ${e.artistName}` : `Vote for ${e.artistName}`}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition disabled:opacity-50 ${mine ? "border-transparent text-black" : "border-white/20 text-white/70 hover:text-white"}`}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition disabled:opacity-50 ${mine ? "border-transparent text-black" : "border-white/20 text-white/85 hover:text-white"}`}
                   style={mine ? { backgroundColor: accent } : undefined}
                 >
                   <span aria-hidden>{mine ? "♥" : "♡"}</span>
@@ -334,12 +333,12 @@ function Gallery({ contest, accent }: { contest: ContestView; accent: string }) 
                 </a>
               )}
 
-              {e.note && <p className="mt-2 whitespace-pre-line text-xs text-white/60">{e.note}</p>}
+              {e.note && <p className="mt-2 whitespace-pre-line text-xs text-white/85">{e.note}</p>}
             </li>
           );
         })}
       </ul>
-      <p className="text-xs text-white/55">
+      <p className="text-xs text-white/85">
         One vote each — tapping another entry moves it. Votes help the label; they don&apos;t decide it.
       </p>
     </div>

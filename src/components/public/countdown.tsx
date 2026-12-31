@@ -26,11 +26,11 @@ export function Countdown({ target }: { target: string }) {
   const spoken = now == null ? "" : `${p.d} days, ${p.h} hours, ${p.m} minutes left`;
   return (
     <div role="timer" aria-label={spoken || undefined} suppressHydrationWarning>
-      <div aria-hidden className="grid grid-cols-4 gap-2">
+      <div aria-hidden className="glass fan-clock grid grid-cols-4 rounded-[28px] py-4">
         {cells.map(([label, v]) => (
-          <div key={label} className="glass rounded-xl py-3 text-center">
-            <div className="text-2xl font-semibold tabular-nums">{now == null ? "--" : <RollingNumber value={v} pad={2} />}</div>
-            <div className="text-[11px] uppercase tracking-[0.18em] text-white/60">{label}</div>
+          <div key={label} className="text-center">
+            <div className="fan-digits tabular-nums">{now == null ? "--" : <RollingNumber value={v} pad={2} />}</div>
+            <div className="text-xs text-white/85">{label}</div>
           </div>
         ))}
       </div>

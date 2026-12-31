@@ -1,5 +1,6 @@
 import { previewArtwork, type LinkType } from "@/lib/link-types";
 import { ArtworkHero, ArtworkPageShell, GlassLink } from "./artwork-shell";
+import { bioFontClass } from "./bio-fonts";
 
 /**
  * Miniature of a real public page, built from the same ArtworkPageShell / ArtworkHero / GlassLink
@@ -21,15 +22,15 @@ export function LinkTypePreview({ type }: { type: LinkType }) {
     </ul>
   );
   const glassButton = (label: string) => (
-    <div className="glass mt-6 space-y-3 rounded-2xl p-4">
-      <div className="h-11 rounded-xl border border-white/15 bg-black/40" />
-      <div className="flex h-11 items-center justify-center rounded-xl bg-white text-sm font-semibold text-black">{label}</div>
+    <div className="glass mt-6 space-y-3 rounded-[28px] p-5">
+      <div className="fan-field h-11" />
+      <div className="fan-cta flex h-11 items-center justify-center text-sm">{label}</div>
     </div>
   );
   const countdown = (
-    <div className="mt-6 grid grid-cols-4 gap-2">
+    <div className="glass fan-clock mt-6 grid grid-cols-4 rounded-[28px] py-4">
       {["12", "07", "24", "44"].map((v, i) => (
-        <div key={i} className="glass rounded-xl py-3 text-center"><div className="text-2xl font-semibold tabular-nums">{v}</div></div>
+        <div key={i} className="text-center"><div className="fan-digits tabular-nums">{v}</div></div>
       ))}
     </div>
   );
@@ -69,7 +70,7 @@ export function LinkTypePreview({ type }: { type: LinkType }) {
   }
 
   return (
-    <ArtworkPageShell preview imageUrl={img} accentColor={accent}>
+    <ArtworkPageShell preview skin={bioFontClass("clean")} imageUrl={img} accentColor={accent}>
       {body}
     </ArtworkPageShell>
   );

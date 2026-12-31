@@ -18,7 +18,7 @@ export function BioVideo({ id, url, title, imageUrl, preview }: { id: string; ur
   if (!vid) return null;
 
   return (
-    <div className="glass overflow-hidden rounded-2xl">
+    <div className="glass overflow-hidden rounded-[24px]">
       <div className="relative aspect-video w-full bg-black/60">
         {playing ? (
           <iframe
@@ -46,11 +46,11 @@ export function BioVideo({ id, url, title, imageUrl, preview }: { id: string; ur
           </button>
         )}
       </div>
-      <div className="flex items-center gap-3 px-3 py-2.5">
+      <div className="flex items-center gap-3 px-4 py-3.5">
         <span className="min-w-0 flex-1 truncate text-sm font-medium">{title}</span>
         {/* Through droplr's counted redirect, so "Watch on YouTube" shows up in the stats like any
             other button. A press of play inside the page is YouTube's to count, not droplr's. */}
-        <a href={preview ? undefined : `/api/b/${id}`} className="shrink-0 text-[11px] font-semibold text-white/70 hover:text-white">
+        <a href={preview ? undefined : `/api/b/${id}`} className="shrink-0 text-[11px] font-semibold text-white/85 hover:text-white">
           Watch on YouTube
         </a>
       </div>

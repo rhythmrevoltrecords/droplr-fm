@@ -79,13 +79,13 @@ export function ReleaseView({ release, live, variantId, query, spotifyEnabled, d
   // A plain link to the artist on Spotify works for every fan (Spotify only allows in-app saves/follows for 5 allowlisted
   // accounts per app). Following is what gets future releases in front of them inside Spotify.
   const followButton = release.spotifyArtistId && /^[A-Za-z0-9]{22}$/.test(release.spotifyArtistId) ? (
-    <a href={r("spotifyFollow")} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl border border-[#1ED760]/40 bg-[#1ED760]/10 p-2.5 pr-4 text-sm transition hover:bg-[#1ED760]/15">
+    <a href={r("spotifyFollow")} target="_blank" rel="noreferrer" className="glass flex items-center gap-3 rounded-full p-2 text-sm transition motion-safe:active:scale-[0.97]">
       <PlatformIcon platform="spotify" />
       <span className="flex-1">
         <span className="block font-semibold">Follow {release.artistName} on Spotify</span>
-        <span className="block text-xs text-white/60">New releases from artists you follow show up for you in Spotify</span>
+        <span className="block text-xs text-white/85">Their new releases show up for you</span>
       </span>
-      <span className="text-xs font-semibold text-[#1ED760]">Follow ↗</span>
+      <span className="fan-chip mr-1">Follow</span>
     </a>
   ) : null;
 
@@ -98,7 +98,7 @@ export function ReleaseView({ release, live, variantId, query, spotifyEnabled, d
       accentColor={release.accentColor}
       footer={<ShellFooter showBranding={showBranding} orgName={release.org.name} />}
       pixels={demo ? null : { meta: release.org.metaPixelId, tiktok: release.org.tiktokPixelId, ga4: release.org.ga4Id, contentName: `${release.artistName} - ${release.title}` }}
-    >
+      hero={
         <ArtworkHero
           glow={release.org.publicGlow !== false}
           glowColor={look.glowColor}
@@ -113,9 +113,10 @@ export function ReleaseView({ release, live, variantId, query, spotifyEnabled, d
               profile. Every icon is a counted tap through /api/r/social. */}
           <SocialIcons icons={release.socials} className="mt-3" preview={preview} {...look.icons} />
         </ArtworkHero>
-
+      }
+    >
         {notice && (
-          <div role="status" className={`mt-5 rounded-xl px-4 py-3 text-sm ${notice.tone === "ok" ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30" : "bg-amber-500/15 text-amber-200 ring-1 ring-amber-400/30"}`}>
+          <div role="status" className={`mt-5 rounded-[20px] px-4 py-3 text-sm ${notice.tone === "ok" ? "bg-emerald-950/70 text-emerald-300 ring-1 ring-emerald-400/30" : "bg-amber-950/70 text-amber-200 ring-1 ring-amber-400/30"}`}>
             {notice.text}
           </div>
         )}
@@ -127,21 +128,21 @@ export function ReleaseView({ release, live, variantId, query, spotifyEnabled, d
                 <GlassLink href={isMailto(l.url) ? l.url : r(l.platform, { l: l.id })} platform={l.platform} label={l.label} action={l.buttonText} icon={l.icon} iconUrl={l.iconUrl} />
               </li>
             ))}
-            {release.links.length === 0 && <li className="glass rounded-2xl p-4 text-center text-sm text-white/70">Links are landing shortly. Check back in a few minutes.</li>}
+            {release.links.length === 0 && <li className="glass rounded-[28px] p-5 text-center text-sm text-white/85">Links are landing shortly. Check back in a few minutes.</li>}
             {followButton && <li className="pt-2">{followButton}</li>}
           </ul>
         ) : (
           <div className="mt-7 space-y-5">
             <Countdown target={release.releaseDate} />
 
-            <form method="post" action={demo ? undefined : "/api/presave/email"} className="glass space-y-3 rounded-2xl p-4">
+            <form method="post" action={demo ? undefined : "/api/presave/email"} className="glass space-y-4 rounded-[28px] p-5">
               <input type="hidden" name="releaseId" value={release.id} />
               <TimezoneField />
               {variantId && <input type="hidden" name="variantId" value={variantId} />}
               {query.utm_source && <input type="hidden" name="utm_source" value={query.utm_source} />}
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-              <label htmlFor="email" className="block text-sm font-semibold">Get it on release day</label>
+              <label htmlFor="email" className="fan-heading block">Get it on release day</label>
               <input
                 id="email"
                 name="email"
@@ -153,37 +154,37 @@ export function ReleaseView({ release, live, variantId, query, spotifyEnabled, d
                 autoComplete="email"
                 inputMode="email"
                 placeholder="you@email.com"
-                className="h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2"
+                className="fan-field h-[52px] w-full px-5 text-base focus:outline-none focus:ring-2"
                 style={{ ["--tw-ring-color" as string]: accent }}
               />
               <fieldset className="space-y-2">
-                <legend className="text-xs text-white/60">Where do you listen? <span className="text-white/55">(optional)</span></legend>
+                <legend className="text-xs text-white/85">Where do you listen? <span className="text-white/85">(optional)</span></legend>
                 <div className="flex flex-wrap gap-1.5">
                   {LISTEN_CHOICES.map((p) => (
                     <label key={p} className="cursor-pointer">
                       <input type="radio" name="listenOn" value={p} className="peer sr-only" />
-                      <span className="inline-flex h-8 items-center rounded-full border border-white/15 bg-black/30 px-3 text-xs text-white/80 transition peer-checked:border-white peer-checked:bg-white peer-checked:text-black peer-focus-visible:ring-2 peer-focus-visible:ring-white/60">
+                      <span className="inline-flex h-9 items-center rounded-full fan-choice px-3.5 text-[13px] text-white transition peer-focus-visible:ring-2 peer-focus-visible:ring-white/60">
                         {platformMeta(p).name}
                       </span>
                     </label>
                   ))}
                 </div>
               </fieldset>
-              <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/70">
-                <input type="checkbox" name="consent" value="yes" required className="mt-0.5 h-4 w-4 accent-white" />
+              <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/85">
+                <input type="checkbox" name="consent" value="yes" required className="mt-0.5 h-4 w-4" />
                 <span>Email me on release day. {release.org.name} can send me updates about this release. Unsubscribe anytime. <a href={`${SITE_URL}/legal/privacy`} target="_blank" rel="noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">Privacy</a></span>
               </label>
-              <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/70">
-                <input type="checkbox" name="news" value="yes" className="mt-0.5 h-4 w-4 accent-white" />
-                <span>Also send me news and new music from {release.artistName}. You&apos;ll get one email to confirm. <span className="text-white/45">Optional</span></span>
+              <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/85">
+                <input type="checkbox" name="news" value="yes" className="mt-0.5 h-4 w-4" />
+                <span>Also send me news and new music from {release.artistName}. You&apos;ll get one email to confirm. <span className="text-white/85">Optional</span></span>
               </label>
-              <button type="submit" data-track="email" data-kind="presave" className="h-12 w-full rounded-xl font-semibold text-black transition motion-safe:active:scale-[0.97]" style={{ backgroundColor: "#fff" }}>
+              <button type="submit" data-track="email" data-kind="presave" className="fan-cta h-[52px] w-full transition motion-safe:active:scale-[0.97]">
                 Pre-save with email
               </button>
 
               {(spotifyEnabled || deezerEnabled) && (
                 <div className="space-y-2 pt-1">
-                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-white/40">
+                  <div className="flex items-center gap-3 text-xs text-white/85">
                     <span className="h-px flex-1 bg-white/10" />or save automatically<span className="h-px flex-1 bg-white/10" />
                   </div>
                   {spotifyEnabled && (
@@ -192,13 +193,13 @@ export function ReleaseView({ release, live, variantId, query, spotifyEnabled, d
                       formNoValidate
                       data-track="spotify"
                       data-kind="presave"
-                      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1ED760] font-semibold text-black transition hover:brightness-105"
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1ED760] font-semibold text-black transition hover:brightness-105"
                     >
                       Pre-save on Spotify
                     </button>
                   )}
                   {deezerEnabled && (
-                    <button formAction={r("deezer", { mode: "presave" })} formNoValidate data-track="deezer" data-kind="presave" className="flex h-12 w-full items-center justify-center rounded-xl bg-[#A238FF] font-semibold text-white">
+                    <button formAction={r("deezer", { mode: "presave" })} formNoValidate data-track="deezer" data-kind="presave" className="flex h-12 w-full items-center justify-center rounded-full bg-[#A238FF] font-semibold text-white">
                       Pre-save on Deezer
                     </button>
                   )}
@@ -206,10 +207,10 @@ export function ReleaseView({ release, live, variantId, query, spotifyEnabled, d
               )}
             </form>
 
-            <a href={r("appleMusic", { mode: "presave" })} data-track="appleMusic" data-kind="presave" className="glass flex items-center gap-3 rounded-2xl p-2.5 pr-3 text-sm">
+            <a href={r("appleMusic", { mode: "presave" })} data-track="appleMusic" data-kind="presave" className="glass flex items-center gap-3 rounded-full p-2 pr-5 text-[17px] font-medium">
               <PlatformIcon platform="appleMusic" />
               <span className="flex-1">Pre-add on Apple Music</span>
-              {!release.links.some((l) => l.platform === "appleMusic") && <span className="text-xs text-white/50">Soon</span>}
+              {!release.links.some((l) => l.platform === "appleMusic") && <span className="text-xs text-white/85">Soon</span>}
             </a>
 
             {followButton}
