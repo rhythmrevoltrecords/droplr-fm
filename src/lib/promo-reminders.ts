@@ -326,3 +326,11 @@ export async function duePromoWork(organizationId: string, now = new Date()): Pr
   }
   return out.sort((a, b) => a.due.getTime() - b.due.getTime());
 }
+
+/**
+ * The due work a login hasn't closed yet. Closing the dashboard card stores when the newest item on
+ * it came due, so anything that comes due later brings the card back with only the new items.
+ */
+export function openDueWork(work: DueWork[], closedAt: Date | null): DueWork[] {
+  return closedAt ? work.filter((w) => w.due.getTime() > closedAt.getTime()) : work;
+}

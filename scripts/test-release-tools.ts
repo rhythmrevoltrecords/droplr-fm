@@ -14,7 +14,7 @@ import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/lib/db";
 import { disableReport, enableReport, reportByToken } from "../src/lib/report";
-import { notifyDuePromoSteps, duePromoWork } from "../src/lib/promo-reminders";
+import { notifyDuePromoSteps, duePromoWork, openDueWork } from "../src/lib/promo-reminders";
 import { promoSteps, stepDate } from "../src/lib/promo";
 import { guessPlatformFromUrl, isPlatformKey, LISTEN_CHOICES, platformMeta, storeSearchUrl } from "../src/lib/platforms";
 import { newAccountEmail, welcomeEmail } from "../src/lib/account-email";
@@ -224,6 +224,13 @@ async function main() {
     check("listing due work claims nothing", (await prisma.promoStepReminder.count({ where: { releaseId: rel.id } })) === before);
     check("due work excludes steps already done", !work.some((w) => w.key === storeCheck.key));
     check("due work is scoped to the org", (await duePromoWork(other.id, NOW)).length === 0);
+
+    // Closing the dashboard card.
+    const newest = work[work.length - 1].due;
+    check("a login that never closed the card sees all of it", openDueWork(work, null).length === work.length);
+    check("closing the card hides everything that was on it", openDueWork(work, newest).length === 0);
+    const reopened = openDueWork([...work, { ...work[0], key: "later", due: new Date(newest.getTime() + 60_000) }], newest);
+    check("something due later brings back only itself", reopened.length === 1 && reopened[0].key === "later", String(reopened.length));
 
     // --- Interest flags (captured before the features exist) ---
     const fresh = await prisma.release.findUnique({ where: { id: rel.id }, select: { poolOptIn: true, poolOptInAt: true } });

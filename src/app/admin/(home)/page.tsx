@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { DueWorkCard } from "@/components/admin/due-work-card";
 import { CreateLinkModal } from "@/components/admin/create-link-modal";
 import { GuideSlot } from "@/components/admin/guide-slot";
 import { AnalyticsPanels, RangeTabs } from "@/components/admin/stats-panels";
@@ -16,7 +17,7 @@ import { grantedReleaseWhere, grantsFor } from "@/lib/roster-grant";
 import { GrantedReleases } from "@/components/admin/granted-releases";
 import { publicReleaseUrl } from "@/lib/releases";
 import { SITE_URL } from "@/lib/env";
-import { duePromoWork } from "@/lib/promo-reminders";
+import { duePromoWork, openDueWork } from "@/lib/promo-reminders";
 import { formatInTz, isReleased } from "@/lib/time";
 import { fmtNum, pct } from "@/lib/utils";
 import { InstallApp } from "@/components/admin/install-app";
@@ -43,7 +44,7 @@ export default async function AdminHome(
   // Analytics is the heaviest query and nothing above it depends on the result, so it streams
   // separately: the release table paints as soon as its own data lands instead of waiting for
   // the heatmap, the source table and the platform breakdown to finish.
-  const [totals, dueWork, grants, gateDone] = await Promise.all([
+  const [totals, allDueWork, grants, gateDone] = await Promise.all([
     releaseTotals(ids),
     duePromoWork(user.organizationId),
     grantsFor(user.id),
@@ -51,6 +52,8 @@ export default async function AdminHome(
       ? prisma.gateUnlock.groupBy({ by: ["releaseId"], where: { releaseId: { in: gateRows.map((r) => r.id) }, completedAt: { not: null } }, _count: { _all: true } })
       : Promise.resolve([]),
   ]);
+  // Only what came due since this login last closed the card; the plan itself still lists the rest.
+  const dueWork = openDueWork(allDueWork, user.dueWorkClosedAt);
   const gotFile = new Map(gateDone.map((g) => [g.releaseId, g._count._all]));
 
   // Releases another label puts out under this artist's name, through an accepted roster link.
@@ -115,8 +118,8 @@ export default async function AdminHome(
       </div>
 
       {dueWork.length > 0 && (
-        <Card className="border-violet-500/30 bg-violet-500/[0.06] p-0">
-          <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-4 sm:px-5">
+        <DueWorkCard through={dueWork[dueWork.length - 1].due.toISOString()}>
+          <div className="flex items-center justify-between gap-3 pb-2 pl-4 pr-12 pt-4 sm:pl-5">
             <h2 className="text-sm font-semibold">
               {dueWork.length === 1 ? "1 thing due on a release plan" : `${dueWork.length} things due on release plans`}
             </h2>
@@ -138,9 +141,8 @@ export default async function AdminHome(
             ))}
           </ul>
           {dueWork.length > 4 && <p className="border-t border-border/60 px-4 py-2.5 text-xs text-muted-foreground sm:px-5">and {dueWork.length - 4} more</p>}
-        </Card>
+        </DueWorkCard>
       )}
-
 
       {!releases.length && <GuideSlot guide="walkthrough" />}
 
