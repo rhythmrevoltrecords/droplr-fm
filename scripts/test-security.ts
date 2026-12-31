@@ -1055,6 +1055,29 @@ async function main() {
       const cleared = await http(ownerA, "PUT", "/api/visualiser/favourites", { favs: [] });
       check("un-starring everything clears them", cleared.status === 200 && (await prisma.user.findUnique({ where: { id: A.owner.id }, select: { visualiserFavs: true } }))?.visualiserFavs.length === 0);
     }
+    console.log("\n15b3. Closing the due card");
+    {
+      const at = async (id: string) => (await prisma.user.findUnique({ where: { id }, select: { dueWorkClosedAt: true } }))?.dueWorkClosedAt?.toISOString() ?? null;
+      const early = new Date(Date.now() - 2 * 86_400_000).toISOString(), late = new Date(Date.now() - 86_400_000).toISOString();
+      const anon = await http(null, "POST", "/api/due-work/close", { through: late });
+      check("closing the due card needs a login", anon.status === 401, String(anon.status));
+      // The fixture release comes out tomorrow, so most of its plan is already due.
+      const shown = await http(ownerA, "GET", "/admin");
+      check("due work shows with a close button", shown.text.includes("Open the plan") && shown.text.includes("Close these reminders"));
+      const junk = await http(ownerA, "POST", "/api/due-work/close", { through: "soon" });
+      check("a malformed date is refused and changes nothing", junk.status === 400 && (await at(A.owner.id)) === null, String(junk.status));
+      const own = await http(ownerA, "POST", "/api/due-work/close", { through: late });
+      check("closing it is saved for this login only", own.status === 200 && (await at(A.owner.id)) === late && (await at(B.owner.id)) === null, String(own.status));
+      await http(ownerA, "POST", "/api/due-work/close", { through: early });
+      check("an older tab can't reopen what was closed", (await at(A.owner.id)) === late);
+      await http(ownerA, "POST", "/api/due-work/close", { through: "2999-01-01T00:00:00.000Z" });
+      check("a future date can't silence reminders that aren't due yet", new Date((await at(A.owner.id))!).getTime() <= Date.now() + 1000);
+      const hidden = await http(ownerA, "GET", "/admin");
+      check("the card stays closed on the next load", hidden.status === 200 && !hidden.text.includes("Close these reminders"));
+      const plan = await http(ownerA, "GET", `/admin/releases/${A.release.id}?tab=promo`);
+      check("closing the card ticks nothing off the plan", plan.status === 200 && (await prisma.promoTaskDone.count({ where: { release: { organizationId: A.org.id } } })) === 0);
+      await prisma.user.update({ where: { id: A.owner.id }, data: { dueWorkClosedAt: null } });
+    }
     const epkOwn = await http(ownerA, "GET", `/admin/artists/${(await prisma.artist.findFirst({ where: { organizationId: A.org.id } }))?.id}/epk`);
     const epkCross = await http(ownerB, "GET", `/admin/artists/${(await prisma.artist.findFirst({ where: { organizationId: A.org.id } }))?.id}/epk`);
     check("a press kit is only visible to its own label", epkOwn.status === 200 && epkCross.status === 404, `${epkOwn.status}/${epkCross.status}`);
