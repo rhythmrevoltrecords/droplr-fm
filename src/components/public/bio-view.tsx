@@ -65,12 +65,12 @@ export type BioViewData = {
 /** The merch items, as tiles two to a row or as one row you swipe. Server-rendered, no JS. */
 function MerchItems({ items, layout, preview }: { items: BioItem[]; layout: MerchDisplay["layout"]; preview: boolean }) {
   const card = (m: BioItem) => (
-    <a href={preview ? undefined : `/api/b/${m.id}`} className="glass block overflow-hidden rounded-xl transition">
+    <a href={preview ? undefined : `/api/b/${m.id}`} className="glass block overflow-hidden rounded-[22px] transition">
       {m.imageUrl && (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img src={m.imageUrl} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
       )}
-      <span className="block truncate px-2.5 py-2 text-[13px] font-medium">{m.name}</span>
+      <span className="block truncate px-3.5 py-3 text-sm font-medium">{m.name}</span>
     </a>
   );
   if (layout === "carousel") {
@@ -130,7 +130,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                here is typed by the artist, so it cannot outlive the relationship it describes. */
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
               {labels.map((l) => (
-                <a key={l.name} href={l.href ?? undefined} className="inline-flex items-center gap-2 text-xs text-white/55 hover:text-white/80">
+                <a key={l.name} href={l.href ?? undefined} className="inline-flex items-center gap-2 text-xs text-white/85 hover:text-white/80">
                   {l.logoUrl && (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={l.logoUrl} alt="" loading="lazy" decoding="async" className="h-5 w-5 rounded object-contain" />
@@ -144,13 +144,14 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
         </div>
       }
       pixels={pixels}
-    >
+      hero={
       <ArtworkHero imageUrl={page.imageUrl} accentColor={page.accentColor} glow={glow.on} glowColor={glowColor} alt={page.title} shape="circle" title={page.title}>
-        {page.bio && <p className="mx-auto mt-2 max-w-sm whitespace-pre-line text-balance text-[15px] leading-relaxed text-white/70">{page.bio}</p>}
+        {page.bio && <p className="mx-auto mt-2 max-w-sm whitespace-pre-line text-balance text-[15px] leading-relaxed text-white/85">{page.bio}</p>}
         {/* Each is a counted tap, the same as a button. Shared with the release page. */}
         <SocialIcons icons={page.socials} preview={inert} iconStyle={iconStyleOf(page.iconStyle)} color={page.iconColor || page.textColor || null} light={shellTheme === "light"} />
       </ArtworkHero>
-
+      }
+    >
       {/* The blocks below are rendered in the owner's order. `order` is already reconciled by
           lib/bio-sections, so this map always covers every section this version has, once each --
           a key that no longer exists cannot appear here, and a new one cannot be missed. */}
@@ -163,18 +164,18 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                        above the links because on release week it is the reason the page was opened. */
                     <a
                       href={inert ? undefined : hero.href}
-                      className="glass mt-7 flex items-center gap-3 rounded-2xl p-3 transition"
+                      className="glass mt-7 flex items-center gap-3 rounded-[28px] p-2.5 pr-3 transition motion-safe:active:scale-[0.97]"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={hero.coverUrl} alt="" loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-[8px] object-cover ring-1 ring-white/10" />
+                      <img src={hero.coverUrl} alt="" loading="lazy" decoding="async" className="h-[72px] w-[72px] shrink-0 rounded-[18px] object-cover" />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[11px] font-medium uppercase tracking-[0.18em] text-white/60">
+                        <span className="block text-xs text-white/85">
                           {bioReleaseEyebrow(hero.state, hero.releaseDate, timezone)}
                         </span>
-                        <span className="block truncate text-[15px] font-semibold">{hero.title}</span>
-                        <span className="block truncate text-xs text-white/60">{hero.artistName}</span>
+                        <span className="line-clamp-2 text-lg font-semibold leading-tight">{hero.title}</span>
+                        <span className="block truncate text-xs text-white/85">{hero.artistName}</span>
                       </span>
-                      <span className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black">
+                      <span className="fan-chip shrink-0">
                         {bioReleaseAction(hero.state)}
                       </span>
                     </a>
@@ -194,7 +195,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                           href={inert ? "#" : l.url && isMailto(l.url) ? l.url : `/api/b/${l.id}`} platform={l.platform} label={l.label} action={l.buttonText} icon={l.icon} iconUrl={l.iconUrl} track={!inert} />
                       </li>
                     ))}
-                    {page.links.length === 0 && page.merch.length === 0 && page.videos.length === 0 && <li className="glass rounded-2xl p-4 text-center text-sm text-white/70">Links coming soon.</li>}
+                    {page.links.length === 0 && page.merch.length === 0 && page.videos.length === 0 && <li className="glass rounded-[28px] p-5 text-center text-sm text-white/85">Links coming soon.</li>}
                   </ul>
             </>
           )}
@@ -206,21 +207,21 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                        of giving them something. It earns its place by being below what they came for. */
                     <section className="mt-7">
                       {done === "subscribed" ? (
-                        <div role="status" className="glass rounded-2xl p-4 text-center text-sm">
+                        <div role="status" className="glass rounded-[28px] p-5 text-center text-sm">
                           <span className="font-semibold">Check your email.</span>
-                          <span className="mt-1 block text-white/60">Press the button in it and {orgName} can email you about new music. Already confirmed before? You&apos;re all set.</span>
+                          <span className="mt-1 block text-white/85">Press the button in it and {orgName} can email you about new music. Already confirmed before? You&apos;re all set.</span>
                         </div>
                       ) : (
                         <form
                           method="post"
                           action={inert ? undefined : "/api/bio/subscribe"}
-                          className="glass space-y-3 rounded-2xl p-4"
+                          className="glass space-y-4 rounded-[28px] p-5"
                         >
                           <input type="hidden" name="bioPageId" value={subscribe.pageId} />
                           {/* Honeypot: off-screen rather than display:none, which some bots now skip. */}
                           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
                           <div>
-                            <h2 className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/60">{subscribeHeading()}</h2>
+                            <h2 className="fan-heading">{subscribeHeading()}</h2>
                           </div>
                           <label htmlFor="bio-email" className="sr-only">Email address</label>
                           <input
@@ -235,10 +236,10 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                             spellCheck={false}
                             inputMode="email"
                             placeholder="you@email.com"
-                            className="h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/60"
+                            className="fan-field h-[52px] w-full px-5 text-base focus:outline-none focus:ring-2 focus:ring-white/60"
                           />
-                          <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/70">
-                            <input type="checkbox" name="consent" value="yes" required className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] accent-white outline outline-1 outline-white/40" />
+                          <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/85">
+                            <input type="checkbox" name="consent" value="yes" required className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] outline outline-1 outline-white/40" />
                             <span>
                               {subscribeConsentLine(orgName)}{" "}
                               <a href={`${SITE_URL}/legal/privacy`} target="_blank" rel="noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">Privacy</a>
@@ -247,7 +248,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                           <button
                             type="submit"
                             disabled={inert}
-                            className="h-12 w-full rounded-xl bg-white font-semibold text-black transition motion-safe:active:scale-[0.97] disabled:opacity-70"
+                            className="fan-cta h-[52px] w-full transition motion-safe:active:scale-[0.97] disabled:opacity-70"
                           >
                             {subscribeButtonText(subscribe.buttonText)}
                           </button>
@@ -266,7 +267,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                opens into the same card -- a <details>, so it works with JavaScript off and a closed
                tile never loads its picture. */
             <section className="mt-9">
-              <h2 className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/50">Videos</h2>
+              <h2 className="fan-heading">Videos</h2>
               <ul className="mt-3 space-y-2.5">
                 {page.videos.map((v) => (
                   <li key={v.id}>
@@ -274,8 +275,8 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                       <BioVideo id={v.id} url={v.url} title={v.name} imageUrl={v.imageUrl} preview={inert} />
                     ) : (
                       <details className="group">
-                        <summary className="glass flex cursor-pointer list-none items-center gap-3 rounded-2xl p-2.5 pr-3 transition hover:bg-white/[0.12] [&::-webkit-details-marker]:hidden">
-                          <span className="relative grid h-11 w-[4.75rem] shrink-0 place-items-center overflow-hidden rounded-[8px] bg-black/60 ring-1 ring-white/10">
+                        <summary className="glass flex cursor-pointer list-none items-center gap-3 rounded-[24px] p-2 pr-3 transition [&::-webkit-details-marker]:hidden">
+                          <span className="relative grid h-11 w-[4.75rem] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-black/60 ring-1 ring-white/10">
                             {v.imageUrl && (
                               /* eslint-disable-next-line @next/next/no-img-element */
                               <img src={v.imageUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
@@ -283,7 +284,7 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                             <svg viewBox="0 0 24 24" aria-hidden="true" className="relative ml-0.5 h-4 w-4 fill-white drop-shadow"><path d="M8 5.5v13l11-6.5z" /></svg>
                           </span>
                           <span className="min-w-0 flex-1 truncate text-sm font-medium">{v.name}</span>
-                          <span className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black"><span className="group-open:hidden">Watch</span><span className="hidden group-open:inline">Close</span></span>
+                          <span className="fan-chip shrink-0"><span className="group-open:hidden">Watch</span><span className="hidden group-open:inline">Close</span></span>
                         </summary>
                         <div className="mt-2.5"><BioVideo id={v.id} url={v.url} title={v.name} imageUrl={v.imageUrl} preview={inert} /></div>
                       </details>
@@ -303,21 +304,21 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
             <section className="mt-7">
               {page.merchDisplay.show === "button" ? (
                 <details className="group">
-                  <summary className="glass flex cursor-pointer list-none items-center gap-3 rounded-2xl p-2.5 pr-3 transition hover:bg-white/[0.12] [&::-webkit-details-marker]:hidden">
-                    <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[8px] bg-white/10 ring-1 ring-white/10">
+                  <summary className="glass flex cursor-pointer list-none items-center gap-3 rounded-[24px] p-2 pr-3 transition [&::-webkit-details-marker]:hidden">
+                    <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[16px] bg-white/10 ring-1 ring-white/10">
                       {page.merch[0].imageUrl && (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img src={page.merch[0].imageUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                       )}
                     </span>
                     <span className="min-w-0 flex-1 truncate font-medium">Merch</span>
-                    <span className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black"><span className="group-open:hidden">Shop</span><span className="hidden group-open:inline">Close</span></span>
+                    <span className="fan-chip shrink-0"><span className="group-open:hidden">Shop</span><span className="hidden group-open:inline">Close</span></span>
                   </summary>
                   <MerchItems items={page.merch} layout={page.merchDisplay.layout} preview={inert} />
                 </details>
               ) : (
                 <>
-                  <h2 className="mt-2 text-[11px] font-medium uppercase tracking-[0.18em] text-white/50">Merch</h2>
+                  <h2 className="mt-2 fan-heading">Merch</h2>
                   <MerchItems items={page.merch} layout={page.merchDisplay.layout} preview={inert} />
                 </>
               )}
@@ -329,18 +330,18 @@ export function BioView({ page, orgName, showBranding, pixels, preview = false, 
                     /* Everything else they have out, newest first, under the links rather than over them:
                        the links are what the page is for, and a back catalogue would bury them. */
                     <section className="mt-9">
-                      <h2 className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/50">More releases</h2>
+                      <h2 className="fan-heading">More releases</h2>
                       <ul className="mt-3 space-y-2">
                         {more.map((r) => (
                           <li key={r.href}>
-                            <a href={inert ? undefined : r.href} className="glass flex items-center gap-3 rounded-xl p-2 transition">
+                            <a href={inert ? undefined : r.href} className="glass flex items-center gap-3 rounded-[22px] p-2 pr-4 transition motion-safe:active:scale-[0.97]">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={r.coverUrl} alt="" loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-[6px] object-cover ring-1 ring-white/10" />
+                              <img src={r.coverUrl} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-[14px] object-cover" />
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-medium">{r.title}</span>
-                                <span className="block truncate text-[11px] text-white/55">{bioReleaseEyebrow(r.state, r.releaseDate, timezone)}</span>
+                                <span className="block truncate text-[11px] text-white/85">{bioReleaseEyebrow(r.state, r.releaseDate, timezone)}</span>
                               </span>
-                              <span className="shrink-0 text-[11px] font-semibold text-white/70">{bioReleaseAction(r.state)}</span>
+                              <span className="shrink-0 text-[11px] font-semibold text-white/85">{bioReleaseAction(r.state)}</span>
                             </a>
                           </li>
                         ))}

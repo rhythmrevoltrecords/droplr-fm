@@ -8,8 +8,7 @@ import { bioFontClass } from "./bio-fonts";
  * shell and the hero, and how to draw the social icon row.
  *
  * Kept out of lib/page-look because the font classes come from next/font. A page with no look set
- * gets back only the theme and glow it always had, with no skin class, so every page that existed
- * before looks did renders the same.
+ * gets back its theme, its glow and the default font, with no skin class.
  *
  * Same rules as the bio page: Paper is the light shell unless the label's own public theme already
  * says otherwise; Mono switches the glow off. The page's glow colour wins over the account's.
@@ -18,7 +17,7 @@ export function lookShell(look: Partial<PageLook> | null | undefined, theme: Pub
   const l = resolveLook(look ?? {});
   const glowColor = l.glowColor ?? accountGlow ?? null;
   if (!l.custom) {
-    return { shell: { theme, glow: glowOn, glowColor }, glowColor, icons: { iconStyle: "plain" as IconStyle, color: null, light: theme === "light" } };
+    return { shell: { theme, skin: bioFontClass("clean"), glow: glowOn, glowColor }, glowColor, icons: { iconStyle: "plain" as IconStyle, color: null, light: theme === "light" } };
   }
   // A chosen look decides light or dark by its theme (Paper is the light one); the page's mode is
   // for pages on droplr's default look.

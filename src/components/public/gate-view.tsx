@@ -105,7 +105,7 @@ export function GateView({
       accentColor={release.accentColor}
       footer={<ShellFooter showBranding={showBranding} orgName={release.org.name} />}
       pixels={demo ? null : { meta: release.org.metaPixelId, tiktok: release.org.tiktokPixelId, ga4: release.org.ga4Id, contentName: `${release.artistName} - ${release.title}` }}
-    >
+      hero={
       <ArtworkHero
         glow={release.org.publicGlow !== false}
         glowColor={look.glowColor}
@@ -118,30 +118,30 @@ export function GateView({
       >
         <SocialIcons icons={release.socials ?? []} className="mt-3" preview={preview} {...look.icons} />
       </ArtworkHero>
-
+      }
+    >
       {notice && (
-        <div role="status" className={`mt-5 rounded-xl px-4 py-3 text-sm ${notice.tone === "ok" ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30" : "bg-amber-500/15 text-amber-200 ring-1 ring-amber-400/30"}`}>
+        <div role="status" className={`mt-5 rounded-[20px] px-4 py-3 text-sm ${notice.tone === "ok" ? "bg-emerald-950/70 text-emerald-300 ring-1 ring-emerald-400/30" : "bg-amber-950/70 text-amber-200 ring-1 ring-amber-400/30"}`}>
           {notice.text}
         </div>
       )}
 
-      {release.downloadNote && <p className="mt-5 text-sm text-white/70">{release.downloadNote}</p>}
+      {release.downloadNote && <p className="mt-5 text-sm text-white/85">{release.downloadNote}</p>}
 
       {unlocked ? (
         <div className="mt-7 space-y-3">
           <a
             href={demo ? "#" : `/api/gate/unlock/${release.id}`}
-            className="flex h-14 w-full items-center justify-center rounded-xl text-base font-semibold text-black transition motion-safe:active:scale-[0.97]"
-            style={{ backgroundColor: "#fff" }}
+            className="fan-cta flex h-14 w-full items-center justify-center text-lg transition motion-safe:active:scale-[0.97]"
           >
             Download now
           </a>
-          <p className="text-center text-xs text-white/50">Thanks for doing the bit above — the link stays open on this device.</p>
+          <p className="text-center text-xs text-white/85">Thanks for doing the bit above — the link stays open on this device.</p>
         </div>
       ) : (
         <div className="mt-7 space-y-3">
           {!demo && <GateRefresh pending={left > 0} />}
-          <p className="text-sm font-semibold">
+          <p className="fan-heading">
             {left === 1 ? "One step and it's yours" : `${left} steps and it's yours`}
           </p>
 
@@ -157,7 +157,7 @@ export function GateView({
             type="button"
             disabled
             aria-disabled
-            className="flex h-14 w-full cursor-not-allowed items-center justify-center rounded-xl border border-white/15 bg-white/5 text-base font-semibold text-white/40"
+            className="flex h-14 w-full cursor-not-allowed items-center justify-center rounded-full border border-dashed border-white/40 text-base font-semibold text-white/85"
           >
             Download
           </button>
@@ -172,9 +172,9 @@ export function GateView({
 }
 
 function ProofNote({ proof }: { proof: Proof }) {
-  if (proof === "performed") return <span className="block text-[11px] text-emerald-300/80">Done for you, properly — not just a link</span>;
+  if (proof === "performed") return <span className="block text-[11px] text-white/85">Done for you, properly — not just a link</span>;
   if (proof === "given") return null;
-  return <span className="block text-[11px] text-white/45">Opens the link. We can&apos;t check this one — we trust you.</span>;
+  return <span className="block text-[11px] text-white/85">Opens the link. We can&apos;t check this one — we trust you.</span>;
 }
 
 function GateStepRow({
@@ -197,7 +197,7 @@ function GateStepRow({
 
   if (step.done) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-3.5 text-sm">
+      <div className="flex items-center gap-3 glass rounded-full p-4 pr-5 text-sm">
         <span aria-hidden className="text-emerald-300">✓</span>
         <span className="flex-1 text-white/80">{label}</span>
         <span className="text-xs font-semibold text-emerald-300">Done</span>
@@ -207,7 +207,7 @@ function GateStepRow({
 
   if (step.platform === "email") {
     return (
-      <form method="post" action={demo ? undefined : "/api/gate/email"} className="glass space-y-3 rounded-2xl p-4">
+      <form method="post" action={demo ? undefined : "/api/gate/email"} className="glass space-y-4 rounded-[28px] p-5">
         <input type="hidden" name="releaseId" value={release.id} />
         <TimezoneField />
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
@@ -225,14 +225,14 @@ function GateStepRow({
           autoComplete="email"
           inputMode="email"
           placeholder="you@email.com"
-          className="h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-base placeholder:text-white/40 focus:outline-none focus:ring-2"
+          className="fan-field h-[52px] w-full px-5 text-base focus:outline-none focus:ring-2"
           style={{ ["--tw-ring-color" as string]: accent }}
         />
-        <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/70">
-          <input type="checkbox" name="consent" value="yes" required className="mt-0.5 h-4 w-4 accent-white" />
+        <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/85">
+          <input type="checkbox" name="consent" value="yes" required className="mt-0.5 h-4 w-4" />
           <span>Send me the download and let {release.org.name} email me about new music. Unsubscribe anytime. <a href={`${SITE_URL}/legal/privacy`} target="_blank" rel="noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">Privacy</a></span>
         </label>
-        <button type="submit" className="h-12 w-full rounded-xl font-semibold text-black transition motion-safe:active:scale-[0.97]" style={{ backgroundColor: "#fff" }}>
+        <button type="submit" className="fan-cta h-[52px] w-full transition motion-safe:active:scale-[0.97]">
           Continue
         </button>
       </form>
@@ -244,19 +244,19 @@ function GateStepRow({
   // the same gate on droplr.fm, and the fan finishes there.
   if (performing && step.platform === "soundcloud" && step.actions.includes("comment") && scCommentElsewhere && !demo) {
     return (
-      <a href={scCommentElsewhere} className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.04] p-3.5 text-sm transition hover:bg-white/[0.08]">
+      <a href={scCommentElsewhere} className="glass flex items-center gap-3 rounded-[30px] p-2 text-sm transition motion-safe:active:scale-[0.97]">
         <PlatformIcon platform={step.platform} />
         <span className="flex-1">
           <span className="block font-semibold">{label}</span>
-          <span className="block text-[11px] text-white/50">Your SoundCloud comment is typed on droplr.fm, so no other page can put words under your name. You&apos;ll finish this gate there.</span>
+          <span className="block text-[11px] text-white/85">Your SoundCloud comment is typed on droplr.fm, so no other page can put words under your name. You&apos;ll finish this gate there.</span>
         </span>
-        <span className="text-xs font-semibold" style={{ color: accent }}>Continue</span>
+        <span className="fan-chip mr-1">Continue</span>
       </a>
     );
   }
   if (performing && step.platform === "soundcloud" && step.actions.includes("comment")) {
     return (
-      <form method="post" action={demo ? undefined : `${SITE_URL}/api/gate/soundcloud/login`} className="glass space-y-3 rounded-2xl p-4">
+      <form method="post" action={demo ? undefined : `${SITE_URL}/api/gate/soundcloud/login`} className="glass space-y-4 rounded-[28px] p-5">
         <input type="hidden" name="step" value={step.id} />
         {scContext && <input type="hidden" name="ctx" value={scContext} />}
         <div className="flex items-center gap-3">
@@ -273,11 +273,11 @@ function GateStepRow({
           rows={2}
           maxLength={SC_COMMENT_MAX}
           placeholder="Your comment, in your words"
-          className="w-full resize-none rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-base placeholder:text-white/40 focus:outline-none focus:ring-2"
+          className="w-full resize-none fan-field fan-area px-5 py-3.5 text-base focus:outline-none focus:ring-2"
           style={{ ["--tw-ring-color" as string]: accent }}
         />
-        <p className="text-[11px] leading-relaxed text-white/50">Posted on SoundCloud from your account, in your words. droplr doesn&apos;t keep a copy.</p>
-        <button type={demo ? "button" : "submit"} className="flex h-12 w-full items-center justify-center rounded-xl font-semibold text-black transition motion-safe:active:scale-[0.97]" style={{ backgroundColor: "#fff" }}>
+        <p className="text-[11px] leading-relaxed text-white/85">Posted on SoundCloud from your account, in your words. droplr doesn&apos;t keep a copy.</p>
+        <button type={demo ? "button" : "submit"} className="fan-cta flex h-[52px] w-full items-center justify-center transition motion-safe:active:scale-[0.97]">
           Connect SoundCloud
         </button>
       </form>
@@ -296,15 +296,15 @@ function GateStepRow({
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-      className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.04] p-3.5 text-sm transition hover:bg-white/[0.08]"
+      className="glass flex items-center gap-3 rounded-[30px] p-2 text-sm transition motion-safe:active:scale-[0.97]"
     >
       <PlatformIcon platform={step.platform} />
       <span className="flex-1">
         <span className="block font-semibold">{label}</span>
         <ProofNote proof={proof} />
       </span>
-      <span className="text-xs font-semibold" style={{ color: accent }}>
-        {performing ? "Connect" : "Open ↗"}
+      <span className="fan-chip mr-1">
+        {performing ? "Connect" : "Open"}
       </span>
     </a>
   );

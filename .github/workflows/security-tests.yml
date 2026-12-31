@@ -193,6 +193,9 @@ jobs:
       - name: Closing an account
         run: npx tsx scripts/test-close-account.ts
 
+      - name: Public page colours
+        run: npx tsx scripts/test-fan-palette.ts
+
       - name: Bio page themes
         run: npx tsx scripts/test-bio-theme.ts
 

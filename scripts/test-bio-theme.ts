@@ -193,11 +193,11 @@ check("mono squares its buttons", /\.bio-skin-mono \.glass \{[^}]*border-radius:
 check("the glow prop is required on the admin form, not optional",
   /glow: \{ on: boolean; color: string \| null \};/.test(code(read("src/components/admin/bio-form.tsx"))),
   "optional is how the value silently fails to arrive");
-check("the light treatment honours the glow switch",
-  /shell-light-layer[\s\S]{0,200}background: glow/.test(shell),
-  "Paper paints its own accent radial and has to be gated too");
-check("the dark wash honours it", /\{glow && <div className="absolute inset-0"/.test(shell));
-check("the artwork halo honours it", /boxShadow[\s\S]{0,40}: undefined/.test(shell));
+check("the sky honours it, light and dark alike",
+  /!glow && "fan-flat"/.test(shell) && /\.fan-flat \.fan-sky \{ background: var\(--s0\); \}/.test(css),
+  "one switch for both, so a light page can't keep glowing after the glow is off");
+check("the wash over a background honours it", /\{bg && glow && </.test(shell));
+check("the artwork halo honours it", /style=\{glow \? \{ \["--halo"[\s\S]{0,80}: undefined\}/.test(shell));
 
 // ---- the wiring ----------------------------------------------------------
 

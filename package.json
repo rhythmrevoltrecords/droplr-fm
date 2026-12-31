@@ -41,6 +41,7 @@
     "test:close": "tsx --env-file-if-exists=.env scripts/test-close-account.ts",
     "test:esp": "tsx --env-file-if-exists=.env scripts/test-esp.ts",
     "test:espaudience": "tsx --env-file-if-exists=.env scripts/test-esp-audience.ts",
+    "test:fanpalette": "tsx scripts/test-fan-palette.ts",
     "test:biotheme": "tsx --env-file-if-exists=.env scripts/test-bio-theme.ts",
     "test:biorelease": "tsx --env-file-if-exists=.env scripts/test-bio-release.ts",
     "test:nav": "tsx --env-file-if-exists=.env scripts/test-nav.ts",
