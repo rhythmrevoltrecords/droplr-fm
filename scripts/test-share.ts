@@ -115,6 +115,17 @@ function main() {
     check("the Share copy says it opens the share menu", /Share opens the share menu/.test(card));
   }
 
+  // 1 Jan 2027: a release's artwork could only be changed by pasting an address, so a new cover had
+  // to be hosted somewhere else first.
+  {
+    const form = readFileSync(join(import.meta.dirname, "..", "src/components/admin/release-settings-form.tsx"), "utf8");
+    check("release settings can upload new artwork", /endpoint: "\/api\/admin\/upload-cover"/.test(form) && /onClick=\{cover\.pick\}/.test(form));
+    check("release covers stay square", /aspects: \[ASPECT_SQUARE\]/.test(form));
+    check("new artwork brings its own accent colour", /coverUrl: img\.url, accentColor: img\.accentColor \?\? x\.accentColor/.test(form));
+    check("it says new artwork isn't live until Save", /f\.coverUrl !== savedCover/.test(form) && /isn't live yet\. Press Save/.test(form));
+    check("it says stores aren't changed", /doesn't change it in stores/.test(form));
+  }
+
   console.log(`\n${passed} passed, ${failures.length} failed`);
   if (failures.length) {
     console.log(failures.map((f) => ` - ${f}`).join("\n"));
