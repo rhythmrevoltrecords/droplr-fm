@@ -1,11 +1,12 @@
 "use client";
-import { Loader2 } from "lucide-react";
+import { Loader2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { contextState, parsePlaylistId } from "@/lib/spotify-context";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { RULEBOOKS, WEEKS_BY_RULEBOOK, isRulebook, rulesKnownFor } from "@/lib/exclusivity";
+import { ASPECT_SQUARE, IMAGE_HINT, useImageUpload } from "./image-crop-dialog";
 import type { ArtistOption } from "./release-create-form";
 import type { BioSocial } from "@/lib/bio-socials";
 
@@ -31,6 +32,21 @@ export function ReleaseSettingsForm({ releaseId, initial, artists, socialsFor, s
   const [msg, setMsg] = useState<string | null>(null);
   const set = (k: keyof Initial, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
 
+  // Artwork changes after a release is made (a new cover from the designer, a distributor rejection), so
+  // the uploader lives here too, not only on the create form. Nothing is live until Save.
+  const [savedCover, setSavedCover] = useState(initial.coverUrl);
+  const cover = useImageUpload({
+    endpoint: "/api/admin/upload-cover",
+    purpose: "cover",
+    aspects: [ASPECT_SQUARE],
+    maxEdge: 1600,
+    title: "Crop cover",
+    onUploaded: (img) => {
+      setF((x) => ({ ...x, coverUrl: img.url, accentColor: img.accentColor ?? x.accentColor }));
+      setMsg(null);
+    },
+  });
+
   async function save() {
     setBusy(true);
     // Only send the artist when it changed: a legacy release assigned to a login without a profile keeps its access.
@@ -47,7 +63,10 @@ export function ReleaseSettingsForm({ releaseId, initial, artists, socialsFor, s
     const j = await res.json();
     setBusy(false);
     setMsg(res.ok ? "Saved" : j.error);
-    if (res.ok) router.refresh();
+    if (res.ok) {
+      setSavedCover(f.coverUrl);
+      router.refresh();
+    }
   }
   async function del() {
     if (!confirm("Delete this release and all its analytics and pre-saves?")) return;
@@ -73,7 +92,29 @@ export function ReleaseSettingsForm({ releaseId, initial, artists, socialsFor, s
           </Select>
           <p className="text-xs text-muted-foreground">Controls when the page switches to &quot;Out now&quot;, when Spotify pre-saves land and when release-day emails go out for each fan.</p>
         </div>
-        {field("coverUrl", "Cover URL")}
+        <div className="space-y-2 sm:col-span-2">
+          <Label>Artwork</Label>
+          <div className="flex items-start gap-4">
+            {f.coverUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={f.coverUrl} alt="" className="size-20 shrink-0 rounded-md border border-border object-cover" />
+            )}
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input value={f.coverUrl} onChange={(e) => set("coverUrl", e.target.value)} placeholder="https://…" aria-label="Artwork address" />
+                <Button type="button" variant="outline" className="shrink-0" onClick={cover.pick} disabled={cover.busy}>
+                  {cover.uploading ? <Loader2 className="animate-spin" /> : <Upload />} {f.coverUrl ? "Replace artwork" : "Upload artwork"}
+                </Button>
+                {cover.ui}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {f.coverUrl !== savedCover
+                  ? "New artwork isn't live yet. Press Save to put it on your page, emails and share graphics."
+                  : `${IMAGE_HINT} A new cover also updates the accent colour. This doesn't change it in stores: do that with your distributor.`}
+              </p>
+            </div>
+          </div>
+        </div>
         {field("accentColor", "Accent colour")}
         {field("spotifyAlbumId", "Spotify album ID")}
         {field("spotifyTrackId", "Spotify track ID")}
